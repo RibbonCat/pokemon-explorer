@@ -488,12 +488,6 @@ input,textarea,#app input,#app textarea,#modal-root input,#modal-root textarea{u
 .setup button{position:relative}
 .setup.title button:hover::before,.setup.title button.kfocus::before,.setup .btns button:hover::before,.setup .btns button.kfocus::before{content:"▶";position:absolute;left:-22px;top:50%;transform:translateY(-50%);color:#ffd166;animation:blinkStep 1s steps(2,start) infinite}
 @keyframes blinkStep{to{visibility:hidden}}
-#wipe{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;pointer-events:none}
-#wipe i{flex:1;background:#05090c;transform-origin:left;transform:scaleX(0);animation:wipeIn .32s steps(8,end) forwards}
-#wipe i:nth-child(even){transform-origin:right}
-#wipe.open i{animation:wipeOut .34s steps(8,end) forwards}
-@keyframes wipeIn{to{transform:scaleX(1)}}
-@keyframes wipeOut{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .setup.pick.enter{animation:none}
 .layout.onebar .status .sg.who{gap:1px !important;padding-top:2px;padding-bottom:2px}
 .status .who .curwho .pmini{width:26px;height:26px}
@@ -2692,7 +2686,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.30.3.0';
+const GAME_VER = '1.30.3.1';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -3215,7 +3209,7 @@ function chatSzNext(){ const i = (chatSzIdx() + 1) % CHAT_SZ.length; try { local
 function chatFeedOn(){ try { return localStorage.getItem('pmd_chatfeed')!=='0'; } catch(e){ return true; } }
 function chatFeedToggle(){ const on = !chatFeedOn(); try { localStorage.setItem('pmd_chatfeed', on?'1':'0'); } catch(e){} sfx('select'); toast(on ? '채팅 알림을 켰습니다.' : '채팅 알림을 껐습니다.'); render(); }
 function netAct(a, el){
-  if (a==='toLobby'){ wipeTo(()=>{ SETUP.screen = 'lobby'; NET.err = ''; render(); }); return true; }
+  if (a==='toLobby'){ fadeTo(()=>{ SETUP.screen = 'lobby'; NET.err = ''; render(); }); return true; }
   if (a==='lbBack'){ sfx('cancel'); SETUP.screen = 'title'; NET.err = ''; render(); return true; }
   if (a==='lbCreate'){ dailyLeave(); netCreate(); return true; }
   if (a==='lbJoin'){ netJoin(); return true; }
@@ -6071,7 +6065,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button><button class="big tnet" data-act="daily">오늘의 던전</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>기록</span></button><button class="big kb" data-act="achv"><span>업적</span></button><button class="big kb" data-act="dex"><span>도감</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.30.3.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.30.3.1</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6094,7 +6088,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.30.3.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.30.3.1</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6145,7 +6139,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.30.3.0</div>
+    <div class="credit">Rev. 1.30.3.1</div>
   </div>`;
 }
 
@@ -7394,15 +7388,16 @@ function cardClick(el, key, fn){
 // 화면이 어두워졌다가 밝아지고 → 던전의 잠긴 문이 열리고 → 던전 카드가 한 장씩 → 패가 한 장씩
 var INTRO = null;
 // 시작 화면 → (오프닝) → 탐험대 고르기
-// 1.30.2.0 오프닝 페이드: 검은 막(#veil)으로 들어가고 나감, 장을 넘기면 이전 줄이 위로 밀리며 흐려짐
+// 1.30.2.0 화면 전환은 검은 막(#veil) 페이드 하나로 통일(1.30.3.1: 오프닝 켬, 끔, 함께하기, 오늘의 던전 모두 같은 방식). 오프닝은 장을 넘기면 이전 줄이 위로 밀리며 흐려짐
 var VEILING = false;
 function veilTo(op, ms){ return new Promise(res=>{ let v = document.getElementById('veil'); if (!v){ v = document.createElement('div'); v.id = 'veil'; document.body.appendChild(v); }
   v.style.transition = `opacity ${ms}ms ease`; v.offsetHeight; v.style.opacity = op; v.style.pointerEvents = op > 0 ? 'auto' : 'none'; setTimeout(res, ms + 20); }); }
-async function goFromTitle(){
-  if (!opOn() || window.__noFx) return wipeTo(()=>{ SETUP.screen = opOn() ? 'opening' : 'pick'; SETUP.op = 0; render(); });
-  if (VEILING || WIPING) return; VEILING = true; sfx('confirm');
-  await veilTo(1, 500); SETUP.screen = 'opening'; SETUP.op = 0; render(); await veilTo(0, 1000); VEILING = false;
+async function fadeTo(fn){   // 0.5초 어두워짐 → 화면 바꿈 → 1초 밝아짐
+  if (VEILING) return; sfx('confirm');
+  if (window.__noFx){ fn(); return; }
+  VEILING = true; await veilTo(1, 500); fn(); await veilTo(0, 1000); VEILING = false;
 }
+function goFromTitle(){ fadeTo(()=>{ SETUP.screen = opOn() ? 'opening' : 'pick'; SETUP.op = 0; render(); }); }
 function opNext(){
   if ((SETUP.op||0) >= OPENING.length-1) return opEnd();
   const box = document.querySelector('.opening .opbox'), top0 = {}, was = box && box.querySelector('p.now') ? box.querySelector('p.now').textContent : null;
@@ -7412,15 +7407,14 @@ function opNext(){
   let dy = 0; nb.querySelectorAll('p').forEach(p => { if (!dy && top0[p.textContent] != null) dy = top0[p.textContent] - p.getBoundingClientRect().top; if (p.textContent === was) p.classList.add('was'); });
   if (dy){ nb.style.transition = 'none'; nb.style.transform = `translateY(${dy}px)`; nb.offsetHeight; nb.style.transition = 'transform .6s ease'; nb.style.transform = 'none'; }
 }
-async function opEnd(){
-  if (SETUP.screen!=='opening' || VEILING) return;
-  if (window.__noFx) { SETUP.screen = 'pick'; render(); return; }
-  VEILING = true; sfx('confirm'); await veilTo(1, 900); SETUP.screen = 'pick'; render(); await veilTo(0, 600); VEILING = false;
+function opEnd(){
+  if (SETUP.screen!=='opening') return;
+  fadeTo(()=>{ SETUP.screen = 'pick'; render(); });
 }
 function opToggle(){ const on = !opOn(); try { localStorage.setItem('pmd_opening', on?'1':'0'); } catch(e){} sfx('select'); toast(on ? '오프닝/엔딩을 켰습니다.' : '오프닝/엔딩을 껐습니다.'); render(); }
 function toggleSound(){ const on = SND.toggle(); if (on){ SND.init(); sfx('confirm'); syncMusic(); } toast(on ? '소리를 켰습니다.' : '소리를 껐습니다.'); render(); }
 function startGame(init){
-  if (INTRO || WIPING) return;
+  if (INTRO || VEILING) return;
   if (typeof init!=='function' && !window.__noFx && !SETUP._reqGo && (!NET.on || NET.role==='host') && (DATA.requests||[]).length && !topModal()){   // 1.20.56.0 의뢰 게시판
     openReqBoard(r => { if (r===false) return; REQ_PICK = r || null; SETUP._reqGo = true; try { startGame(); } finally { SETUP._reqGo = false; } }); return; }
   sfx('confirm'); init = typeof init==='function' ? init : newGame;
@@ -7458,13 +7452,6 @@ function endIntro(){
 }, true));
 
 // 옛 게임식 화면 전환: 가로 띠가 계단처럼 닫혔다가 열린다
-var WIPING = false;
-function wipeTo(fn){
-  if (WIPING) return; sfx('confirm'); if (window.__noFx){ fn(); return; }
-  WIPING = true; const w = document.createElement('div'); w.id = 'wipe'; w.innerHTML = '<i></i>'.repeat(8); document.body.appendChild(w);
-  setTimeout(()=>{ fn(); w.classList.add('open'); }, 380);
-  setTimeout(()=>{ w.remove(); WIPING = false; }, 800);
-}
 function pickGo(i){   // 선택 화면: 한 마리씩 좌우로 넘기기
   const n = DATA.seekers.length, c = SETUP.cur||0; i = (i+n)%n; if (i===c) return;
   const fwd = (i===c+1) || (c===n-1 && i===0) || (i>c && !(c===0 && i===n-1));
@@ -7526,7 +7513,7 @@ async function dailyOpen(){
   const v = await modal({title:'오늘의 던전', html:dailyHTML(dy), buttons:[{label:'도전 준비',value:'go',primary:true},{label:'닫기',value:false,cancel:true}]});
   if (v!=='go') return;
   SETUP.daily = dy; SETUP.sel = [dy.seeker]; SETUP.cur = Math.max(0, DATA.seekers.findIndex(x=>x.id===dy.seeker));
-  wipeTo(()=>{ SETUP.screen = 'pick'; render(); });
+  fadeTo(()=>{ SETUP.screen = 'pick'; render(); });
 }
 function dailyLeave(){ if (SETUP.daily){ SETUP.daily = null; SETUP.sel = []; } }
 function togglePickSeeker(id){
