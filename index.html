@@ -203,7 +203,7 @@ button.primary kbd{background:rgba(0,0,0,.2);border-color:rgba(0,0,0,.5)}
 .dex .dc .da{display:block;width:100%;height:68px;background-position:center;background-size:contain;background-repeat:no-repeat;image-rendering:pixelated} .dex .dc .da.ev{background-size:cover}
 .dex .dc b{font-size:14px;line-height:1.2} .dex .dc small{font-size:12px;color:#8fb0b8} .dex .dc.un .da{filter:brightness(0) opacity(.5)} .dex .dc.un b{color:#6a7a88}
 .over .journal{margin:6px auto 10px;max-width:560px;text-align:left}   /* 1.23.1.0 탐험 일지 */
-.over .journal .jh{font-weight:800;color:var(--gold);margin-bottom:4px} .over .journal .jr{display:grid;grid-template-columns:70px 30px 1fr 30px;align-items:center;gap:6px;margin-top:4px;font-size:13px} .over .journal .jr b{color:var(--jc);text-align:center;font-size:15px} .over .journal .jn{white-space:nowrap} .over .journal .jg{position:relative;height:44px;background:rgba(0,0,0,.28);border:2px solid #2c4a5a} .over .journal svg{width:100%;height:100%;display:block} .over .journal .jg i{position:absolute;bottom:0;transform:translateX(-50%);font-style:normal;font-size:12px;line-height:1}
+.over .journal .jh{font-weight:800;color:var(--gold);margin-bottom:4px} .over .journal .jr{display:grid;grid-template-columns:26px 1fr 26px;align-items:center;gap:6px} .over .journal .jv{display:grid;gap:14px;text-align:center;font-size:15px} .over .journal .jg{position:relative;height:100px;background:rgba(0,0,0,.28);border:2px solid #2c4a5a} .over .journal svg{position:relative;width:100%;height:100%;display:block} .over .journal .jm{grid-column:2;position:relative;height:16px;margin:-2px 2px 0} .over .journal .jm i{position:absolute;top:2px;transform:translateX(-50%);font-style:normal;font-size:12px;line-height:1} .over .journal .jg u{position:absolute;top:0;bottom:0;right:0;background:rgba(255,80,70,.12);border-left:2px solid #7a3630;text-decoration:none} .over .journal .jg u b{position:absolute;right:4px;top:1px;color:#ff6a5e;font-size:13px;white-space:nowrap} .over .journal .jl i{display:inline-block;width:14px;height:4px;margin-right:4px;vertical-align:middle}
 .over .journal .jl{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:4px} .over .journal .jt{font-size:14px;margin-top:4px}
 /* v1.3: 게임 화면 상단 한 줄 */
 .layout.onebar{grid-template-rows:0 auto minmax(0,1fr) auto}
@@ -2740,7 +2740,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.33.0.0';
+const GAME_VER = '1.33.1.0';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -4190,7 +4190,7 @@ function drawCards(s, n, silent){
   return got;
 }
 
-function histMark(k, nm){ if (!S) return; (S.hist = S.hist || []).push({t:S.turnNo, hp:Math.max(0,S.hp), d:S.delveDeck.length, k, nm:nm||''}); }   // 1.23.1.0 탐험 일지
+function histMark(k, nm){ if (!S) return; (S.hist = S.hist || []).push({t:S.turnNo, hp:Math.max(0,S.hp), d:S.delveDeck.length, k, nm:nm||'', ...(S.phase==='final' && S.master ? {b:Math.max(0, effDiff({type:'master'}) - S.master.progress), bm:effDiff({type:'master'})} : {})}); }   // 1.23.1.0 탐험 일지
 function startTurn(){
   histMark('turn');
   S.T = {acted:false, used:[], exhausted:false, guard:0};
@@ -6105,18 +6105,18 @@ function overHTML(){
     <div class="mbtns" style="justify-content:center"><button data-act="closeOver">보드 보기 <kbd>Esc</kbd></button>${!NET.on && !S.daily && !S.req ? `<button data-act="retry" title="같은 탐험대원, 같은 설정으로 바로 다시 시작">같은 탐험대원으로 다시 <kbd>R</kbd></button>` : ''}<button class="primary" data-act="newgame">${NET.role==='client'?'방 나가기':'새 게임'} <kbd>Enter</kbd></button></div></div></div>`;
 }
 
-/* 탐험 일지(1.23.1.0, 1.33.0.0에서 두 칸으로 나눔): 위는 남은 던전 카드(금색)와 이벤트, 시련, 보스 지점, 아래는 팀 HP(초록). 양 끝에 시작값과 끝값 */
+/* 탐험 일지(1.23.1.0, 1.33.1.0에서 한 칸으로 합침): 던전에서는 남은 층(하늘색, 남은 던전 카드 수), 보스전(붉은 바탕)에서는 보스 HP(빨강 = 난이도 - 진행도), 초록은 팀 HP. 그래프 바닥이 0. 이벤트, 시련 표시는 그래프 아래 별도 줄 */
 function journalHTML(){
   const H = (S.hist||[]); if (H.length < 2) return '';
-  const W = 560, Ht = 44, P = 4, n = H.length, d0 = Math.max(1, ...H.map(h=>h.d)), hp0 = Math.max(1, S.hpStart, ...H.map(h=>h.hp));
-  const X = i => W * i / (n - 1), Y = v => P + (Ht - 2*P) * (1 - Math.min(1, Math.max(0, v)));
-  const MK = {evt:['#ffd84a','◆','이벤트'], trial:['#c58cff','▲','시련'], boss:['#ff6060','★','보스']};
-  const marks = H.map((h,i)=>MK[h.k] ? `<i style="left:${(X(i)/W*100).toFixed(2)}%;color:${MK[h.k][0]}" title="${escT(h.t+'차례 '+MK[h.k][2]+(h.nm?': '+h.nm:''))}">${MK[h.k][1]}</i>` : '').join('');
-  const row = (nm, col, f, max, mk) => `<div class="jr" style="--jc:${col}"><span class="jn">${nm}</span><b>${f(H[0])}</b><div class="jg"><svg viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none"><polyline points="${H.map((h,i)=>`${X(i).toFixed(1)},${Y(f(h)/max).toFixed(1)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>${mk||''}</div><b>${f(H[n-1])}</b></div>`;
-  const un = S.stats.useN || {}, top = Object.keys(un).sort((a,b)=>un[b]-un[a])[0];
-  const cnt = k => H.filter(h=>h.k===k).length;
-  return `<div class="journal"><div class="jh">탐험 일지</div>${row('남은 카드','#e8b840',h=>h.d,d0,marks)}${row('팀 HP','#5fd88a',h=>h.hp,hp0)}
-    <div class="jl"><span style="color:#ffd84a">◆ 이벤트 ${cnt('evt')}</span><span style="color:#c58cff">▲ 시련 ${cnt('trial')}</span>${cnt('boss')?'<span style="color:#ff6060">★ 보스</span>':''}</div>
+  const W = 560, Ht = 96, n = H.length, e = H[n-1], d0 = Math.max(1, ...H.map(h=>h.d)), hp0 = Math.max(1, S.hpStart, ...H.map(h=>h.hp));
+  const X = i => W * i / (n - 1), Y = v => 20 + (Ht - 21.5) * (1 - Math.min(1, Math.max(0, v))), bi = H.findIndex(h=>h.b!=null), b0 = bi<0 ? 1 : Math.max(1, ...H.map(h=>h.bm||0));
+  const line = (pts, col) => pts.length>1 ? `<polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>` : '';
+  const G = '#5fb8ff', R = '#ff6a5e', E = '#5fd88a', cut = bi<0 ? n-1 : bi;
+  const MK = {evt:['#ffd84a','◆','이벤트'], trial:['#c58cff','▲','시련']}, pc = i => (X(i)/W*100).toFixed(2);
+  const marks = H.map((h,i)=>MK[h.k] ? `<i style="left:${pc(i)}%;color:${MK[h.k][0]}" title="${escT(h.t+'차례 '+MK[h.k][2]+(h.nm?': '+h.nm:''))}">${MK[h.k][1]}</i>` : '').join('');
+  const un = S.stats.useN || {}, top = Object.keys(un).sort((a,b)=>un[b]-un[a])[0], cnt = k => H.filter(h=>h.k===k).length;
+  return `<div class="journal"><div class="jh">탐험 일지</div><div class="jr"><span class="jv"><b style="color:${G}">${H[0].d}</b><b style="color:${E}">${H[0].hp}</b></span><div class="jg">${bi<0?'':`<u style="left:${pc(bi)}%"><b>보스 ${H[bi].b}</b></u>`}<svg viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none">${line(H.slice(0,cut+1).map((h,i)=>[X(i),Y(h.d/d0)]),G)}${bi<0?'':line(H.slice(bi).map((h,i)=>[X(bi+i),Y((h.b==null?0:h.b)/b0)]),R)}${line(H.map((h,i)=>[X(i),Y(h.hp/hp0)]),E)}</svg></div><span class="jv"><b style="color:${bi<0?G:R}">${bi<0?e.d:e.b}</b><b style="color:${E}">${e.hp}</b></span><div class="jm">${marks}</div></div>
+    <div class="jl"><span><i style="background:${G}"></i>남은 층</span>${bi<0?'':`<span><i style="background:${R}"></i>보스 HP</span>`}<span><i style="background:${E}"></i>팀 HP</span><span style="color:#ffd84a">◆ 이벤트 ${cnt('evt')}</span><span style="color:#c58cff">▲ 시련 ${cnt('trial')}</span></div>
     ${top ? `<div class="jt">가장 많이 쓴 기술: <b>${esc(top)}</b> (${un[top]}번)</div>` : ''}</div>`;
 }
 /* 1.23.1.0 도감: 만난 던전 카드, 이벤트, 시련, 보스 (이 기기 기록 PROF.seen). 못 본 것은 실루엣 */
@@ -6205,7 +6205,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button><button class="big tnet" data-act="daily">오늘의 던전</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>기록</span></button><button class="big kb" data-act="achv"><span>업적</span></button><button class="big kb" data-act="dex"><span>도감</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.33.0.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.33.1.0</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6228,7 +6228,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.33.0.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.33.1.0</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6279,7 +6279,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.33.0.0</div>
+    <div class="credit">Rev. 1.33.1.0</div>
   </div>`;
 }
 
