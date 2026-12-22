@@ -709,6 +709,11 @@ button.fsdis{opacity:.45;filter:grayscale(1)}
 #recon .rcbox{background:#10262e;border:3px solid #e8eef0;outline:3px solid #0a141a;padding:18px 24px;display:flex;flex-direction:column;gap:10px;align-items:center;color:#fff;font-size:17px;text-align:center}
 #recon .rcbox span{font-size:14px;color:#9fc0c8}
 #recon .rcbox button{font-size:15px;padding:6px 16px}
+#recon .rcbox.fail{border-color:#ff8a80}
+#recon .rcbox .rcb{display:flex;gap:10px}
+#newver{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:95;display:flex;align-items:center;gap:12px;background:#12301f;border:3px solid #5fd88a;outline:3px solid #0a141a;color:#d8ffe4;padding:8px 10px 8px 16px;font-size:var(--fs-md);white-space:nowrap}
+#newver button{font-size:inherit;padding:4px 14px}
+body.touch #newver{top:4px;font-size:calc(var(--fs-md)*.8);padding:4px 6px 4px 12px}
 .guide .nchip{display:inline-block;background:#1d3a46;border:1px solid #7fa8b4;padding:1px 8px;margin-right:4px;font-size:13px}
 .guide .nchip.ok{border-color:#5fd28a;color:#a8f0c0}.guide .nchip.no{border-color:#e05050;color:#ffb0b0}.guide .nchip.req{border-color:#ffd75e;color:#ffe9a8;font-weight:900}
 
@@ -2740,7 +2745,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.33.1.1';
+const GAME_VER = '1.34.0.0';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -2944,7 +2949,7 @@ async function netJoin(auto){
       S = null; SETUP.screen = 'lobby'; NET.err = '방장과 연결이 끊겼습니다.'; render(); if (inGame) toast('방장과 연결이 끊겼습니다.'); netRejoinSoon(); });
     c.send({t:'hello', nick, v:GAME_VER});
   } catch(e){ NET.status = ''; NET.err = e && e.message ? e.message : '연결하지 못했습니다.';
-    if (auto && !netRejoinSoon()){ NET.err = '이전 방에 다시 들어가지 못했습니다. ' + NET.err; if (NET.recon){ NET.recon = false; S = null; SETUP.screen = 'lobby'; toast('방장과 연결이 끊겼습니다.'); } }
+    if (auto && !netRejoinSoon()){ NET.err = '이전 방에 다시 들어가지 못했습니다. ' + NET.err; if (NET.recon){ NET.reconFail = true; reconDraw(); return; } }   // 1.34.0.0 게임 화면 위 안내 창에서 다시 시도 또는 로비로
     reconDraw(); render(); }
 }
 function netReadNick(){
@@ -3635,7 +3640,8 @@ function roomTouch(){ const now = Date.now(); if (now - (NET.touchT||0) < 20000)
 function netRejoinSoon(inGame){
   const r = roomLoad(); if (!r) return false;
   const max = (inGame || NET.recon) ? 20 : 6;   // 게임 중에는 약 2분 반 동안 다시 시도
-  NET.rejoinN = (NET.rejoinN||0) + 1; if (NET.rejoinN > max){ NET.rejoinN = 0; roomSave(null); return false; }
+  NET.rejoinN = (NET.rejoinN||0) + 1; if (NET.rejoinN > max){ NET.rejoinN = 0; NET.lastRoom = r; roomSave(null); return false; }
+  NET.rejoinMax = max; if (!NET.reconT0) NET.reconT0 = Date.now(); NET.reconFail = false;
   clearTimeout(NET.rejoinT);
   const go = ()=>{ if (NET.on) return; if (document.hidden){ NET.rejoinWait = true; return; } NET.rejoinWait = false; netJoin(r); };
   NET.rejoinT = setTimeout(go, Math.min(8000, 1200 * NET.rejoinN));
@@ -3650,12 +3656,20 @@ document.addEventListener('visibilitychange', ()=>{
   }
   if (NET.role==='host'){ const now = Date.now(); Object.values(NET.conns).forEach(c=>{ c.seen = now; c.send({t:'ping'}); }); if (S) netSendState(true); }   // 방장이 돌아오면 끊김 판정을 새로 시작하고 화면 상태를 다시 보냄
 });
-function reconDraw(){   // 다시 연결하는 동안 게임 화면 위에 덮는 안내 (조작 막음)
+function reconDraw(){   // 다시 연결하는 동안 게임 화면 위에 덮는 안내 (조작 막음). 1.34.0.0 경과 시간, 시도 횟수, 실패 시 다시 시도
   let el = document.getElementById('recon');
-  if (!NET.recon){ if (el) el.remove(); return; }
+  if (!NET.recon){ if (el) el.remove(); clearInterval(NET.reconTick); NET.reconTick = null; NET.reconT0 = 0; NET.reconFail = false; return; }
   if (!el){ el = document.createElement('div'); el.id = 'recon'; document.body.appendChild(el);
-    el.addEventListener('click', e=>{ if (e.target.closest('[data-recon-leave]')){ clearTimeout(NET.rejoinT); roomSave(null); NET.recon = false; NET.rejoinN = 0; netLeave(true); S = null; SETUP.screen = 'lobby'; reconDraw(); render(); } }); }
-  el.innerHTML = `<div class="rcbox"><b>연결이 끊겨 다시 연결하는 중…</b><span>${esc(NET.status||'')}</span><button data-recon-leave>로비로 나가기</button></div>`;
+    el.addEventListener('click', e=>{
+      if (e.target.closest('[data-recon-leave]')){ clearTimeout(NET.rejoinT); roomSave(null); NET.recon = false; NET.rejoinN = 0; netLeave(true); S = null; SETUP.screen = 'lobby'; reconDraw(); render(); }
+      if (e.target.closest('[data-recon-retry]') && NET.lastRoom){ roomSave(NET.lastRoom); NET.rejoinN = 0; NET.reconT0 = Date.now(); NET.err = ''; netRejoinSoon(true); }
+    }); }
+  if (!NET.reconTick) NET.reconTick = setInterval(()=>{ if (NET.recon && !NET.reconFail) reconDraw(); }, 1000);
+  const sec = Math.max(0, Math.floor((Date.now() - (NET.reconT0||Date.now()))/1000)), mmss = `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+  const code = (roomLoad()||NET.lastRoom||{}).code || '';
+  el.innerHTML = NET.reconFail
+    ? `<div class="rcbox fail"><b>다시 연결하지 못했습니다</b><span>방 ${esc(code)}, ${mmss} 동안 시도</span><div class="rcb"><button class="primary" data-recon-retry>다시 시도</button><button data-recon-leave>로비로 나가기</button></div></div>`
+    : `<div class="rcbox"><b>연결이 끊겨 다시 연결하는 중…</b><span>방 ${esc(code)}, ${NET.rejoinN||1} / ${NET.rejoinMax||20}번째 시도, ${mmss} 경과</span><button data-recon-leave>로비로 나가기</button></div>`;
 }
 function netBoot(){
   const q = new URLSearchParams(location.search), room = (q.get('room')||'').trim().toUpperCase();
@@ -5889,7 +5903,7 @@ function popperFx(){
   setTimeout(()=>box.remove(), 4800);
 }
 function render(){
-  const app = $('#app');
+  const app = $('#app'); if (typeof verDraw==='function') setTimeout(verDraw, 0);
   HOV = null; if (typeof FXPIN!=='undefined') FXPIN = false;
   if (NET.role==='host' && NET.hadS && !S){ NET.hadS = false; Object.values(NET.conns).forEach(c=>c.send({t:'reset'})); if (NET.on) SETUP.screen = 'lobby'; }
   if (S && NET.role==='host') NET.hadS = true;
@@ -6102,7 +6116,7 @@ function overHTML(){
     <p>${won?`던전 보스 「${esc(S.master.def.name)}」을(를) 쓰러뜨렸습니다!<br>탐험대는 무사히 길드로 돌아갑니다.`:esc(S.loseMsg||'')}</p>
     <p class="muted">차례 ${S.turnNo}, 완료한 도전 ${S.completed.length}장, 남은 HP ${S.hp}</p>
     ${lineHTML(won?'win':'lose')}${journalHTML()}<div class="nextgoal"></div>
-    <div class="mbtns" style="justify-content:center"><button data-act="closeOver">보드 보기 <kbd>Esc</kbd></button>${!NET.on && !S.daily && !S.req ? `<button data-act="retry" title="같은 탐험대원, 같은 설정으로 바로 다시 시작">같은 탐험대원으로 다시 <kbd>R</kbd></button>` : ''}<button class="primary" data-act="newgame">${NET.role==='client'?'방 나가기':'새 게임'} <kbd>Enter</kbd></button></div></div></div>`;
+    <div class="mbtns" style="justify-content:center"><button data-act="closeOver">보드 보기 <kbd>Esc</kbd></button><button data-act="shotSave">이미지 저장</button>${!NET.on && !S.daily && !S.req ? `<button data-act="retry" title="같은 탐험대원, 같은 설정으로 바로 다시 시작">같은 탐험대원으로 다시 <kbd>R</kbd></button>` : ''}<button class="primary" data-act="newgame">${NET.role==='client'?'방 나가기':'새 게임'} <kbd>Enter</kbd></button></div></div></div>`;
 }
 
 /* 탐험 일지(1.23.1.0, 1.33.1.0에서 한 칸으로 합침): 던전에서는 남은 층(하늘색, 남은 던전 카드 수), 보스전(붉은 바탕)에서는 보스 HP(빨강 = 난이도 - 진행도), 초록은 팀 HP. 그래프 바닥이 0. 이벤트, 시련 표시는 그래프 아래 별도 줄 */
@@ -6205,7 +6219,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button><button class="big tnet" data-act="daily">오늘의 던전</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>기록</span></button><button class="big kb" data-act="achv"><span>업적</span></button><button class="big kb" data-act="dex"><span>도감</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.33.1.1</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.34.0.0</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6228,7 +6242,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.33.1.1</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.34.0.0</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6279,7 +6293,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.33.1.1</div>
+    <div class="credit">Rev. 1.34.0.0</div>
   </div>`;
 }
 
@@ -7951,6 +7965,7 @@ document.addEventListener('click', async e=>{
     S = null; soloClear(); if (NET.role==='host') SETUP.screen = 'lobby'; render(); return; }
   if (!S) return;
   if (a==='closeOver'){ S.hideOver = true; render(); return; }
+  if (a==='shotSave'){ shotSave(); return; }
   if (a==='toglog'){ LOGOPEN = !LOGOPEN; render(); if (LOGOPEN){ const l = document.querySelector('.log'); if (l) l.scrollTop = l.scrollHeight; } return; }
   if (a==='tab'){ S.view = +el.dataset.i; render(); return; }
   if (a==='viewCompleted'){ listModal('완료한 도전', S.completed.map(c=>chalHTML(c,{w:'150px', zoom:'done:'+c.uid}))); return; }
@@ -8640,6 +8655,75 @@ document.addEventListener('click', e=>{
     const m = document.querySelector('.rec .rmsg'); if (m) m.textContent = '불러왔습니다. 지금 기록과 합쳐서 더 큰 값을 남겼습니다.';
   }
 });
+
+/* ---------- 1.34.0.0 새 버전 알림, 오프라인 플레이, 결과 이미지 저장 ---------- */
+var NEWVER = null;
+function verNewer(a, b){ const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i=0;i<4;i++){ if ((x[i]||0)!==(y[i]||0)) return (x[i]||0) > (y[i]||0); } return false; }
+async function verCheck(){   // 게임 주소의 version.json과 비교. 파일로 열었거나 인터넷이 없으면 조용히 넘어감
+  if (!/^https?:$/.test(location.protocol)) return;
+  try { const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return; const v = (await r.json()).v;
+    if (v && verNewer(v, GAME_VER)){ NEWVER = v; verDraw(); } } catch(e){}
+}
+function verDraw(){   // 시작 화면, 탐험대원 고르기, 함께하기 대기실에서만 표시(게임 중에는 띄우지 않음)
+  let el = document.getElementById('newver'); const show = NEWVER && !S;
+  if (!show){ if (el) el.remove(); return; }
+  if (!el){ el = document.createElement('div'); el.id = 'newver'; document.body.appendChild(el); el.addEventListener('click', e=>{ if (e.target.closest('button')) location.reload(); }); }
+  el.innerHTML = `<span>새 버전 ${esc(NEWVER)}이 있습니다</span><button class="primary">새로고침</button>`;
+}
+verCheck(); setInterval(verCheck, 15*60*1000);
+document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) verCheck(); });
+if ('serviceWorker' in navigator && (location.protocol==='https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// 결과 화면 이미지: 결과, 탐험대원, 보스, 탐험 일지를 한 장(1200x675)으로. 휴대폰은 공유 창, PC는 파일로 저장
+function shotImg(cls){ const e = document.createElement('i'); e.className = cls; e.style.cssText = 'position:fixed;left:-99px;width:8px;height:8px'; document.body.appendChild(e);
+  const u = /url\("?([^")]+)"?\)/.exec(getComputedStyle(e).backgroundImage); e.remove(); if (!u) return Promise.resolve(null);
+  return new Promise(ok=>{ const im = new Image(); im.onload = ()=>ok(im); im.onerror = ()=>ok(null); im.src = u[1]; }); }
+async function shotMake(){
+  const W = 1200, Hh = 675, c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  const F = (n,b) => `${b?'700 ':''}${n}px NeoDGM, 'Malgun Gothic', sans-serif`; try { await document.fonts.load(F(20)); } catch(e){}
+  const won = S.phase==='won', H = S.hist||[], n = H.length, e = H[n-1]||{};
+  g.fillStyle = '#08151b'; g.fillRect(0,0,W,Hh); g.strokeStyle = '#e8b840'; g.lineWidth = 6; g.strokeRect(3,3,W-6,Hh-6);
+  const T = (s,x,y,sz,col,al,b) => { g.font = F(sz,b); g.fillStyle = col; g.textAlign = al||'left'; g.textBaseline = 'alphabetic'; g.fillText(s,x,y); };
+  T(CFG.title, 40, 58, 24, '#e8b840');
+  const d = new Date(); T(`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}  Rev. ${GAME_VER}`, W-40, 58, 20, '#9fb8c0', 'right');
+  T(won ? '던전 정복!' : '탐험 실패…', 40, 128, 54, won ? '#8fe3a8' : '#ff9d9d');
+  const tags = [NET.on ? `함께하기 ${S.seekers.length}인` : '혼자 하기', S.daily ? '오늘의 던전' : '', S.abyss ? '심연' : S.hpStart===CFG.hpHard && CFG.hpHard!==CFG.hpNormal ? '어려움' : '', S.rampage ? '폭주' : '', S.quick ? '빠른 게임' : ''].filter(Boolean).join(', ');
+  T(tags, 40, 166, 22, '#c8d8dc');
+  T(`차례 ${S.turnNo}   완료한 도전 ${S.completed.length}장   남은 HP ${S.hp}`, 40, 206, 24, '#ffffff');
+  // 탐험대원
+  let x = 40; for (const s of S.seekers){ const im = PORTRAITS.includes(s.def.id) ? await shotImg('ps-'+s.def.id) : null;
+    g.fillStyle = '#10262e'; g.fillRect(x, 232, 120, 120); g.strokeStyle = '#2c4a5a'; g.lineWidth = 3; g.strokeRect(x, 232, 120, 120);
+    if (im){ const k = Math.floor(108/Math.max(im.width, im.height)) || 1; g.drawImage(im, x+60-im.width*k/2, 292-im.height*k/2, im.width*k, im.height*k); }
+    T(s.def.name, x+60, 380, 20, '#ffffff', 'center'); x += 136; }
+  // 보스
+  if (S.master && S.master.revealed){ const bx = W-300, im = BOSSART.includes(S.master.def.code) ? await shotImg('bart-'+S.master.def.code) : null;
+    g.fillStyle = '#1e1630'; g.fillRect(bx, 194, 260, 186); g.strokeStyle = '#6b4a9c'; g.lineWidth = 3; g.strokeRect(bx, 194, 260, 186);
+    if (im){ const k = Math.max(1, Math.floor(Math.min(240/im.width, 130/im.height))); g.drawImage(im, bx+130-im.width*k/2, 270-im.height*k/2, im.width*k, im.height*k); }
+    T(S.master.def.name, bx+130, 368, 20, '#c58cff', 'center'); }
+  // 탐험 일지(결과 화면과 같은 방식: 남은 층, 보스전부터 보스 HP, 팀 HP. 바닥이 0)
+  const gx = 90, gy = 416, gw = W-180, gh = 190; g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(gx, gy, gw, gh); g.strokeStyle = '#2c4a5a'; g.lineWidth = 2; g.strokeRect(gx, gy, gw, gh);
+  if (n >= 2){ const bi = H.findIndex(h=>h.b!=null), d0 = Math.max(1, ...H.map(h=>h.d)), hp0 = Math.max(1, S.hpStart, ...H.map(h=>h.hp)), b0 = bi<0 ? 1 : Math.max(1, ...H.map(h=>h.bm||0));
+    const X = i => gx + gw*i/(n-1), Y = v => gy + 26 + (gh-27)*(1 - Math.min(1, Math.max(0, v)));
+    if (bi>=0){ g.fillStyle = 'rgba(255,80,70,.12)'; g.fillRect(X(bi), gy, gx+gw-X(bi), gh); g.fillStyle = '#7a3630'; g.fillRect(X(bi)-1, gy, 2, gh); T(`보스 ${H[bi].b}`, gx+gw-8, gy+20, 18, '#ff6a5e', 'right'); }
+    const line = (pts, col) => { g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); pts.forEach((p,i)=> i ? g.lineTo(p[0],p[1]) : g.moveTo(p[0],p[1])); g.stroke(); };
+    line(H.slice(0, (bi<0?n-1:bi)+1).map((h,i)=>[X(i), Y(h.d/d0)]), '#5fb8ff'); if (bi>=0) line(H.slice(bi).map((h,i)=>[X(bi+i), Y((h.b==null?0:h.b)/b0)]), '#ff6a5e'); line(H.map((h,i)=>[X(i), Y(h.hp/hp0)]), '#5fd88a');
+    T(String(H[0].d), gx-12, gy+40, 20, '#5fb8ff', 'right'); T(String(H[0].hp), gx-12, gy+72, 20, '#5fd88a', 'right');
+    T(String(bi<0 ? e.d : e.b), gx+gw+12, gy+40, 20, bi<0 ? '#5fb8ff' : '#ff6a5e'); T(String(e.hp), gx+gw+12, gy+72, 20, '#5fd88a');
+    H.forEach((h,i)=>{ if (h.k==='evt') T('◆', X(i), gy+gh+22, 16, '#ffd84a', 'center'); if (h.k==='trial') T('▲', X(i), gy+gh+22, 16, '#c58cff', 'center'); }); }
+  const lg = [['#5fb8ff','남은 층'],['#ff6a5e','보스 HP'],['#5fd88a','팀 HP']]; let lx = gx; lg.forEach(([col,s])=>{ g.fillStyle = col; g.fillRect(lx, gy+gh+40, 18, 5); T(s, lx+24, gy+gh+48, 18, '#c8d8dc'); lx += 120; });
+  T(`◆ 이벤트 ${H.filter(h=>h.k==='evt').length}`, lx+10, gy+gh+48, 18, '#ffd84a'); T(`▲ 시련 ${H.filter(h=>h.k==='trial').length}`, lx+150, gy+gh+48, 18, '#c58cff');
+  return c;
+}
+async function shotSave(){
+  if (!S || !over()) return;
+  try { const c = await shotMake(); const blob = await new Promise(ok=>c.toBlob(ok, 'image/png'));
+    const d = new Date(), p = v => String(v).padStart(2,'0'), name = `심층탐험대_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.png`;
+    const file = new File([blob], name, {type:'image/png'});
+    if (document.body.classList.contains('touch') && navigator.canShare && navigator.canShare({files:[file]})){ try { await navigator.share({files:[file]}); return; } catch(e){ if (e && e.name==='AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+    toast('결과 이미지를 저장했습니다.');
+  } catch(e){ toast('이미지를 만들지 못했습니다.', 'bad'); }
+}
 
 netInstall();
 </script>
