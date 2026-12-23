@@ -2174,6 +2174,32 @@ body.mat .hand .card.off{opacity:1;filter:grayscale(.75) brightness(.46)}
 @media (max-height:520px){.cross .slot .dmgpop{font-size:34px}.shatter .shband{border-width:2px;outline-width:2px;box-shadow:0 4px 0 2px rgba(0,0,0,.45)}}
 /* 1.36.1.0 보상 칸은 초록(성공 초록, 실패 빨강, 행운 노랑, 불운 검정) */
 .card .rp.g4 .rc.rw{border-left-color:#2f9a4a;background:#e6f6df}
+/* 1.36.2.0 기술 컷인, 향상 기운, 보스 붉은 빛 */
+.skcut{position:fixed;left:0;right:0;z-index:87;pointer-events:none;overflow:visible}
+.skcut .skl{position:absolute;left:0;right:0;top:-14%;bottom:-14%;background-color:rgba(8,8,14,.55);background-image:repeating-linear-gradient(0deg,transparent 0 14px,var(--ac) 14px 16px,transparent 16px 34px);animation:skf .1s ease-out}
+.skcut .skl::before,.skcut .skl::after{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,transparent 0 60px,#fff 60px 150px,transparent 150px 420px);background-size:840px 4px;background-repeat:repeat-x;background-position:0 24%;opacity:.55;animation:skl .35s linear infinite}
+.skcut .skl::after{background-position:300px 71%;animation-duration:.5s;opacity:.4}
+.skcut .skb{position:absolute;top:0;outline:4px solid #0a0a10;border:4px solid var(--ac);box-sizing:border-box;box-shadow:0 0 0 8px #0a0a10;animation:skin .16s cubic-bezier(.1,.8,.3,1)}
+.skcut .skpic{display:block;width:100%;height:100%;background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated}
+.skcut b{position:absolute;left:50%;bottom:0;transform:translate(-50%,72%);white-space:nowrap;line-height:1;color:#fff;-webkit-text-stroke:8px #14100c;paint-order:stroke fill}
+.skcut.out{opacity:0;transition:opacity .12s}.skcut.out .skb{transform:translateX(46%);transition:transform .14s ease-in}
+@keyframes skin{from{transform:translateX(-90%);opacity:0}}@keyframes skf{from{opacity:0}}
+@keyframes skl{to{background-position-x:-840px}}
+#bmerge .bmp{position:fixed;z-index:3;pointer-events:none}
+#bmerge .bmc.bmgo{filter:brightness(1.2) drop-shadow(0 0 12px var(--bc))}
+#bmerge .bmc.act.bmhit{animation:bmhit2 .34s ease-out}
+@keyframes bmhit2{0%{transform:scale(1);filter:none}40%{transform:scale(1.14);filter:brightness(1.5) drop-shadow(0 0 22px var(--bc))}100%{transform:scale(1);filter:none}}
+.cross .slot.m{position:relative}
+.cross .slot.m.hurt1::after,.cross .slot.m.hurt2::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border:none;background:none;box-shadow:inset 0 0 26px 4px rgba(226,40,24,.5),0 0 22px 6px rgba(226,40,24,.45);animation:bhurt 1.6s ease-in-out infinite}
+.cross .slot.m.hurt2::after{box-shadow:inset 0 0 44px 10px rgba(236,40,20,.72),0 0 38px 14px rgba(236,40,20,.7);animation-duration:.85s}
+@keyframes bhurt{0%,100%{opacity:.35}50%{opacity:1}}
+@media (max-height:520px){.skcut b{-webkit-text-stroke-width:5px}.skcut .skb{border-width:2px;outline-width:2px;box-shadow:0 0 0 4px #0a0a10}}
+/* 배고픔 공개: 확인 창 안에서 뒷면이 0.45초 만에 뒤집힘(기다리지 않고 확인을 누를 수 있음) */
+.hrev{position:relative}.hrev .hrf{animation:hrf .2s ease-out .25s both}.hrev .hrb{position:absolute;inset:0;pointer-events:none;animation:hrb .25s ease-in both}
+@keyframes hrb{0%{transform:translateY(-34px);opacity:0}45%{transform:none;opacity:1}99%{transform:scaleX(0)}100%{transform:scaleX(0);visibility:hidden}}
+@keyframes hrf{0%{transform:scaleX(0)}70%{transform:scale(1.09)}100%{transform:none}}
+.hrev::before{content:"";position:fixed;inset:-100vh -100vw;z-index:-1;pointer-events:none;background-image:radial-gradient(circle at center,transparent 12%,rgba(70,16,86,.75) 60%);animation:hrd .7s ease-out both}
+@keyframes hrd{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
 .card .art .tt-0,.tci.tt-0{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAl0lEQVR4nMWTMQ6FIAyGy4uLV3B4ZyjXcHbgiA7exY7ODhyhjnWqAaLVaKL/REv/j9IAgCFEFEQUq8Y0y9SKTK0J+d2iXz2dmYWZzS6q1HQFrGsicgAATjfGvsmKl/+QxfXcZbEPEYjIudRcmo6kMB/i8yE+v4ImyiGOfbNB6rkDH2IG0CFWZWIPtldzqm9fYtrF7c/0mlZd41u6TdGskwAAAABJRU5ErkJggg==)}
 .card .art .tt-1,.tci.tt-1{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAoklEQVR4nMVTOQ6EMAx0Ih5k8RpKyi15SkpKyrxjq4gicrm/YauNwBmHSBQ7XcaeGeciegiHSGY+NCcisPdC/oRxC1XjNC/QqCyY+dDClFJlFNZ4MXFIjISWidfFljhnqTh/Tu8R5yy0vKZyXmWCu7EtVFtAqURE48iQ91Y62i/CYBXOiS1DLyIurLHZqLn3/inXOKCm3vGJ1EvsFVn/4j/4AoHgV4K94GI6AAAAAElFTkSuQmCC)}
 .card .art .tt-2,.tci.tt-2{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZElEQVR4nGNgIBEYGBj8NzAw+E+qPrjmb9++/V+15QDphowEzegKSNb8YocDXCFZzkY2ZNWWA+T7+cUOBxTXEAJMyJqjtH4xeFR8IMlSuOauKC2UMCDaFeiakcWJtp3szDEoAADDZYHQZl6TNAAAAABJRU5ErkJggg==)}
@@ -3088,7 +3114,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.36.1.0';
+const GAME_VER = '1.36.2.0';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -3662,7 +3688,7 @@ function netAct(a, el){
 
 /* ---------- 다른 사람이 한 일 알림 · 향상 요청 ---------- */
 // 화면 연출 함수: 방장에서 실행되면 참가자 화면에서도 똑같이 실행한다. (새 연출을 만들면 여기에 이름을 추가)
-const NET_FX = ['blockFx','showMilled','itemFx','boostPopFx','boostMergeFx','diceSeqFx','shatterFx','failFx','hurtFx','bossCutFx','gemFx','gemLand','loseFx','bossDownFx'];
+const NET_FX = ['blockFx','showMilled','itemFx','boostPopFx','boostMergeFx','skillCutFx','diceSeqFx','shatterFx','failFx','hurtFx','bossCutFx','gemFx','gemLand','loseFx','bossDownFx'];
 const NET_FXO = {};
 function netFeed(m, cls, origin){   // origin: 그 일을 한 사람(본인에게는 보내지 않음)
   if (NET.role!=='host') return;
@@ -4604,7 +4630,7 @@ async function revealHunger(n){
     }
     const c = S.exhaustDeck.shift(); c.fails = 0; S.exhaustActive.push(c);
     log(`배고픔 카드 공개: 「${c.name}」 ${c.text||''}`, 'bad'); render();
-    await modal({title:'배고픔 카드 공개', html:`<div class="center-cards">${hungerHTML(c,{w:'220px', noZb:true})}</div>`, buttons:[{label:'확인',primary:true}], pop:true});
+    await modal({title:'배고픔 카드 공개', html:`<div class="center-cards"><div class="hrev"><div class="hrf">${hungerHTML(c,{w:'220px', noZb:true})}</div><div class="hrb"><div class="card master back" style="--w:220px"><div class="inner"><div class="q">?</div><div class="t">배고픔</div></div></div></div></div></div>`, buttons:[{label:'확인',primary:true}], pop:true});
     await applyOps(parseOps(c.effect), c.name);
     checkHungerSets();
   }
@@ -5220,6 +5246,7 @@ async function resolveAttempt(){
     }
   }
   if (alive && selfRules(A,'selfNoPartial').length && ref.progress + add < effDiff(tg)){ if (add>0) log(`「${card.name}」: 한 번에 완료하지 못해 진행도가 오르지 않습니다 (+${add} 무효)`, 'bad'); add = 0; }   // 물에 잠긴 석실
+  if (alive && add>0 && A.action && typeof skillCutFx==='function' && !window.__noFx) await skillCutFx({u:A.action.uid, tg: tg.type==='master' ? 'm' : String(tg.i)});
   if (alive) ref.progress += add;
   if (alive && tg.type==='slot' && fate==='D' && fateMods(A).Dclear && ref.progress < effDiff(tg)){ ref.progress = effDiff(tg); log(`☠ 불운: 「${card.name}」 즉시 완료`, 'good'); }
   if (alive && add>0 && typeof fxHit==='function') await fxHit(tg, add);
@@ -6193,6 +6220,23 @@ function hitEl(k, n){
   { const A = S && S.A; if (A && A.action && A.step>=3 && el && el._tfx !== A) { el._tfx = A; typeFx(A.action.tag, el, 1); } }   // 1.20.55.0 판정으로 오른 진행도: 행동 카드 타입 이펙트
 }
 // 도전 판정으로 진행도가 오를 때: 완료되어 카드가 치워지기 전에 먼저 보여 줌
+// 1.36.2.0 보스 진행도가 절반을 넘으면 붉게, 80%를 넘으면 더 세게 빛남
+function bossHurt(){ if (!S || S.phase!=='final' || !S.master.revealed) return ''; const p = S.master.progress / Math.max(1, effDiff({type:'master'})); return p>=.8 ? ' hurt2' : p>=.5 ? ' hurt1' : ''; }
+/* 1.36.2.0 기술 컷인: 판정으로 진행도가 오르기 직전, 행동 기술의 그림(art/skill)이 도전 카드 앞을 지나감. 화면을 누르면 바로 넘어감. NET_FX로 참가자도 재생 */
+function skillCutFx(d){
+  if (window.__noFx || !S || !d) return Promise.resolve();
+  const c = findSkill(d.u), el = d.tg==='m' ? document.querySelector('.cross .slot.m') : document.querySelectorAll('.cross .slot:not(.m)')[+d.tg]; if (!c || !el) return Promise.resolve();
+  const old = document.querySelector('.skcut'); if (old) old.remove();
+  const r = dRect(el.getBoundingClientRect()), W = Math.round(r.width*2.05), H = Math.round(W*22/58), bw = document.getElementById('app').offsetWidth * dScale();
+  const cx = Math.max(W/2+10, Math.min(bw - W/2 - 10, r.left + r.width/2)), cy = r.top + r.height*.42, b = document.createElement('div'); b.className = 'skcut';
+  b.style.cssText = `--ac:${TCOL[c.tag]||'#8f7c55'};top:${Math.round(cy-H/2)}px;height:${H}px`;
+  b.innerHTML = `<div class="skl"></div><div class="skb" style="left:${Math.round(cx-W/2)}px;width:${W}px;height:${H}px"><i class="skpic sk-${esc(c.code)}"></i><b style="font-size:${Math.round(H*.27)}px">${esc(c.name)}</b></div>`;
+  document.body.appendChild(b);
+  return new Promise(res=>{
+    let end = false; const fin = () => { if (end) return; end = true; document.removeEventListener('pointerdown', fin, true); b.classList.add('out'); setTimeout(res, 90); setTimeout(()=>b.remove(), 170); };
+    document.addEventListener('pointerdown', fin, true); setTimeout(fin, 640);
+  });
+}
 function artHit(){   // 주사위 창의 상대 그림: 빨갛게 번쩍이며 흔들림
   const el = document.querySelector('.dicepop .dpart'); if (!el || window.__noFx) return Promise.resolve();
   el.classList.remove('ahit'); void el.offsetWidth; el.classList.add('ahit'); return sleep(520);
@@ -6326,7 +6370,7 @@ function centerHTML(){
   const st = slotState('m');
   return `<div class="center">${guideHTML()}
     <div class="boardwrap"><div class="cross">${slots}
-      <div class="slot m">${masterHTML({cls:st, key:S.phase==='final'?'F5':'', rib:RIB[st], attrs:'data-act="master"'})}</div></div>
+      <div class="slot m${bossHurt()}">${masterHTML({cls:st, key:S.phase==='final'?'F5':'', rib:RIB[st], attrs:'data-act="master"'})}</div></div>
       ${typeof feedHTML==='function'?feedHTML():''}</div></div>`;
 }
 var LOGOPEN = false;
@@ -6579,7 +6623,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button><button class="big tnet" data-act="daily">오늘의 던전</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>기록</span></button><button class="big kb" data-act="achv"><span>업적</span></button><button class="big kb" data-act="dex"><span>도감</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.36.1.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.36.2.0</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6602,7 +6646,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.36.1.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.36.2.0</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6676,7 +6720,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.36.1.0</div>
+    <div class="credit">Rev. 1.36.2.0</div>
   </div>`;
 }
 
@@ -7043,6 +7087,14 @@ function progFill(el, n){
 const progFillMs = n => Math.min(Math.max(1,n), 12) * 42 + 120;
 // ② 향상 합체: 행동 카드 오른쪽에 향상 카드가 놓였다가, 가까운 것부터 오른쪽에서 왼쪽으로 합쳐진다
 const BMW = 'clamp(110px, calc(24*var(--vh)), 180px)';
+function bmStream(box, e, a, col){
+  const s = dRect(e.getBoundingClientRect()), t = dRect(a.getBoundingClientRect()), z = Math.max(4, Math.round(s.width/26));
+  for (let k=0;k<26;k++){
+    const p = document.createElement('i'), x = s.left + Math.random()*s.width, y = s.top + Math.random()*s.height, tx = t.left + t.width*(.3+Math.random()*.4), ty = t.top + t.height*(.25+Math.random()*.4), up = (.25+Math.random()*.45)*s.height, w = z*(1+(k%3===0));
+    p.className = 'bmp'; p.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${w}px;background-color:${k%4 ? col : '#ffffff'}`; box.appendChild(p);
+    p.animate([{transform:'translate(0,0)',opacity:0},{opacity:1,offset:.12},{transform:`translate(${(tx-x)*.45}px,${(ty-y)*.45-up}px)`,opacity:1,offset:.5,easing:'ease-in'},{transform:`translate(${tx-x}px,${ty-y}px) scale(.5)`,opacity:.9}], {duration:250, delay:k*3, fill:'both'}).onfinish = () => p.remove();
+  }
+}
 async function boostMergeFx(d){
   if (window.__noFx || !S || !d || !d.b || !d.b.length) return;
   const act = d.act!=null ? findSkill(d.act) : null;
@@ -7052,27 +7104,24 @@ async function boostMergeFx(d){
   const box = document.createElement('div'); box.id = 'bmerge';
   box.innerHTML = pxui(`<div class="bmrow">${act?`<div class="bmc act">${skillHTML(act,{w:BMW, noZb:true})}</div>`:`<div class="bmc act none"><div class="bmnone">행동 없이</div></div>`}${bs.map(x=>`<div class="bmc bst">${skillHTML(x.c,{w:BMW, noZb:true})}</div>`).join('')}</div><div class="bmsum"></div>`);
   document.body.appendChild(box);
-  await sleep(260);
+  await sleep(130);
   const a = box.querySelector('.bmc.act'), ar = a.getBoundingClientRect(); let sum = 0;
-  const els = [...box.querySelectorAll('.bmc.bst')];
-  for (let k=0;k<els.length;k++){
-    const e = els[k], r = e.getBoundingClientRect();
-    e.style.animation = 'none'; void e.offsetWidth;
-    e.style.transition = 'transform .22s cubic-bezier(.5,0,.75,0), opacity .22s';
-    e.style.transform = `translateX(${ar.left - r.left}px) scale(.82)`; e.style.opacity = '0';
-    await sleep(200);
-    sum += bs[k].v; a.classList.remove('bmhit'); void a.offsetWidth; a.classList.add('bmhit');
+  const els = [...box.querySelectorAll('.bmc.bst')], one = async k => {   // 1.36.2.0 향상 카드의 타입 색 기운이 행동 카드로 모임. 여러 장은 0.12초 간격으로 겹쳐 진행(짧게)
+    const e = els[k], r = e.getBoundingClientRect(), col = TCOL[bs[k].c.tag] || '#9fffb0';
+    e.style.animation = 'none'; void e.offsetWidth; e.style.setProperty('--bc', col); e.classList.add('bmgo'); bmStream(box, e, a, col); await sleep(110);
+    e.style.transition = 'transform .16s cubic-bezier(.5,0,.75,0), opacity .16s'; e.style.transform = `translateX(${ar.left - r.left}px) scale(.82)`; e.style.opacity = '0'; await sleep(150);
+    sum += bs[k].v; a.style.setProperty('--bc', col); a.classList.remove('bmhit'); void a.offsetWidth; a.classList.add('bmhit');
     fxPopAt(a, '+' + bs[k].v, 'gold'); pip(4 + k*2); typeFx(bs[k].c.tag, a, .6);   // 1.20.55.0
-    await sleep(170);
-  }
+  };
+  await Promise.all(els.map((e,k)=>sleep(k*120).then(()=>one(k))));
   const sm = box.querySelector('.bmsum'); sm.innerHTML = pxui(`향상 <b>+${sum}</b>`); sm.classList.add('on'); pip(9);
-  await sleep(480);
+  await sleep(300);
   const tel = d.tg==='m' ? document.querySelector('.cross .slot.m') : document.querySelectorAll('.cross .slot:not(.m)')[+d.tg];
   if (tel){ const tr = tel.getBoundingClientRect(), r2 = a.getBoundingClientRect();
     a.style.animation = 'none'; void a.offsetWidth;
-    a.style.transition = 'transform .3s cubic-bezier(.5,0,.8,.4), opacity .3s';
+    a.style.transition = 'transform .2s cubic-bezier(.5,0,.8,.4), opacity .2s';
     a.style.transform = `translate(${tr.left + tr.width/2 - (r2.left + r2.width/2)}px, ${tr.top + tr.height/2 - (r2.top + r2.height/2)}px) scale(.3)`; a.style.opacity = '0'; }
-  box.classList.add('out'); await sleep(320); box.remove();
+  box.classList.add('out'); await sleep(210); box.remove();
 }
 // ③ 주사위 반짝임: 굴림이 끝나면 일치한 주사위가 하나씩 빛나고 음이 올라간다
 async function diceSeqFx(){
