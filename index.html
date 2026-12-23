@@ -2748,7 +2748,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.34.5.0';
+const GAME_VER = '1.34.5.1';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -6232,7 +6232,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button><button class="big tnet" data-act="daily">오늘의 던전</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>기록</span></button><button class="big kb" data-act="achv"><span>업적</span></button><button class="big kb" data-act="dex"><span>도감</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.34.5.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.34.5.1</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6255,7 +6255,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.34.5.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.34.5.1</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6306,7 +6306,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.34.5.0</div>
+    <div class="credit">Rev. 1.34.5.1</div>
   </div>`;
 }
 
@@ -7879,6 +7879,30 @@ function endIntro(){
   if (Date.now() >= BOSSCUT_T || !S || (e.type==='keydown' && /^F1[12]$/.test(e.key))) return;
   e.stopPropagation(); if (e.cancelable) e.preventDefault();
 }, true));
+
+// 1.34.5.1 사라지던 클릭 되살리기: 던전 카드가 뒤집히며 옆으로 서면 누를 면이 얇아지고, 누르고 떼는 사이 화면이 다시 그려지면 눌린 요소가 없어져 클릭이 버려졌다.
+// 누를 때의 대상을 기억해 두었다가, 클릭이 빈 곳에 떨어지면 같은 대상(같은 차례, 단계, 카드일 때만)에 다시 전달
+var PRESS = null;
+const pressState = (d) => !S ? '-' : [S.gid, S.turnNo, S.A ? S.A.step : 0, d.act==='slot' && S.slots[+d.i] && S.slots[+d.i].card ? S.slots[+d.i].card.uid || S.slots[+d.i].card.code : ''].join(':');
+function pressTarget(t){ if (!t || !t.closest) return null; const x = t.closest('[data-act]'); if (x) return x; const sl = t.closest('.cross .slot'); return sl ? sl.querySelector('[data-act]') : null; }
+document.addEventListener('pointerdown', e=>{
+  PRESS = null; if (e.button || topModal() || zoomOpen()) return; const x = pressTarget(e.target);
+  if (x && !x.disabled) PRESS = {sig:kfSig(x), st:pressState(x.dataset), x:e.clientX, y:e.clientY, t:Date.now()};
+}, true);
+function pressRecover(p, cx, cy){   // 되살렸으면 true
+  if (Date.now()-p.t > 700 || Math.hypot(cx-p.x, cy-p.y) > 14 || Date.now()-DRAG_EAT < 350 || topModal() || zoomOpen() || INTRO || Date.now() < BOSSCUT_T) return false;
+  const x = [...document.querySelectorAll('[data-act]')].find(q=>kfSig(q)===p.sig); if (!x || x.disabled || pressState(x.dataset)!==p.st) return false;
+  const r = (x.closest('.cross .slot') || x).getBoundingClientRect(); if (cx < r.left-2 || cx > r.right+2 || cy < r.top-2 || cy > r.bottom+2) return false;
+  x.click(); return true;
+}
+document.addEventListener('click', e=>{
+  if (!e.isTrusted) return; const p = PRESS; PRESS = null;
+  if (!p || e.defaultPrevented || e.target.closest('[data-act], button, a, input, select, label')) return;
+  if (pressRecover(p, e.clientX, e.clientY)){ e.stopPropagation(); e.preventDefault(); }
+}, true);
+document.addEventListener('mouseup', e=>{   // 누른 요소가 없어지면 브라우저가 클릭을 아예 보내지 않음
+  const p = PRESS, cx = e.clientX, cy = e.clientY; if (p && !e.button) setTimeout(()=>{ if (PRESS===p){ PRESS = null; pressRecover(p, cx, cy); } }, 0);
+}, true);
 
 // 옛 게임식 화면 전환: 가로 띠가 계단처럼 닫혔다가 열린다
 function pickGo(i){   // 선택 화면: 한 마리씩 좌우로 넘기기
