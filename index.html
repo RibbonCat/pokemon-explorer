@@ -2212,7 +2212,8 @@ body.mat .hand .card.off{opacity:1;filter:grayscale(.75) brightness(.46)}
 body.touch .setup.title.cov button.cvb{font-size:36px !important;padding-top:10px !important;padding-bottom:13px !important}body.touch .setup.title.cov button.cvb small{font-size:18px !important}
 .note .ntabs{display:flex;gap:10px;margin:0 0 14px;position:sticky;top:var(--mh,0);z-index:2;background:var(--mbg,#10242c);padding:4px 0 10px}.note .ntabs button{font-size:20px;font-weight:800;padding:9px 22px}.note .ntabs button small{font-size:.8em;opacity:.85}.note .ntabs button.on{background:#f0bc3c !important;color:#2a1a04 !important}
 body.touch .setup.pick .opts:not(.dopts) .ck small{display:none}body.touch #milled .milt{font-size:11px;margin-bottom:3px}body.touch #milled .mil{padding:5px 7px 7px}
-.modal:focus{outline:3px solid #0a141a}.modal .mhead .mx{font-size:24px;padding:6px 14px}.rules h2{scroll-margin-top:calc(var(--mh,50px) + 34px)}
+.modal:focus{outline:3px solid #0a141a}.modal .mhead .mx{padding:0}.xi{display:block;flex:none;width:16px;height:14px}.setp .spx,#zoom .zclose{display:inline-flex;align-items:center;gap:7px}.setp .spx .xi,#zoom .zclose .xi{width:8px;height:7px}#zoom .zclose .xi{width:16px;height:14px}.setp .spx kbd,#zoom .zclose kbd{margin:0}.rules h2{scroll-margin-top:calc(var(--mh,50px) + 34px)}
+.setp button{display:inline-flex !important;align-items:center;justify-content:center !important;text-align:center;gap:7px}.setp button kbd,.setp .spl kbd{margin:0}.setp .spl{display:inline-flex;align-items:center;gap:8px}
 .note .nbody{min-height:calc(62*var(--vh))}.dck span{color:#ffe28a}
 .hand .card{isolation:isolate}
 .dicepop .die.L small{color:#3a1c00 !important;text-shadow:none !important}
@@ -3131,7 +3132,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.36.5.3';
+const GAME_VER = '1.36.5.4';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -5738,6 +5739,7 @@ function hintAction(){
   return best.u==null ? null : best;
 }
 
+const XI = '<svg class="xi" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h-2zM1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM4 4h2v1h-2zM5 5h2v1h-2zM6 6h2v1h-2zM6 0h2v1h-2zM5 1h2v1h-2zM4 2h2v1h-2zM2 4h2v1h-2zM1 5h2v1h-2zM0 6h2v1h-2z"/></svg>';   // 1.36.5.4 닫기 X(글꼴에 따라 처지지 않게 도트로)
 var MENUOPEN = false;   // 메뉴(설정) 창 열림
 // 메뉴 창: 소리·음량·자동 차례 종료 + 화면 이동 버튼 (mode: game / title / pick)
 function setPanelHTML(mode){
@@ -5746,7 +5748,7 @@ function setPanelHTML(mode){
   const row = (lab, ctl) => `<div class="spr"><span class="spl">${lab}</span>${ctl}</div>`;
   const tg = (act, val, a, b) => `<button class="tg ${val?'on':''}" data-act="${act}">${val?a:b}</button>`;
   const sl = k => `<input type="range" min="0" max="100" step="5" data-vol="${k}" value="${pct(SND.st[k])}"><b class="spv">${pct(SND.st[k])}</b>`;
-  return `<div class="setp" data-mode="${mode}"><div class="sph">${pxi('gear')} 메뉴 <button class="spx" data-act="menu">✕ <kbd>Esc</kbd></button></div>
+  return `<div class="setp" data-mode="${mode}"><div class="sph">${pxi('gear')} 메뉴 <button class="spx" data-act="menu">${XI} <kbd>Esc</kbd></button></div>
     ${row('UI 테마', `<select class="thsel" data-theme-sel>${THEME_ORDER.map(i=>`<option value="${i}" ${i===themeIdx()?'selected':''}>${THEMES[i]}</option>`).join('')}</select>`)}
     ${row('배경음악', tg('bgmTog', SND.st.bgm, '켜짐', '꺼짐') + sl('mus'))}
     ${row('효과음', tg('fxTog', SND.st.fx, '켜짐', '꺼짐') + sl('sfx'))}
@@ -6641,7 +6643,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>탐험 수첩</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.36.5.3</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.36.5.4</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6664,7 +6666,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.36.5.3</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.36.5.4</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6739,7 +6741,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.36.5.3</div>
+    <div class="credit">Rev. 1.36.5.4</div>
   </div>`;
 }
 
@@ -6750,7 +6752,7 @@ function modal({title, html, buttons=[{label:'확인',primary:true}], wide, clos
     const el = document.createElement('div'); el.className = 'mback';
     const cancelIdx = buttons.findIndex(b=>b.cancel || b.value===false);
     const primIdx = buttons.findIndex(b=>b.primary);
-    const head = closeX ? `<div class="mhead"><h3>${title}</h3><button class="mx" data-mb="0" title="닫기 (Esc)">✕</button></div>` : `<h3>${title}</h3>`;
+    const head = closeX ? `<div class="mhead"><h3>${title}</h3><button class="mx" data-mb="0" title="닫기 (Esc)">${XI}</button></div>` : `<h3>${title}</h3>`;
     el.innerHTML = pxui(`<div class="modal ${wide?'wide':''} ${pop?'pop':''}">${head}<div class="mbody">${html}</div>
       ${closeX && buttons.length===1 ? '</div>' : `<div class="mbtns"><span class="mkeys">${primIdx>=0?'<kbd>Enter</kbd> 확인':''}${cancelIdx>=0||buttons.length===1?(primIdx>=0?', ':'')+'<kbd>Esc</kbd> 닫기':''}</span>
       ${buttons.map((b,i)=>`<button data-mb="${i}" class="${b.primary?'primary':''}">${b.label}</button>`).join('')}</div></div>`}`);   // 1.36.5.3 읽는 창(규칙서, 조작법, 탐험 수첩)은 고정된 제목 줄의 X 하나로 닫음
@@ -6946,7 +6948,7 @@ function showZoom(key){
   if (k==='master' && S.master.revealed) extra = progBtns('master');
   if (k==='slot'){ const sl = S.slots[+v]; if (sl.card.kind!=='event' && !sl.down) extra = progBtns('slot'+v); }
   const z = $('#zoom');
-  z.innerHTML = pxui(`<div class="zpanel" style="--zw:min(360px,calc(46*var(--vh)),calc(44*var(--vw)))"><button class="zclose" data-zclose="1">✕ 닫기 <kbd>Esc</kbd></button>
+  z.innerHTML = pxui(`<div class="zpanel" style="--zw:min(360px,calc(46*var(--vh)),calc(44*var(--vw)))"><button class="zclose" data-zclose="1">${XI} 닫기 <kbd>Esc</kbd></button>
     <div>${html}</div><div class="zinfo">${S?infoHTML(key):''}${zoomArt(key)}<div class="zfoot">${extra}</div></div></div>`);
   z.classList.remove('hidden'); z.dataset.key = key; zoomArtFit();
 }
