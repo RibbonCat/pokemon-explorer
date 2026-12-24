@@ -2210,8 +2210,9 @@ body.mat .hand .card.off{opacity:1;filter:grayscale(.75) brightness(.46)}
 .setup.title.cov button.cvb{font-size:clamp(22px,min(calc(4.6*var(--vh)),calc(2.7*var(--vw))),50px) !important;flex-direction:column;align-items:flex-start !important;gap:clamp(1px,.4vh,5px) !important;padding-top:clamp(7px,calc(1.7*var(--vh)),20px) !important;padding-bottom:clamp(9px,calc(2*var(--vh)),23px) !important}
 .setup.title.cov button.cvb small{font-size:clamp(13px,min(calc(2*var(--vh)),calc(1.15*var(--vw))),21px) !important;max-width:100%}
 body.touch .setup.title.cov button.cvb{font-size:36px !important;padding-top:10px !important;padding-bottom:13px !important}body.touch .setup.title.cov button.cvb small{font-size:18px !important}
-.note .ntabs{display:flex;gap:10px;margin:0 0 14px;position:sticky;top:0;z-index:3;background:inherit}.note .ntabs button{font-size:20px;font-weight:800;padding:9px 22px}.note .ntabs button small{font-size:.8em;opacity:.85}.note .ntabs button.on{background:#f0bc3c !important;color:#2a1a04 !important}
+.note .ntabs{display:flex;gap:10px;margin:0 0 14px;position:sticky;top:var(--mh,0);z-index:2;background:var(--mbg,#10242c);padding:4px 0 10px}.note .ntabs button{font-size:20px;font-weight:800;padding:9px 22px}.note .ntabs button small{font-size:.8em;opacity:.85}.note .ntabs button.on{background:#f0bc3c !important;color:#2a1a04 !important}
 body.touch .setup.pick .opts:not(.dopts) .ck small{display:none}body.touch #milled .milt{font-size:11px;margin-bottom:3px}body.touch #milled .mil{padding:5px 7px 7px}
+.modal:focus{outline:3px solid #0a141a}.modal .mhead .mx{font-size:24px;padding:6px 14px}.rules h2{scroll-margin-top:calc(var(--mh,50px) + 34px)}
 .note .nbody{min-height:calc(62*var(--vh))}.dck span{color:#ffe28a}
 .hand .card{isolation:isolate}
 .dicepop .die.L small{color:#3a1c00 !important;text-shadow:none !important}
@@ -3130,7 +3131,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.36.5.2';
+const GAME_VER = '1.36.5.3';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -6640,7 +6641,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>탐험 수첩</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.36.5.2</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.36.5.3</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6663,7 +6664,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.36.5.2</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.36.5.3</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6738,7 +6739,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.36.5.2</div>
+    <div class="credit">Rev. 1.36.5.3</div>
   </div>`;
 }
 
@@ -6751,15 +6752,15 @@ function modal({title, html, buttons=[{label:'확인',primary:true}], wide, clos
     const primIdx = buttons.findIndex(b=>b.primary);
     const head = closeX ? `<div class="mhead"><h3>${title}</h3><button class="mx" data-mb="0" title="닫기 (Esc)">✕</button></div>` : `<h3>${title}</h3>`;
     el.innerHTML = pxui(`<div class="modal ${wide?'wide':''} ${pop?'pop':''}">${head}<div class="mbody">${html}</div>
-      <div class="mbtns"><span class="mkeys">${primIdx>=0?'<kbd>Enter</kbd> 확인':''}${cancelIdx>=0||buttons.length===1?(primIdx>=0?', ':'')+'<kbd>Esc</kbd> 닫기':''}</span>
-      ${buttons.map((b,i)=>`<button data-mb="${i}" class="${b.primary?'primary':''}">${b.label}</button>`).join('')}</div></div>`);
+      ${closeX && buttons.length===1 ? '</div>' : `<div class="mbtns"><span class="mkeys">${primIdx>=0?'<kbd>Enter</kbd> 확인':''}${cancelIdx>=0||buttons.length===1?(primIdx>=0?', ':'')+'<kbd>Esc</kbd> 닫기':''}</span>
+      ${buttons.map((b,i)=>`<button data-mb="${i}" class="${b.primary?'primary':''}">${b.label}</button>`).join('')}</div></div>`}`);   // 1.36.5.3 읽는 창(규칙서, 조작법, 탐험 수첩)은 고정된 제목 줄의 X 하나로 닫음
     const done = i => { el.remove(); res(buttons[i].value); };
     el.addEventListener('click', e=>{ const b = e.target.closest('[data-mb]'); if (b) done(+b.dataset.mb); });
     el._enter = () => { if (primIdx>=0) done(primIdx); else if (buttons.length===1) done(0); };
     el._cancel = () => { if (cancelIdx>=0) done(cancelIdx); else if (buttons.length===1) done(0); };
     el._num = () => {};
     $('#modal-root').appendChild(el); turnBanHide(); if (typeof cutFill==='function') cutFill(el);   // 1.20.51.0 이벤트 컷신
-    const pb = el.querySelector('button.primary'); if (pb) pb.focus({preventScroll:true});
+    const pb = el.querySelector('.mbtns button.primary'); if (pb) pb.focus({preventScroll:true}); else if (closeX){ const q = el.querySelector('.modal'), mh = q.querySelector('.mhead'); q.tabIndex = -1; q.focus({preventScroll:true}); q.style.setProperty('--mh', (mh.offsetHeight + (parseFloat(getComputedStyle(mh).top)||0))+'px'); q.style.setProperty('--mbg', getComputedStyle(mh).backgroundColor); }
   });
 }
 function pickModal(o){
@@ -8617,6 +8618,7 @@ document.addEventListener('keydown', e=>{
     if (GB==='OK'){ e.preventDefault(); if (SETUP.sel.includes(cd.id)) toast('이미 합류했습니다. X = 빼기, Enter = 탐험 시작'); else togglePickSeeker(cd.id); return; }
     if (GB==='NO'){ e.preventDefault(); const id = SETUP.sel.includes(cd.id) ? cd.id : SETUP.sel[SETUP.sel.length-1]; if (id) togglePickSeeker(id); else { sfx('cancel'); dailyLeave(); SETUP.screen = 'title'; render(); } return; }
   }
+  if (/^Arrow(Up|Down)$/.test(e.key)){ const q = topModal() && topModal().querySelector('.modal'); if (q && q.querySelector('.mhead') && q.scrollHeight > q.clientHeight + 4){ e.preventDefault(); q.scrollTop += e.key==='ArrowDown' ? 90 : -90; return; } }   // 1.36.5.3 읽는 창은 위아래 키로 스크롤
   if (arrow){ e.preventDefault(); kfMove(arrow); return; }
   if (GB==='OK'){ e.preventDefault(); if (kfActivate()){ requestAnimationFrame(kfPaint); return; } k = 'Enter'; }
   else if (GB==='NO'){ e.preventDefault(); k = 'Escape'; }
