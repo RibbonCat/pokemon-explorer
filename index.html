@@ -3134,7 +3134,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.37.1.0';
+const GAME_VER = '1.37.1.1';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -3457,8 +3457,16 @@ function netSendState(now){
       c._lastS = j; c._logN = top; c.send({t:'S', j, lg, reset: reset ? 1 : 0}); });
     hostSaveLater(); };
   if (now){ clearTimeout(NET.sendT); go(); return; }
+  NET.sendGo = go; if (performance.now() - (NET.hotT||-99) < 60){ NET.hotT = -99; clearTimeout(NET.sendT); go(); netSq(); NET.sendT = setTimeout(go, 100); return; }   // 소리, 연출 다음 첫 화면 갱신은 바로. 그 뒤에 바뀐 것은 0.1초 뒤에 한 번 더 확인(같으면 안 보냄)
   if (!NET.sendT) NET.sendT = setTimeout(go, 100);
 }
+// 1.37.1.1 소리와 그림 맞추기(모든 소리, 연출 공통). 소리는 그 순간의 처리와 화면 상태를 먼저 보낸 뒤에 보냄 → 참가자는 화면을 갱신하면서 소리가 남.
+// 연출 신호(실패, 방어, 깨짐 등)는 그림이 신호에 들어 있으므로 함께 난 소리도 바로 보냄. 소리, 연출 직후의 상태는 0.1초 모으지 않음
+function netAll(m){ Object.values(NET.conns).forEach(c=>c.send(m)); }
+function netSq(){ const q = NET.sq || []; NET.sq = []; q.forEach(n=>netAll({t:'sfx', n})); }
+function netTick(){ NET.hotT = performance.now(); if (NET.tickT) return; NET.tickT = setTimeout(()=>{ NET.tickT = 0; if (NET.sendT && NET.sendGo){ clearTimeout(NET.sendT); NET.sendGo(); NET.sendT = setTimeout(NET.sendGo, 100); } netSq(); }, 0); }
+function netSfx(n){ if (NET.fxTick) netAll({t:'sfx', n}); else (NET.sq = NET.sq || []).push(n); netTick(); }
+function netFx(fn, args){ netSq(); netAll({t:'fx', fn, args}); NET.fxTick = true; Promise.resolve().then(()=>{ NET.fxTick = false; }); netTick(); }
 // 1.32.0.0 받은 새 기록 줄을 쌓아 두고 상태에 붙인다(최신이 앞, 80줄)
 function netLogMerge(lg, reset){
   if (!Array.isArray(lg)) return;
@@ -3579,11 +3587,11 @@ function netInstall(){
   { const lg = window.log; window.log = function(msg, cls){ lg(msg, cls);   // 다른 사람이 한 일은 화면 왼쪽 위 알림으로도 보여 준다
       if (NET.role==='host' && S && S.net){ const o = NET.replyTo || ownerPid(S.cur); netFeed(String(msg), cls||'', o); } }; }
   for (const fn of NET_FX){ const f = window[fn]; if (typeof f!=='function') continue; NET_FXO[fn] = f;
-    window[fn] = function(...a){ if (NET.role==='host' && S && S.net){ const sa = fn==='itemFx' ? [a[0] && a[0].i] : a; Object.values(NET.conns).forEach(c=>c.send({t:'fx', fn, args:sa})); } return f.apply(this, a); }; }
+    window[fn] = function(...a){ if (NET.role==='host' && S && S.net){ const sa = fn==='itemFx' ? [a[0] && a[0].i] : a; netFx(fn, sa); } return f.apply(this, a); }; }
   window.toastLocal = toast;
   window.toast = function(m, k){ if (NET.role==='host' && NET.replyTo && NET.replyTo!=='H'){ netToast(NET.replyTo, m, k); return; } toastLocal(m, k); };
   const sfx0 = window.sfx;
-  window.sfx = function(n){ if (NET.mute) return; sfx0(n); if (NET.role==='host' && S && S.net && n!=='turn' && !NET.ui && !INTRO) Object.values(NET.conns).forEach(c=>c.send({t:'sfx', n})); };
+  window.sfx = function(n){ if (NET.mute) return; sfx0(n); if (NET.role==='host' && S && S.net && n!=='turn' && !NET.ui && !INTRO) netSfx(n); };
   ['click','keydown','contextmenu','touchend'].forEach(ev=>document.addEventListener(ev, ()=>{ NET.ui = true; setTimeout(()=>{ NET.ui = false; }, 0); }, true));
 }
 var netLocalDialog = false;   // 규칙서·조작법 등 혼자 보는 창은 보내지 않음
@@ -6646,7 +6654,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>탐험 수첩</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.37.1.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.37.1.1</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6669,7 +6677,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.37.1.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.37.1.1</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6744,7 +6752,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.37.1.0</div>
+    <div class="credit">Rev. 1.37.1.1</div>
   </div>`;
 }
 
