@@ -3134,7 +3134,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.37.0.0';
+const GAME_VER = '1.37.1.0';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -4679,7 +4679,7 @@ function countFail(){
 /* ---------------- 효과 처리 ---------------- */
 function heal(n, src){ const b=S.hp; S.hp = Math.min(S.hpStart, S.hp+n); if (S.hp>b) sfx('heal'); log(`${src}: HP ${S.hp-b} 회복 (HP ${S.hp})`, 'good'); }
 var BLOCKFX = null;   // 피해 감소 연출(팀 HP 옆에 「피해 감소」)
-function blockFx(n){ if (n>0) sfx('block'); if (n>0) BLOCKFX = {n:(BLOCKFX && Date.now()-BLOCKFX.t<300 ? BLOCKFX.n : 0) + n, t:Date.now()}; }
+function blockFx(n){ if (n>0) sfx('block'); if (n>0) BLOCKFX = {n:(BLOCKFX && Date.now()-BLOCKFX.t<300 ? BLOCKFX.n : 0) + n, t:Date.now()}; if (n>0 && typeof typeFx==='function' && !window.__noFx) typeFx('방어', document.querySelector('.status .sg.who'), 1); }
 function damage(n, src){
   if (n<=0) return;
   if (S.T && S.T.guard>0){ const a = Math.min(S.T.guard, n); S.T.guard -= a; n -= a; log(`${src}: 피해 ${a} 막음 (남은 막기 ${S.T.guard})`, 'good'); blockFx(a); if (n<=0) return; }
@@ -6207,7 +6207,7 @@ function postFx(){
   }
   { // 남은 던전 카드·팀 HP가 바뀌면 숫자가 튀고 변화량이 떠오른다
     const now2 = {deck:S.delveDeck.length, hp:S.hp}, t = Date.now();
-    if (LASTNUM && !window.__noFx){ for (const k of ['deck','hp']) if (now2[k]!==LASTNUM[k]) NUMFX[k] = {d:now2[k]-LASTNUM[k], t}; }
+    if (LASTNUM && !window.__noFx){ for (const k of ['deck','hp']) if (now2[k]!==LASTNUM[k]) NUMFX[k] = {d:now2[k]-LASTNUM[k], t}; if (now2.hp>LASTNUM.hp) typeFx('회복', document.querySelector('.status .sg.who'), 1); }
     LASTNUM = now2;
     for (const [k, sel] of [['deck','.status .dgn'],['hp','.status .who .tophp b']]){ const fx = NUMFX[k], el = document.querySelector(sel); if (!fx || !el) continue; if (t - fx.t > 1100){ delete NUMFX[k]; continue; }
       el.classList.add('bump', fx.d<0 ? (k==='hp'?'bad':'down') : (k==='hp'?'good':'up')); el.style.animationDelay = (fx.t - t)+'ms';
@@ -6327,7 +6327,7 @@ function render(){
   HOV = null; if (typeof FXPIN!=='undefined') FXPIN = false;
   if (NET.role==='host' && NET.hadS && !S){ NET.hadS = false; Object.values(NET.conns).forEach(c=>c.send({t:'reset'})); if (NET.on) SETUP.screen = 'lobby'; }
   if (S && NET.role==='host') NET.hadS = true;
-  if (!S){ LASTTURN = null; LASTSLOTS = null; LASTHAND = null; LASTNUM = null; LASTPROG = null; app.innerHTML = pxui(setupHTML() + setPanelHTML(SETUP.screen==='pick'?'pick':'title')); campSync(); if (typeof syncMusic==='function') syncMusic(); afterRender(); return; }
+  if (!S){ LASTTURN = null; LASTSLOTS = null; LASTHAND = null; LASTNUM = null; LASTPROG = null; app.innerHTML = pxui(setupHTML() + setPanelHTML(SETUP.screen==='pick'?'pick':'title')); campSync(); if (typeof syncMusic==='function') syncMusic(); afterRender(); fitNow(); return; }
   sortHands();
   aeCheck();
   app.innerHTML = pxui(`<div class="layout onebar ${S.hp>0&&S.hp<=2?'crisis c'+S.hp:''} ${S.phase==='won'?'won':S.phase==='lost'?'lost':''}">${leftHTML()}${centerHTML()}${rightHTML()}${bottomHTML()}</div>${dicePopHTML()}${ENDHOLD>performance.now()?'':endingActive()?endingHTML():(over()&&!S.hideOver?overHTML():'')}${typeof netWaitHTML==='function'?netWaitHTML():''}${setPanelHTML('game')}`);
@@ -6337,7 +6337,7 @@ function render(){
   if (typeof syncMusic==='function') syncMusic();
   if (NET.role==='host') netSendState();
   if (NET.on) tmDraw();
-  afterRender();
+  afterRender(); fitNow();
 }
 // 화면 크기에 맞춰 카드 크기·보드 배치(십자형 / 한 줄)를 계산
 function fit(){
@@ -6646,7 +6646,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>탐험 수첩</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.37.0.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.37.1.0</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6669,7 +6669,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.37.0.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.37.1.0</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6744,7 +6744,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.37.0.0</div>
+    <div class="credit">Rev. 1.37.1.0</div>
   </div>`;
 }
 
@@ -7050,7 +7050,9 @@ function fitChips(box){   // 적용 중인 효과가 칸에 다 안 들어가면
 }
 
 let FITQ = 0;
-new MutationObserver(()=>{ if (FITQ) return; FITQ = requestAnimationFrame(()=>{ FITQ = 0; fitCards(); fxHiSync(); }); }).observe(document.body, {childList:true, subtree:true});
+const FITOB = new MutationObserver(()=>{ if (FITQ) return; FITQ = requestAnimationFrame(()=>{ FITQ = 0; fitCards(); fxHiSync(); }); });
+FITOB.observe(document.body, {childList:true, subtree:true});
+function fitNow(){ if (window.__noFx) return; fitCards(); fxHiSync(); FITOB.takeRecords(); if (FITQ){ cancelAnimationFrame(FITQ); FITQ = 0; } }   // 1.37.1.0 다시 그린 즉시 맞춤: 한 장면 동안 글자가 원래 크기로 보이던 문제
 window.addEventListener('resize', ()=>requestAnimationFrame(()=>fitCards()));
 
 /* ---------- 도트 아이콘 정렬: 12px·18px 원본 중 하나를 정수 배율로만 표시하고, 위치를 화면 픽셀에 맞춘다 ---------- */
@@ -7201,6 +7203,7 @@ function failFx(key){
   if (window.__noFx) return;
   const el = key==='m' ? document.querySelector('.cross .slot.m') : document.querySelectorAll('.cross .slot:not(.m)')[+key];
   if (!el) return; el.classList.remove('failfx'); void el.offsetWidth; el.classList.add('failfx');
+  typeFx('실패', el, 1);   // 1.37.1.0 카드 둘레에 옅은 붉은 기운
 }
 // 1.20.52.5 붉은 빛은 팀 HP가 실제로 줄었을 때만 (회복, 피해 감소, 피해 없는 실패에는 없음)
 function hurtFx(){
@@ -7916,7 +7919,8 @@ const TFX = (()=>{
   const B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16), hx=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)), rnd=(a,b=0)=>{const s=Math.sin(a*127.1+b*311.7+7.7)*43758.5;return s-Math.floor(s)}, E=x=>x<0?0:x>1?1:x, out=x=>1-Math.pow(1-E(x),3), PI=Math.PI;
   const PAL={'불꽃':'#a02414 #e2541e #ff9a30 #ffd860 #fffbe0','물':'#1f58a4 #3f92e0 #7cc4ff #c4ecff #ffffff','전기':'#b86400 #ffb410 #ffe040 #fff8a8 #ffffff','풀':'#1f5a2a #3f9440 #72c454 #b8ec7c #f4ffd0','얼음':'#2c6ca4 #6cbce4 #a8e6fa #e0faff #ffffff',
     '노말':'#7a6a4a #b8a47c #e4d6b0 #fff6dc #ffffff','에스퍼':'#8a2458 #e0508c #ff8cc0 #ffc8e4 #ffffff','격투':'#8a2412 #e0502a #ff9a50 #ffe0a0 #ffffff','페어리':'#b0487c #ec7fb8 #ffacd4 #ffdcf0 #ffffff','강철':'#4a5a6c #8a9cb0 #bccad8 #e8f0f8 #ffffff',
-    '독':'#4a1a68 #8a44b0 #b878e0 #dcb0f8 #f8ecff','드래곤':'#2a1c80 #5a40d8 #8c74ff #c4b4ff #f4f0ff','악':'#0e0a14 #2a2034 #4c3c5a #e03040 #ffb0a8','땅':'#5a3c1c #96703a #c9a45a #e8cc90 #fff0cc','바위':'#4a3c2c #7c6a4c #a8946c #d4c49c #f4ecd4','비행':'#5a7cc0 #92b0ec #c4d6ff #eaf2ff #ffffff','고스트':'#2c1c58 #5c44a0 #8c74d4 #c4b4f4 #f4f0ff','벌레':'#4a5c10 #88a420 #b8d438 #e4f48c #fcffe0'};
+    '독':'#4a1a68 #8a44b0 #b878e0 #dcb0f8 #f8ecff','드래곤':'#2a1c80 #5a40d8 #8c74ff #c4b4ff #f4f0ff','악':'#0e0a14 #2a2034 #4c3c5a #e03040 #ffb0a8','땅':'#5a3c1c #96703a #c9a45a #e8cc90 #fff0cc','바위':'#4a3c2c #7c6a4c #a8946c #d4c49c #f4ecd4','비행':'#5a7cc0 #92b0ec #c4d6ff #eaf2ff #ffffff','고스트':'#2c1c58 #5c44a0 #8c74d4 #c4b4f4 #f4f0ff','벌레':'#4a5c10 #88a420 #b8d438 #e4f48c #fcffe0',
+    '실패':'#5c1018 #a01c26 #d83038 #f0605a #ff9a8a','회복':'#0e5a34 #22a05c #58e08c #b8ffd0 #ffffff','방어':'#143c6c #2c78b8 #64bcf0 #c0ecff #ffffff'};
   const LEN=480; let W,H,D,P,G;
   const px=(x,y,k)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W||y>=H||k<0)return;if(x>=G.x0&&x<=G.x1&&y>=G.y0&&y<=G.y1)return;const c=P[Math.min(4,k|0)],i=(y*W+x)*4;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255};   // 카드 안쪽에는 찍지 않음
   const dit=(v,x,y)=>Math.floor(v+B4[(y&3)*4+(x&3)]);
@@ -7966,6 +7970,13 @@ const TFX = (()=>{
       parts(12,40,20,250,(i,s)=>{const p=PT(i,5+s*6),a=i+s*4,c=Math.cos(a),q=Math.sin(a);for(let j=-3;j<=3;j++){px(p[0]+c*j,p[1]+q*j-s*4,4);if(j>-2&&j<3){px(p[0]+c*j-q,p[1]+q*j+c-s*4,2);px(p[0]+c*j+q,p[1]+q*j-c-s*4,3)}}})(t)},
    // 고스트: 도깨비불이 꼬리를 끌며 떠오르고 사이로 눈이 깜박임
    '고스트':both(parts(30,0,7,340,(i,s)=>{const p=pt(i&1,G.per*((i>>1)+rnd(i,7)*1.2-.6)/14.5,3+4*rnd(i,5)),y=p[1]-s*(7+9*rnd(i,3)),w=Math.sin(s*7+i)*2,r=(2.2+2.4*rnd(i,2))*Math.sin(Math.min(1,.3+s*.8)*PI);disc(p[0]+w,y,r,d=>d>.7?1:d>.35?2:4);for(let j=1;j<8;j++){const z=r*(1-j/8);for(let a=-z*.7;a<=z*.7;a++)px(p[0]+w+a+Math.sin(j*.8+s*9)*1.2,y+r+j*.9,j<3?2:j<5?1:0)}}),parts(6,110,45,150,(i,s)=>{if(s>.35&&s<.5)return;const p=PT(i,7,9);for(const a of[-2,2]){px(p[0]+a,p[1],4);px(p[0]+a,p[1]+1,4)}})),
+   // 실패: 카드 둘레에 옅은 붉은 기운이 한 번 배어났다 사라짐
+   '실패':(t)=>{const v=t<50?t/50:1-E((t-110)/310),R=5.5*v;if(v>0)band((q,d,m,h,x,y)=>{const z=(1.25-d/Math.max(.5,R))*(.3+.7*v);if(d<=R&&z>B4[(y&3)*4+(x&3)])px(x,y,d<2.2?2:1)})},
+   // 회복: 회복음 세 번(0, 70, 140ms)에 맞춰 초록 고리가 퍼지고 십자가 떠오름
+   '회복':(t)=>{for(let j=0;j<3;j++){const s=(t-j*70)/230;if(s<0||s>=1)continue;const R=1+out(s)*(6+j*2);band((q,d,m,h,x,y)=>{const v=R*(m>.9?.9:1);if(Math.abs(d-v)<1.5*(1-s)+.4&&(s<.55||B4[(y&3)*4+(x&3)]>s-.35))px(x,y,d>v?2:j===2?4:3)})}
+      for(let i=0;i<15;i++){const s=(t-(i%3)*70-i*6)/310;if(s<0||s>=1)continue;const p=PT(i,3+3*rnd(i,3),4),y=p[1]+2-s*9,r=s<.7?2:1;for(let k=-r;k<=r;k++){px(p[0]+k,y,k?2:4);px(p[0],y+k,k?2:4)}px(p[0]+r,y,3)}},
+   // 방어: 얇은 방패 조각이 맞물리고 빛이 한 번 훑음
+   '방어':(t)=>{const g=out(t/60),f=1-E((t-200)/150);if(f<=0)return;const L=E((t-30)/200)*1.3;band((q,d,m,h,x,y)=>{const u=q/9,i=Math.floor(u),v=(u-i-.5)*2,z=(4.2-Math.max(0,Math.abs(v)-.45)*4.5)*g;if(d>z||Math.abs(v)>.9)return;if(f<1&&B4[(y&3)*4+(x&3)]>f)return;px(x,y,Math.abs(q/G.per-L)<.04?4:d>z-1.1?2:d<1.3?0:1)})},
    // 벌레: 거미줄 모양 실이 테두리에 걸리고 날갯짓 같은 잔상이 떪
    '벌레':(t,e,go)=>{if(e<=0)return;for(const h of[0,1]){const N=12;for(let i=0;i<N;i++){const a=i/N,b=(i+1)/N;if(a>go)break;const d1=(i&1?9:4),z=pt(h,G.per*a,1),y=pt(h,G.per*a,d1*e+1);line(z[0],z[1],y[0],y[1],1);for(const r of[.4,.95]){let o=null;for(let u=0;u<=1.01;u+=.125){const p=pt(h,G.per*(a+(b-a)*u),1+(d1*(1-u)+(i&1?4:9)*u)*r*e-Math.sin(u*PI)*2.4*r);if(o)line(o[0],o[1],p[0],p[1],r>.5?3:2);o=p}}}}
       parts(12,60,18,220,(i,s)=>{const p=PT(i,6+3*rnd(i,3)),f=Math.floor(t/35)&1;px(p[0],p[1],4);for(let j=1;j<4;j++){px(p[0]-j,p[1]-(f?j:-1),3);px(p[0]+j,p[1]-(f?j:-1),3)}})(t)}
@@ -7977,8 +7988,9 @@ const TFX = (()=>{
 function typeFx(tag, el, k){
   if (window.__noFx || !el) return; k = k || 1;
   const cd = el.classList.contains('card') ? el : el.querySelector('.card') || el, r = dRect(cd.getBoundingClientRect()); if (r.width<20) return;
-  const s = Math.max(1, Math.round(r.width/87*2)/2) * (k<1 ? .7 : 1), m = 26, g = {ox:m, oy:m, cw:Math.round(r.width/s), ch:Math.round(r.height/s)}, c = document.createElement('canvas');
-  c.className = 'typefx'; c.width = g.cw + m*2; c.height = g.ch + m*2; c.style.cssText = `left:${r.left - m*s}px;top:${r.top - m*s}px;width:${c.width*s}px;height:${c.height*s}px`; document.body.appendChild(c);
+  const s = Math.max(1, Math.round((el.classList.contains('sg') ? r.height/28 : r.width/87)*2)/2) * (k<1 ? .7 : 1), m = 26, g = {ox:m, oy:m, cw:Math.round(r.width/s), ch:Math.round(r.height/s)}, c = document.createElement('canvas');
+  c.className = 'typefx'; c.width = g.cw + m*2; c.height = g.ch + m*2; c.style.cssText = `left:${r.left - m*s}px;top:${r.top - m*s}px;width:${c.width*s}px;height:${c.height*s}px`; if (tag==='실패'){ c.style.opacity = .72; c.style.animation = 'failshake .42s ease-out'; }   // 흔들리는 카드와 같이 움직임
+  document.body.appendChild(c);
   const cx = c.getContext('2d'), t0 = performance.now(), step = n => { const t = n - t0; if (t >= TFX.LEN || !c.isConnected){ c.remove(); return; } TFX.frame(cx, tag, Math.max(0, t), g); requestAnimationFrame(step); };
   requestAnimationFrame(step); setTimeout(()=>c.remove(), TFX.LEN + 400);
 }
