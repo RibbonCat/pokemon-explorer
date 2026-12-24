@@ -3130,7 +3130,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.36.5.1';
+const GAME_VER = '1.36.5.2';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -6640,7 +6640,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>탐험 수첩</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.36.5.1</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.36.5.2</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6663,7 +6663,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.36.5.1</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.36.5.2</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6738,7 +6738,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.36.5.1</div>
+    <div class="credit">Rev. 1.36.5.2</div>
   </div>`;
 }
 
@@ -8066,174 +8066,87 @@ const CHARMFX = (()=>{
 var FXPIN = false;
 /* =================== 규칙서 =================== */
 function rulesHTML(){
-  const sk = DATA.seekers.filter(d=>isUnlocked(d.id)).map(d=>`<div class="rskc" style="--sc:${d.color}"><div class="rskh">${miniHTML(d)}<div><div class="rskn">${esc(d.name)}</div><div class="muted">${tcol(esc(d.type))} / ${esc(d.role||'')}</div></div></div>
-<div class="rskb"><div class="rnm">특성 「${esc(d.ability_name)}」</div>${tcol(esc(d.ability_text))}</div><div class="rskb"><div class="rnm">부적 「${esc(d.item_name)}」</div>${tcol(esc(d.item_text))}</div></div>`).join('');   // 1.25.6.3 탐험대원: 고르기 화면처럼 카드형 2열
-  const hg = DATA.exhaust.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${bk(esc(c.text))}</td></tr>`).join('');
-  const bs = DATA.masters.map(m=>`<tr><td><b>${esc(m.name)}</b></td><td>${m.diff}</td><td>${pxify(esc(opsText(m.penalty)))}</td><td>${darkChips(m.dark)}</td><td>${pxify(esc(m.text)).replace(/\n/g,'<br>')}</td></tr>`).join('');
-  const SYM = [['🏆','도전 성공 보상'],['✘','도전 실패 불이익'],['☀','성공했을 때 운명 주사위가 ☀면 받는 추가 보상'],['☠','실패했을 때 운명 주사위가 ☠면 받는 추가 불이익'],['※','키워드로 쓸 수 없는 ☠ 효과. 카드의 효과 문구를 읽습니다'],[pxi('draw')+' '+pxi('disc'),'카드 뽑기 / 버리기'],['💚 💔','HP 회복 / 피해'],['⤓ ⤒','아래로 깊이 파기 / 위로 후퇴'],
-    ['⟳','부적 충전'],['🍎 🍽','배고픔 제거 / 배고픔 획득'],
-    ['☗','보스 소지품 획득, 제거 / 보스 진행도 감소']];
+  const SYM = [['🏆','도전 완료 보상'],['✘','도전 실패 불이익'],['☀','완료했을 때 운명 주사위가 ☀면 받는 추가 보상'],['☠','실패했을 때 운명 주사위가 ☠면 받는 추가 불이익'],['※','특별한 ☠ 효과. 카드 문구를 읽습니다'],[pxi('draw')+' '+pxi('disc'),'카드 뽑기 / 버리기'],['💚 💔','HP 회복 / 피해'],['⤓ ⤒','아래로 깊이 파기 / 위로 후퇴'],
+    ['⟳','부적 충전'],['🍎 🍽','배고픔 제거 / 배고픔 획득'],['☗','보스 소지품 획득, 제거 / 보스 진행도 감소']];
   const ops = SYM.map(([a,b])=>`<tr><td class="sym">${a}</td><td>${b}</td></tr>`).join('');
-  const TOC = [['r-intro','개요'],['r-sym','효과 기호'],['r-parts','구성 요소'],['r-color','카드 색상과 팀 HP'],['r-setup','준비'],['r-turn','차례 진행'],['r-try','도전 시도하기'],['r-result','완료와 실패'],['r-hunger','배고픔'],['r-item','탐험대 부적'],['r-boss','최심층과 보스전'],['r-end','승리와 패배'],['r-more','더 알아두기'],['r-ref','참고 자료'],['r-quick','간단 참조']];
+  const TOC = [['r-intro','한눈에 보기'],['r-color','카드 색과 팀 HP'],['r-turn','차례 진행'],['r-try','도전 시도하기'],['r-result','완료와 실패'],['r-hunger','배고픔'],['r-item','탐험대 부적'],['r-boss','최심층과 보스전'],['r-mode','게임 방식'],['r-sym','기호와 키워드']];
   const toc = TOC.map(([id,t],i)=>`<a onclick="document.getElementById('${id}').scrollIntoView({behavior:'smooth'})">${i+1}. ${t}</a>`).join('');
+  const h = id => { const i = TOC.findIndex(x=>x[0]===id); return `<h2 id="${id}">${i+1}. ${TOC[i][1]}</h2>`; };
   return pxify(`<div class="rules">
 <div class="rtoc">${toc}</div>
 
-<h2 id="r-intro">1. 개요</h2>
-<p>들어갈 때마다 모습이 바뀌는 던전 중에서도 가장 깊고 뒤틀린 곳, 「${esc(CFG.dungeon)}」이 나타났습니다. 가장 깊은 곳에서 정체 모를 <b>던전 보스</b>가 깨어나 주변 포켓몬들을 위협하고 있습니다.</p>
-<p>여러분은 <b>심층 탐험대</b>의 대원이 되어 1~4마리가 한 팀으로 협력합니다. <b>혼자하기</b>에서는 한 사람이 모두 움직이고, <b>함께하기</b>(온라인)에서는 나누어 맡습니다. 던전 카드를 하나씩 해결하며 아래로 내려가, 최심층에서 보스를 쓰러뜨리면 승리합니다.</p>
-<div class="note"><b>한눈에 보기</b><br>
-① 내 차례에 던전 카드 1장을 고른다 → ② 이벤트면 실행, 도전이면 기술 카드로 시도한다 → ③ 던전 덱(화면의 「남은 층」)이 바닥나면 최심층에서 보스와 싸운다.<br>
-<b>승리</b>: 보스 도전 완료, <b>패배</b>: 팀 HP 0, 또는 「허기」 배고픔 카드 3장을 모두 획득</div>
-
-<h2 id="r-sym">2. 효과 기호</h2>
-<table><tr><th style="width:96px">기호</th><th>의미</th></tr>${ops}</table>
-
-<h2 id="r-parts">3. 구성 요소</h2>
-<table><tr><th>구성 요소</th><th>설명</th></tr>
-<tr><td><b>탐험대원</b></td><td>플레이어가 맡는 포켓몬. 탐험대원마다 <b>특성</b> 1개, <b>탐험대 부적</b> 1장, <b>기술 카드 18장</b>을 가집니다.</td></tr>
-<tr><td><b>기술 카드</b></td><td>도전을 해결하는 카드. 위쪽 큰 숫자가 <b>행동 수치</b>, 아래쪽 칸이 <b>향상 수치와 향상 색</b>입니다.</td></tr>
-<tr><td><b>던전 카드</b> ${DATA.delve.length}장</td><td><b>도전</b>(전투, 장애물, 퍼즐, 함정) ${DATA.delve.filter(c=>c.kind!=='event').length}장과 <b>이벤트</b> ${DATA.delve.filter(c=>c.kind==='event').length}장.<br>판마다 도전 전부, 계단 ${DATA.delve.filter(c=>c.kind==='event'&&!c.evPool&&!c.itemEvent).length}장, 일반 이벤트 ${DATA.delve.filter(c=>c.evPool).length}장 중 ${CFG.evPoolN||5}장, 소지품 이벤트 ${DATA.delve.filter(c=>c.itemEvent).length}장 중 4장을 섞어 던전 덱을 만듭니다.</td></tr>
-<tr><td><b>던전 보스</b> ${DATA.masters.length}장</td><td>한 판에 1장만 쓰며, 최심층에 도달할 때까지 정체가 숨겨져 있습니다.</td></tr>
-<tr><td><b>시련 카드</b> ${DATA.trials.length}장</td><td>최심층에서 보스를 둘러싸는 카드. 보스전마다 4장이 나옵니다. 완료하면 보스의 약점이 드러납니다.</td></tr>
-<tr><td><b>배고픔 카드</b> 6장</td><td>패를 새로 뽑을 때 받는 불리한 카드.</td></tr>
-<tr><td><b>주사위</b></td><td><b>기술 주사위</b> 3개(적▼, 녹◆, 청■)와 <b>운명 주사위</b> 1개(☀ 행운 / ☠ 불운).</td></tr></table>
-
-<h2 id="r-color">4. 카드 색상과 팀 HP</h2>
-<p>대부분의 카드는 ${colIcon('R')} ${colIcon('G')} ${colIcon('B')} 세 가지 색입니다. 도전을 시도할 때는 <b>도전의 색과 같은 색의 기술 카드</b>만 행동으로 쓸 수 있습니다.</p>
-<ul><li><b>2색 카드</b>: 두 색 중 어느 쪽으로도 쓸 수 있습니다.</li>
-<li>${colIcon('W')} <b>백 카드</b>: 세 색 모두와 일치합니다.</li>
-<li>${colIcon('K')} <b>흑 향상</b>: 향상 색이 ●흑인 카드는 향상에 쓸 수 없습니다.</li></ul>
-<p><b>팀 HP</b>: 모든 탐험대원이 HP 하나를 함께 씁니다. 보통 ${CFG.hpNormal}, 어려움 ${CFG.hpHard}로 시작하고, 회복해도 시작 값을 넘을 수 없습니다. <b>0이 되면 즉시 패배</b>합니다. 회복 수단은 드무니 아껴 쓰세요.</p>
-
-<h2 id="r-setup">5. 준비</h2>
-<p class="muted">게임에서는 아래 과정이 자동으로 진행됩니다. 흐름을 이해하는 용도로 읽어 주세요.</p>
-<ol><li>던전 보스 ${DATA.masters.length}장 중 1장을 무작위로 골라 <b>정체를 숨긴 채</b> 가운데에 놓습니다.</li>
-<li>각자 탐험대원을 고르고, 부적을 <b>충전된 상태</b>로 놓습니다.</li>
-<li>기술 카드 18장을 섞어 기술 덱을 만들고 패를 뽑습니다.
-<table><tr><th>탐험대원 수</th><th>1마리</th><th>2마리</th><th>3마리</th><th>4마리</th></tr><tr><td>패</td><td>${CFG.handSize['1']}장</td><td>${CFG.handSize['2']}장</td><td>${CFG.handSize['3']}장</td><td>${CFG.handSize['4']}장</td></tr></table></li>
-<li>시련 카드는 적▼, 청■, 녹◆에서 1장씩 무작위로 뽑고 보스의 특수 시련 1장을 더해 4장을 옆에 두고, 배고픔 카드 6장은 섞어서 뒷면으로 둡니다.</li>
-<li>던전 덱을 섞어 맨 위 <b>4장을 보스 주위에</b> 펼칩니다.</li>
-<li>이어서 던전 덱에서 ${CFG.setupDiscard}장을 버려 <b>「지나온 층」</b>(던전 버린 더미)을 만듭니다.</li></ol>
-
-<h2 id="r-turn">6. 차례 진행</h2>
-<p>자기 차례에 <b>보스 주위의 던전 카드 4장 중 1장</b>을 골라 상호작용합니다.</p>
-<table><tr><th>고른 카드</th><th>하는 일</th></tr>
-<tr><td><b>✧ 이벤트</b></td><td>카드의 지시를 순서대로 실행하고 지나온 층에 버립니다. 이벤트는 <b>골랐을 때만</b> 발동합니다.</td></tr>
-<tr><td><b>⚔ 도전</b></td><td>그 도전을 <b>시도</b>합니다. → 7. 도전 시도하기</td></tr></table>
-<p><b>차례의 끝</b></p>
-<ol><li>보스 주위의 던전 카드가 4장보다 적으면, 던전 덱에서 뽑아 다시 4장으로 채웁니다.</li>
-<li>이번 차례에 쓴 기술 카드는 <b>각 주인의 버린 더미</b>로 갑니다. 다른 대원이 향상으로 준 카드는 그 대원의 버린 더미로 갑니다.</li>
-<li>이번 차례에 행동으로 쓴 카드의 「차례 종료 시」 효과가 적용됩니다(던전 카드를 다시 채운 뒤).</li>
-<li>다음 탐험대원의 차례가 됩니다.</li></ol>
-<div class="note warn">차례를 시작하거나 끝낼 때 <b>카드를 뽑지 않습니다.</b> 패를 새로 받는 방법은 <b>배고픔 선언</b>뿐입니다. → 9. 배고픔</div>
-
-<h2 id="r-try">7. 도전 시도하기</h2>
-<p>도전 카드에는 <b>유형</b>(전투, 장애물, 퍼즐, 함정), <b>난이도</b>, <b>색</b>, <b>보상</b>(🏆), <b>불이익</b>(✘)이 적혀 있습니다. 도전에 올린 <b>진행도</b>가 난이도 이상이 되면 완료입니다.</p>
-<div class="steps">
-<div><b>1단계, 행동</b> <span class="muted">(선택)</span><br>도전과 같은 색의 기술 카드 1장을 냅니다. 그 카드의 <b>행동 수치</b>를 더하고, 카드에 적힌 효과가 적용됩니다.<br><span class="muted">행동을 내지 않으면 향상도 받을 수 없어 바로 3단계로 넘어갑니다.</span></div>
-<div><b>2단계, 향상</b> <span class="muted">(최대 2장)</span><br>다른 카드를 <b>향상</b>으로 더해 수치를 올립니다. 향상 색이 도전 색이거나 백이어야 합니다. 향상으로 쓴 카드의 효과 문구는 <b>무시</b>합니다(<b>향상 시:</b> 효과 제외).<br>• 혼자 할 때: <b>자기 패</b>로 자신을 향상<br>• 2마리 이상: <b>다른 탐험대원만</b> 나를 향상할 수 있음</div>
-<div><b>3단계, 주사위</b><br>기술 주사위 3개와 운명 주사위 1개를 굴립니다. 굴리기 전에 <b>예지</b>를 먼저 합니다.<br>• 기술 주사위: <b>도전 색과 같은 색</b>이 나올 때마다 +1<br>• 운명 주사위: ☀ 행운이면 +1, ☠ 불운이면 0<br>재굴림 효과가 있으면 원하는 주사위를 골라 재굴림합니다(운명 주사위 포함). 그 뒤 「주사위 굴림 후」 효과가 적용됩니다.</div>
-<div><b>4단계, 완료 또는 실패</b><br>행동 + 향상 + 주사위 + 보너스를 모두 더해 도전에 <b>진행도</b>로 올립니다. 이전에 올려 둔 진행도와 합쳐 난이도 이상이면 <b>완료</b>, 아니면 <b>실패</b>입니다. → 8. 완료와 실패</div>
-</div>
-<div class="ex"><b>예시</b>: 난이도 7의 적▼ 전투를 시도합니다. 수치 2인 적▼ 카드를 행동으로 내고(2), 향상 2장(+1, +2)을 받고(3), 주사위에서 적▼ 1개와 ☀가 나왔습니다(2). 합계 <b>7</b>로 난이도와 같으니 완료입니다.</div>
-<p class="note"><b>수치와 진행도</b>: 한 번의 시도에서 더하는 값을 <b>수치</b>, 그 결과 도전 카드에 쌓이는 값을 <b>진행도</b>라고 부릅니다. 카드의 「이 기술의 수치 +2」는 이번 시도에만, 「다른 도전에 진행도 1 추가」는 다른 도전 카드에 바로 쌓입니다.</p>
-
-<h2 id="r-result">8. 완료와 실패</h2>
-<table><tr><th></th><th>완료</th><th>실패</th></tr>
-<tr><td>기본</td><td>🏆 보상을 받고, 도전 카드를 치웁니다.</td><td>✘ 불이익을 받습니다. 진행도는 <b>그대로 남습니다.</b></td></tr>
-<tr><td>운명 주사위</td><td>☀면 카드의 <b>☀ 행운 보너스</b>도 받습니다.</td><td>☠면 카드의 <b>☠ 불운</b> 불이익도 받습니다.</td></tr>
-<tr><td>카드 효과</td><td>「도전 완료 시」 효과가 적용됩니다.</td><td>「도전 실패 시」 효과가 적용됩니다.</td></tr></table>
-<p class="note"><b>처리 순서</b>: ① 행동 카드의 「도전 완료 시」, 「도전 실패 시」 효과 → ② 🏆 보상(☀ 행운 보너스) 또는 ✘ 불이익(☠ 불운) → ③ 완료한 도전 카드 치우기 → ④ 행동 카드의 「행동 후」 효과(카드 뽑기 등)</p>
-<p class="note"><b>실패 피해 계산</b>: ① 실패 피해 = ✘ 불이익의 피해 + ☠ 불운의 피해 + 「실패 피해 +N」(배고픔, 필드, 도전 규칙) → ② <b>방어</b>와 특성의 피해 감소를 뺍니다(0보다 작아지지 않음) → ③ <b>반격</b>이 있으면 남은 피해를 그만큼 받지 않고, 막은 만큼 그 도전에 진행도를 올립니다 → ④ 남은 피해에 「이번 차례에 받는 피해 막기」를 적용합니다. 「불이익 무시」는 ✘, ☠ 불이익 전체를 없앱니다. 패 버리기 같은 피해가 아닌 불이익은 감소와 관계없이 받습니다.</p>
-<ul><li><b>시도하지 않고 완료</b>: 다른 효과로 진행도가 난이도에 닿으면 그 도전은 즉시 완료됩니다. 보상은 현재 차례의 탐험대원이 받습니다.</li>
-<li><b>도전 버리기</b>: ✂ 효과로 버린 도전은 완료가 아니므로 보상이 없습니다.</li></ul>
-<table><tr><th>유형</th><th>성격</th><th>🏆 주로 받는 보상</th><th>✘ 주로 받는 불이익</th></tr>
-<tr><td>⚔ 전투</td><td>진행도를 넘기거나 가져오는 효과가 많음</td><td>깊이 파기 2~5</td><td>피해 1~2</td></tr>
-<tr><td>▲ 장애물</td><td>향상 제한, 주사위 제한</td><td>깊이 파기 2~6</td><td>위로 후퇴 1~3 (+ 피해 1)</td></tr>
-<tr><td>✥ 퍼즐</td><td>주사위 결과가 중요</td><td>카드 뽑기, 배고픔 제거, HP 회복, 부적 충전, 깊이 파기 1~3</td><td>카드 버리기 1~2</td></tr>
-<tr><td>⚠ 함정</td><td>실패의 대가가 큼</td><td>깊이 파기 2~5</td><td>피해 1~2 (+ 추가 불이익)</td></tr></table>
-<p class="muted"><b>깊이 파기</b>는 던전 덱 맨 위 카드를 지나온 층으로 버려 최심층에 가까워지는 것입니다.<br><b>위로 후퇴</b>는 지나온 층에서 마지막에 버린 카드부터 던전 덱 맨 위로 되돌려 멀어지는 것입니다.<br>정찰로 예약한 카드가 있으면 되돌린 카드는 그 아래로 들어갑니다.</p>
-
-<h2 id="r-hunger">9. 배고픔</h2>
-<p>패를 새로 받으려면 <b>차례를 시작할 때 배고픔을 선언</b>합니다.</p>
-<ol><li>패에 남은 카드를 모두 버립니다.</li>
-<li>배고픔 덱에서 1장을 뽑아 공개합니다. 공개된 배고픔 카드는 <b>계속 효과가 적용</b>됩니다.</li>
-<li>패 크기만큼 새로 뽑고, 차례를 평소대로 진행합니다.</li></ol>
-<ul><li>패가 0장이면 <b>반드시</b> 선언해야 합니다.</li>
-<li>기술 덱이 비면 버린 더미를 섞어 새 덱을 만듭니다.</li>
-<li>🍎 <b>배고픔 제거</b> 효과로 공개된 배고픔 카드 1장을 골라 배고픔 덱으로 되돌릴 수 있습니다.</li>
-<li>「허기」 3장을 모두 획득하면 <b>패배</b>합니다.</li></ul>
-
-<h2 id="r-item">10. 탐험대 부적</h2>
-<p>탐험대원마다 하나씩 있는 필살기입니다. 충전된 상태로 시작하며, <b>${esc(CFG.itemTiming)}</b>에 쓸 수 있습니다(다른 탐험대원의 차례에는 쓸 수 없음). 도전을 고르기 전에 <b>미리</b> 쓸 수도 있습니다. 이때 뽑기, 회복처럼 바로 처리하는 효과는 바로 받고, 기술 주사위, 재굴림, 수치, 방어처럼 시도에 붙는 효과는 그 차례의 다음 도전 시도를 시작할 때 적용됩니다(시도를 취소하면 다음 시도에 다시 적용). 그 차례에 도전을 시도하지 않으면 미리 쓴 효과는 사라집니다. 쓰면 뒤집히고, ⟳ <b>부적 충전</b> 효과로 다시 쓸 수 있게 됩니다. 도전 시도 중에 충전하면 그 시도가 끝난 뒤 충전됩니다. 이브이의 부적은 쓸 때 진화형 4가지 중 하나를 골라 그 힘을 받습니다.</p>
-
-<h2 id="r-boss">11. 최심층과 보스전</h2>
-<p>던전 카드를 채워야 하는데 <b>던전 덱이 비어 있으면</b> 최심층에 도달합니다.</p>
-<ol><li>남은 던전 카드와 그 위의 진행도를 모두 치웁니다.</li>
-<li>보스를 앞면으로 뒤집습니다. 이때부터 보스의 효과가 적용됩니다.</li>
-<li>시련 카드 4장을 보스 주위에 펼칩니다.</li></ol>
-<ul><li>보스는 처음에 <b>모든 색에 무적</b>이라 시도할 수 없습니다.</li>
-<li>시련을 완료하면 그 시련이 뒤집히며 <b>보스의 약점 색</b>이 공개됩니다(시련 색 = 약점 색). 이후 그 색으로 보스를 시도할 수 있습니다. 약점이 여러 개면 시도할 때 색을 하나 고릅니다.</li>
-<li>시련 중 1장은 보스마다 정해진 <b>특수 시련</b>입니다. 약점을 공개하지 않지만, 남겨 두면 보스를 쓰러뜨리기 어려워집니다.</li>
-<li>약점은 <b>시도할 색</b>만 정합니다. 「다른 도전에 진행도」 효과는 약점이 공개되기 전에도 보스에게 쓸 수 있습니다.</li>
-<li>보스 도전에 실패하면 진행도는 남고 다른 도전처럼 <b>✘ 불이익</b>(피해 1)을 받고, ☠면 보스마다 다른 <b>☠ 불운</b>도 받습니다. 완료하면 ☠가 나와도 받지 않습니다.</li>
-<li>보스는 <b>전투</b> 유형입니다. 「전투라면」 효과가 보스에게도 적용됩니다.</li>
-<li>보스전 동안 깊이 파기, 위로 후퇴는 무시하며, 시련은 버릴 수 없습니다.</li></ul>
-<div class="note warn"><b>${esc(CFG.backName)}</b>: ${esc(CFG.backText)}<br><b>보스의 소지품</b>: 일부 이벤트는 당장은 이득이지만 보스가 소지품을 얻습니다. 소지품 이벤트 카드 ${DATA.delve.filter(c=>c.itemEvent).length}장 중 판마다 무작위로 4장이 던전 덱에 들어갑니다. 소지품은 최심층에서 효과를 발휘하며, 탐내기 같은 기술로 빼앗을 수 있습니다.</div>
-
-<h2 id="r-end">12. 승리와 패배</h2>
-<ul><li><b>승리</b>: 보스 도전을 완료합니다.</li>
-<li><b>패배</b>: 팀 HP가 0이 되거나, 「허기」 배고픔 카드 3장을 모두 획득합니다.</li></ul>
-<p><b>게임 변형</b></p>
-<ul><li><b>어려움</b>: HP ${CFG.hpHard}로 시작합니다.</li>
-<li><b>빠른 게임</b>: 준비 때 던전 카드를 ${CFG.setupDiscard}장 대신 ${CFG.quickDiscard}장 버리고, 피해 2와 배고픔 1장을 받고 시작합니다.</li>
-<li><b>폭주</b>: 전투 던전 카드 18장이 원래 특징이 더 사나워진 폭주 포켓몬으로 바뀝니다.<br>퍼즐, 장애물, 함정, 이벤트, 시련, 보스는 그대로입니다. 보통, 어려움 어느 쪽과도 함께 켤 수 있습니다.</li>
-<li><b>심연</b>: 의뢰 점수 25(하이퍼 랭크)에서 열리는 추가 난이도로, 혼자하기 전용입니다.<br>HP ${CFG.hpHard}로 시작하고, 모든 도전 난이도 +1, 보스가 소지품 1개를 가진 채로 시작합니다.</li>
-<li><b>오늘의 던전</b>: 날짜로 던전 카드 순서, 보스, 변형 규칙이 정해져 그날은 누구나 같은 던전에 도전합니다.<br>오늘의 탐험대원 1마리가 고정되고 나머지는 자유이며, 난이도는 보통입니다.<br>혼자하기는 탐험대원 고르기 화면의 옵션에서, 함께하기는 대기실에서 방장이 켭니다.</li></ul>
-<p><b>의뢰와 랭크</b>: 탐험을 시작할 때 게시판에서 의뢰 1개를 받을 수 있습니다.<br>조건을 채우고 탐험을 마치면 의뢰 점수를 받고, 점수가 쌓이면 탐험대 랭크가 오르며 이야기가 한 장씩 열립니다.<br>의뢰를 8번 성공하면 2부 의뢰가 나옵니다.</p>
-
-<h2 id="r-more">13. 더 알아두기</h2>
-<p class="muted">처음에는 건너뛰어도 됩니다. 카드에서 처음 보는 표시가 나오면 여기서 찾아보세요.</p>
-<h3>키워드</h3>
-<p class="muted">카드 문구에 <b>굵게</b> 쓰인 말은 키워드입니다. 키워드에 마우스를 올리면 설명이 바로 나오고, 카드를 크게 보면 정보 창 아래에도 나옵니다. X는 키워드 뒤의 숫자입니다.</p>
-<table><tr><th style="width:150px">키워드</th><th>설명</th></tr>${KEYWORDS.map(k=>`<tr><td><b>${esc(kwLabel(k))}</b></td><td>${esc(k[1])}</td></tr>`).join('')}</table>
-<table><tr><th style="width:150px">표시, 용어</th><th>설명</th></tr>
-<tr><td><b>향상 전용</b> (행동 수치 자리에 「향상」)</td><td>기 모으기, 날씨, 회복, 지원 기술. 향상으로만 쓸 수 있고, <b>어느 색 도전에든</b> 향상할 수 있습니다.</td></tr>
-<tr><td><b>유형 특화 향상</b></td><td>향상 칸의 노란 표시(예: 장애물 +3)는 그 유형의 도전일 때의 향상 수치입니다. 특화 향상 수치는 3입니다.</td></tr>
-<tr><td><b>📌 버린 더미 맨 위</b></td><td>이 카드가 자기 버린 더미 맨 위에 있는 동안 효과가 이어집니다(날씨, 필드, 기 모으기). 무엇을 마지막에 버릴지가 전략입니다. 차례가 끝나면 행동 카드, 향상 카드 순으로 쌓입니다.</td></tr>
-<tr><td><b>🛡 버리고 막기</b></td><td>피해를 받게 되는 순간 사용할지 묻습니다. 패에서 버리면 그 효과가 바로 적용됩니다. 피해 막기는 <b>보호 X</b>(껍질에숨기, 웅크리기), 그 밖에 반격(카운터)과 버티기가 있습니다.</td></tr>
-<tr><td><b>◈ 예지</b></td><td>색(적▼, 녹◆, 청■) 하나를 고른 뒤 자기 덱 맨 위 카드를 공개합니다. 그 색이면(2색 카드는 둘 중 하나, 백✦ 카드는 어느 색이든) 맞힘: 그 카드를 패로 가져오고 적힌 보너스를 받습니다. 맞혀서 가져오는 것은 <b>뽑기가 아닙니다</b>. 빗나가면 그 카드는 공개된 채 덱 맨 위에 남습니다. 주사위를 굴리기 전에 고릅니다.</td></tr>
-<tr><td><b>◉ 덱 맨 위 공개</b></td><td>공개된 덱 맨 위 카드는 아래 탐험대원 정보에 「덱 맨 위(공개)」로 표시됩니다. 그 카드를 뽑거나 예지로 가져가면 다시 가려집니다. 공개되어 있으면 예지를 확실히 맞힐 수 있고, 「공개되어 있다면」 보조 효과(피해 감소, 재굴림 등)도 켜집니다.</td></tr>
-<tr><td><b>🎯 빗나감</b></td><td>명중이 불안정한 기술. 주사위 굴림 후 ☠가 나오면 원작 명중률 75 이하 기술은 <b>버리기 1</b>, 명중률 80~85 기술은 이 기술의 수치 -2.</td></tr>
-<tr><td><b>🌀 반동</b></td><td>강하지만 대가가 하나 붙은 기술(피해 1, 패 버리기, 주사위를 굴리지 않음 등).</td></tr>
-<tr><td><b>넘친 진행도</b></td><td>도전을 완료할 때 난이도를 넘어선 진행도. 「넘친 진행도가 있으면 … 진행도 1 추가」는 넘친 양과 관계없이 1만 옮깁니다.</td></tr>
-<tr><td><b>백✦ 대표 기술</b></td><td>백✦ 기술은 탐험대원마다 1장씩 있는 대표 기술입니다.</td></tr>
-<tr><td><b>필드 효과</b></td><td>보스 주위에 펼쳐져 있는 동안 <b>다른 카드에도</b> 영향을 주는 효과(예: 전투 도전 난이도 +1). 먼저 치울지 판단하세요.</td></tr>
-<tr><td><b>고유 효과</b></td><td>그 도전을 시도할 때만 적용되는 효과(향상 제한 0, 향상 제한 1, 주사위를 굴리지 않음 등).</td></tr>
-<tr><td><b>주사위를 굴리지 않음</b></td><td>기술 주사위와 운명 주사위를 모두 굴리지 않습니다. ☀, ☠ 효과도 없습니다.</td></tr>
-<tr><td><b>운명 변형</b></td><td>노란 띠로 표시된 도전은 운명 주사위의 값이 바뀝니다(예: ☀ +2, ☠ -1).</td></tr>
-<tr><td><b>유익한 도전</b></td><td>일부 도전은 성공하면 배고픔을 제거하거나, 실패해도 HP를 회복하는 등 다른 도전보다 이득이 큽니다.</td></tr>
-</table>
-
-<h2 id="r-ref">14. 참고 자료</h2>
-<p class="muted">시련, 보스의 소지품, 이벤트는 게임 중 카드 위에서 바로 볼 수 있고, 시작 화면 「탐험 수첩」의 도감에서도 모아 볼 수 있습니다.</p>
-<h3>탐험대원</h3>
-<div class="rsk">${sk}</div>
-<h3>던전 보스</h3>
-<table><tr><th>보스</th><th>난이도</th><th>✘ 불이익</th><th>☠ 불운</th><th>효과</th></tr>${bs}</table>
-<h3>배고픔 카드</h3>
-<table><tr><th>배고픔 카드</th><th>효과</th></tr>${hg}</table>
-
-<h2 id="r-quick">15. 간단 참조</h2>
+${h('r-intro')}
+<p>탐험대원 1~4마리가 한 팀이 되어 던전을 내려가, 최심층의 <b>던전 보스</b>를 쓰러뜨리는 협력 게임입니다.</p>
 <div class="quick">
-<b>내 차례</b>: (원하면 배고픔 선언) → 던전 카드 1장 선택 → 이벤트면 실행 / 도전이면 시도 → 던전 카드 4장으로 채우기<br>
-<b>도전 시도</b>: ① 같은 색 기술 1장 행동 → ② 향상 최대 2장(2마리 이상이면 다른 대원만) → ③ 주사위 4개 → ④ 진행도 ≥ 난이도면 완료, 아니면 실패(진행도는 남음)<br>
-<b>주사위</b>: 도전 색 = +1, ☀ = +1, ☠ = 0<br>
-<b>최심층</b>: 던전 덱이 비면 보스 공개 + 시련 4장 → 시련 완료로 약점 공개 → 약점 색으로 보스 시도<br>
-<b>패배</b>: 팀 HP 0, 「허기」 3장
+<b>내 차례</b>: 던전 카드 4장 중 1장을 고름 → 이벤트면 실행, 도전이면 시도 → 빈자리를 채우고 다음 차례<br>
+<b>도전 시도</b>: ① 같은 색 기술 카드로 행동 → ② 향상 최대 2장 → ③ 주사위 → ④ 합계가 난이도 이상이면 완료<br>
+<b>승리</b>: 보스 도전 완료<br>
+<b>패배</b>: 팀 HP 0, 또는 배고픔 카드 「허기」 3장
 </div>
 
+${h('r-color')}
+<p>도전을 시도할 때는 <b>도전과 같은 색의 기술 카드</b>만 행동으로 쓸 수 있습니다. 색은 ${colIcon('R')} ${colIcon('G')} ${colIcon('B')} 세 가지입니다.</p>
+<ul><li><b>2색 카드</b>: 두 색 중 어느 쪽으로도 쓸 수 있습니다.</li>
+<li>${colIcon('W')} <b>백</b>: 모든 색과 일치합니다.</li>
+<li>${colIcon('K')} <b>흑 향상</b>: 향상에 쓸 수 없습니다.</li></ul>
+<p><b>팀 HP</b>는 모든 탐험대원이 함께 씁니다. 회복해도 시작 값을 넘지 않습니다.</p>
+
+${h('r-turn')}
+<ul><li><b>✧ 이벤트</b>: 카드의 지시를 실행합니다. 골랐을 때만 발동합니다.</li>
+<li><b>⚔ 도전</b>: 기술 카드로 시도합니다.</li></ul>
+<p>차례가 끝나면 빈자리를 던전 덱(화면의 「남은 층」)에서 채우고, 쓴 기술 카드는 각 주인의 버린 더미로 갑니다.</p>
+<div class="note warn">차례가 바뀌어도 <b>카드를 뽑지 않습니다.</b> 패를 새로 받으려면 배고픔을 선언해야 합니다.</div>
+
+${h('r-try')}
+<div class="steps">
+<div><b>① 행동</b><br>도전과 같은 색의 기술 카드 1장을 냅니다. <b>행동 수치</b>를 더하고 카드 효과를 받습니다.<br><span class="muted">행동을 내지 않으면 향상도 받을 수 없습니다.</span></div>
+<div><b>② 향상</b> <span class="muted">(최대 2장)</span><br>향상 색이 도전 색이거나 백인 카드로 <b>향상 수치</b>를 더합니다. 카드 효과는 「향상 시」만 적용됩니다.<br>• 탐험대원이 1마리면 자기 패에서, 2마리 이상이면 <b>다른 탐험대원</b>의 패에서 냅니다.</div>
+<div><b>③ 주사위</b><br>기술 주사위 3개는 도전 색과 같으면 +1, 운명 주사위는 ☀면 +1입니다.</div>
+<div><b>④ 판정</b><br>모두 더한 만큼 도전에 <b>진행도</b>가 쌓입니다. 난이도 이상이면 <b>완료</b>, 모자라면 <b>실패</b>입니다.</div>
+</div>
+<div class="ex"><b>예시</b>: 난이도 7의 적▼ 도전. 적▼ 카드로 행동(2), 향상 2장(3), 주사위에서 적▼ 1개와 ☀(2). 합계 7이므로 완료입니다.</div>
+
+${h('r-result')}
+<ul><li><b>완료</b>: 🏆 보상을 받고 도전을 치웁니다. ☀가 나왔으면 ☀ 보너스도 받습니다.</li>
+<li><b>실패</b>: ✘ 불이익을 받습니다. ☠가 나왔으면 ☠ 불이익도 받습니다. <b>진행도는 남아</b> 다음 시도에 이어집니다.</li>
+<li><b>깊이 파기</b>: 남은 층을 줄입니다. <b>위로 후퇴</b>: 남은 층을 늘립니다.</li>
+<li>다른 효과로 진행도가 난이도에 닿아도 완료됩니다. 효과로 버린 도전은 보상이 없습니다.</li></ul>
+
+${h('r-hunger')}
+<p><b>차례를 시작할 때</b> 배고픔을 선언하면 패를 모두 버리고 새로 뽑습니다. 대신 배고픔 카드 1장이 공개되어 불리한 효과가 계속 적용됩니다.</p>
+<ul><li>패가 0장이면 반드시 선언합니다.</li>
+<li>🍎 배고픔 제거 효과로 공개된 카드를 되돌릴 수 있습니다.</li></ul>
+<table><tr><th>탐험대원 수</th><th>1마리</th><th>2마리</th><th>3마리</th><th>4마리</th></tr><tr><td>새로 뽑는 패</td>${[1,2,3,4].map(n=>`<td>${CFG.handSize[String(n)]}장</td>`).join('')}</tr></table>
+
+${h('r-item')}
+<p>탐험대원마다 하나씩 있는 필살기입니다. <b>${esc(CFG.itemTiming)}</b>에 쓸 수 있고, 쓰고 나면 ⟳ <b>부적 충전</b> 효과로 다시 쓸 수 있습니다.</p>
+<p>도전을 고르기 전에도 쓸 수 있습니다. 시도에 붙는 효과는 그 차례의 다음 시도에 적용되고, 시도하지 않으면 사라집니다.</p>
+
+${h('r-boss')}
+<p>남은 층이 0일 때 빈자리를 채워야 하면 최심층에 도착합니다. 보스가 정체를 드러내고 주위에 <b>시련 4장</b>이 놓입니다.</p>
+<ul><li>보스는 처음에 시도할 수 없습니다. 시련을 완료하면 그 색이 보스의 <b>약점</b>이 되고, 약점 색으로 보스를 시도할 수 있습니다.</li>
+<li>시련 중 1장은 약점을 공개하지 않는 <b>특수 시련</b>입니다. 남겨 두면 보스를 쓰러뜨리기 어려워집니다.</li>
+<li>보스는 <b>전투</b> 유형입니다. 깊이 파기와 위로 후퇴는 무시합니다.</li>
+<li>일부 이벤트는 보스에게 <b>소지품</b>을 줍니다. 소지품은 보스전에서 효과를 냅니다.</li>
+<li><b>${esc(CFG.backName)}</b>: 남은 층이 ${CFG.backDeck} 이하가 되면 모든 도전의 난이도가 1 오릅니다.</li></ul>
+
+${h('r-mode')}
+<ul><li><b>혼자하기</b>: 한 사람이 1~4마리를 모두 움직입니다. <b>함께하기</b>: 온라인으로 나누어 맡습니다.</li>
+<li><b>난이도</b>: 보통은 HP ${CFG.hpNormal}, 어려움은 HP ${CFG.hpHard}. 심연은 의뢰로 랭크를 올리면 열립니다.</li>
+<li><b>폭주</b>: 전투 포켓몬이 더 사나워집니다.</li>
+<li><b>빠른 게임</b>: 던전이 짧아지는 대신 피해 2, 배고픔 1로 시작합니다.</li>
+<li><b>오늘의 던전</b>: 날짜마다 정해진 던전에 누구나 똑같이 도전합니다.</li>
+<li><b>의뢰</b>: 출발할 때 1개를 받아 조건을 채우고 마치면 점수를 받습니다.</li></ul>
+
+${h('r-sym')}
+<p class="muted">외우지 않아도 됩니다. 처음 보는 표시가 나오면 찾아보세요. 키워드에 마우스를 올려도 설명이 나옵니다.</p>
+<table><tr><th style="width:96px">기호</th><th>의미</th></tr>${ops}</table>
+<table><tr><th style="width:150px">키워드</th><th>설명</th></tr>${KEYWORDS.map(k=>`<tr><td><b>${esc(kwLabel(k))}</b></td><td>${esc(k[1])}</td></tr>`).join('')}
+<tr><td><b>📌 버린 더미 맨 위</b></td><td>이 카드가 자기 버린 더미 맨 위에 있는 동안 효과가 이어집니다. 차례가 끝나면 행동 카드, 향상 카드 순으로 쌓입니다.</td></tr>
+<tr><td><b>필드 효과</b></td><td>펼쳐져 있는 동안 다른 카드에도 영향을 줍니다.</td></tr>
+<tr><td><b>운명 변형</b></td><td>그 도전에서는 운명 주사위의 값이 카드에 적힌 대로 바뀝니다.</td></tr>
+<tr><td><b>노란 향상 수치</b></td><td>「장애물 +3」처럼 적힌 유형의 도전에서 쓰는 향상 수치입니다.</td></tr>
+<tr><td><b>실패 피해 계산</b></td><td>실패 피해를 모두 더한 뒤 방어, 반격, 보호 순으로 줄입니다.</td></tr></table>
 </div>`);
 }
 rulesHTML = (f => () => f().replace(/[ \t]*·[ \t]*/g, ', '))(rulesHTML);   // 1.20.29.2 규칙서에는 가운뎃점 대신 쉼표(데이터 문구 포함)
