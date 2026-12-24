@@ -2206,6 +2206,16 @@ body.mat .hand .card.off{opacity:1;filter:grayscale(.75) brightness(.46)}
 .descfx small{display:block;font-size:calc(var(--u)*34);color:#9fe3f5}.descfx small b{color:#fff;font-size:1.5em}
 .descfx strong{display:block;font-size:calc(var(--u)*84);color:#ffe27a;opacity:0;transform:scale(1.5)}.descfx strong.on{opacity:1;transform:none;transition:opacity .14s,transform .16s ease-out}
 .descfx.out{opacity:0;transition:opacity .18s}
+/* 1.36.5.0 시작 화면 버튼 4개, 글자 크게. 탐험 수첩 탭. 겹친 패에서 앞 카드의 테두리와 돋보기가 뒤 카드 위로 비치지 않게 */
+.setup.title.cov button.cvb{font-size:clamp(22px,min(calc(4.6*var(--vh)),calc(2.7*var(--vw))),50px) !important;flex-direction:column;align-items:flex-start !important;gap:clamp(1px,.4vh,5px) !important;padding-top:clamp(7px,calc(1.7*var(--vh)),20px) !important;padding-bottom:clamp(9px,calc(2*var(--vh)),23px) !important}
+.setup.title.cov button.cvb small{font-size:clamp(13px,min(calc(2*var(--vh)),calc(1.15*var(--vw))),21px) !important;max-width:100%}
+body.touch .setup.title.cov button.cvb{font-size:36px !important;padding-top:10px !important;padding-bottom:13px !important}body.touch .setup.title.cov button.cvb small{font-size:18px !important}
+.note .ntabs{display:flex;gap:10px;margin:0 0 14px;position:sticky;top:0;z-index:3;background:inherit}.note .ntabs button{font-size:20px;font-weight:800;padding:9px 22px}.note .ntabs button small{font-size:.8em;opacity:.85}.note .ntabs button.on{background:#f0bc3c !important;color:#2a1a04 !important}
+body.touch .setup.pick .opts:not(.dopts) .ck small{display:none}body.touch #milled .milt{font-size:11px;margin-bottom:3px}body.touch #milled .mil{padding:5px 7px 7px}
+.note .nbody{min-height:calc(62*var(--vh))}.dck span{color:#ffe28a}
+.hand .card{isolation:isolate}
+.dicepop .die.L small{color:#3a1c00 !important;text-shadow:none !important}
+#sbub.up::before{top:auto;bottom:-9px;border:6px solid transparent;border-top:6px solid #2a2018;border-bottom:0}#sbub.up::after{top:auto;bottom:-5px;border:4px solid transparent;border-top:4px solid #fff6e0;border-bottom:0}
 .card .art .tt-0,.tci.tt-0{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAl0lEQVR4nMWTMQ6FIAyGy4uLV3B4ZyjXcHbgiA7exY7ODhyhjnWqAaLVaKL/REv/j9IAgCFEFEQUq8Y0y9SKTK0J+d2iXz2dmYWZzS6q1HQFrGsicgAATjfGvsmKl/+QxfXcZbEPEYjIudRcmo6kMB/i8yE+v4ImyiGOfbNB6rkDH2IG0CFWZWIPtldzqm9fYtrF7c/0mlZd41u6TdGskwAAAABJRU5ErkJggg==)}
 .card .art .tt-1,.tci.tt-1{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAoklEQVR4nMVTOQ6EMAx0Ih5k8RpKyi15SkpKyrxjq4gicrm/YauNwBmHSBQ7XcaeGeciegiHSGY+NCcisPdC/oRxC1XjNC/QqCyY+dDClFJlFNZ4MXFIjISWidfFljhnqTh/Tu8R5yy0vKZyXmWCu7EtVFtAqURE48iQ91Y62i/CYBXOiS1DLyIurLHZqLn3/inXOKCm3vGJ1EvsFVn/4j/4AoHgV4K94GI6AAAAAElFTkSuQmCC)}
 .card .art .tt-2,.tci.tt-2{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZElEQVR4nGNgIBEYGBj8NzAw+E+qPrjmb9++/V+15QDphowEzegKSNb8YocDXCFZzkY2ZNWWA+T7+cUOBxTXEAJMyJqjtH4xeFR8IMlSuOauKC2UMCDaFeiakcWJtp3szDEoAADDZYHQZl6TNAAAAABJRU5ErkJggg==)}
@@ -3120,7 +3130,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.36.4.0';
+const GAME_VER = '1.36.5.0';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -4335,6 +4345,7 @@ const josaRo = w => { const k = String(w||'').trim().slice(-1).charCodeAt(0) - 0
 function log(msg, cls=''){ msg = String(msg).replace(/\*\*/g, ''); S.logN = (S.logN||0) + 1; S.log.unshift({msg,cls,n:S.logN}); if (S.log.length>300) S.log.pop(); }   // n: 일련번호(멀티에서 새 줄만 보내기, 1.32.0.0)
 // 1.33.0.0 알림: 새 알림이 아래에 쌓이고 최대 3줄. kind: 'good'(이득) / 'bad'(손해) / 없음(안내). 같은 문구가 떠 있으면 시간만 늘림
 function toast(msg, kind){ const t=$('#toast'), m=String(msg), k = kind==='good'||kind==='bad' ? kind : '';
+  { const w = S && !over() && !document.body.classList.contains('touch') && document.querySelector('.boardwrap'), r = w && w.getBoundingClientRect(); t.style.top = r && r.width ? (r.top+7)+'px' : ''; t.style.left = r && r.width ? (r.left+r.width/2)+'px' : ''; }   // 1.36.5.0 게임 중 알림은 위쪽 상태 칸을 가리지 않게 던전 칸 위 빈 곳에
   let l=[...t.children].find(x=>x._m===m && !x._out);
   if (!l){ l=document.createElement('div'); l.className='tl '+k; l._m=m; l.innerHTML=pxify(esc(m)); t.appendChild(l); while (t.children.length>3) t.firstChild.remove(); }
   clearTimeout(l._t); l._t=setTimeout(()=>{ l._out=true; l.classList.add('out'); setTimeout(()=>l.remove(),250); },2400); }
@@ -6115,8 +6126,9 @@ function turnBanner(){
 function showMilled(cards, src, label){
   if (window.__noFx || !cards.length) return;
   let box = document.getElementById('milled'); if (!box){ box = document.createElement('div'); box.id = 'milled'; document.body.appendChild(box); }
+  { const t = document.querySelector('.sinfo'), r = t && t.getBoundingClientRect(), up = r && r.top > innerHeight*.45; box.style.top = up ? 'auto' : ''; box.style.bottom = up ? (innerHeight - r.top + 10)+'px' : ''; box.style.flexDirection = up ? 'column-reverse' : ''; }   // 1.36.5.0 버린 더미 맨 위 표시를 가리지 않게 그 위에
   const el = document.createElement('div'); el.className = 'mil';
-  el.innerHTML = pxui(`<div class="milt">${esc(src)}: ${label||'덱에서 버림'}</div><div class="milc">${cards.map(c=>skillHTML(c,{w:'150px', noZb:true, zoom:''})).join('')}</div>`);
+  el.innerHTML = pxui(`<div class="milt">${esc(src)}: ${label||'덱에서 버림'}</div><div class="milc">${cards.map(c=>skillHTML(c,{w:document.body.classList.contains('touch') ? Math.round(Math.min(150, innerHeight*.23))+'px' : '150px', noZb:true, zoom:''})).join('')}</div>`);
   box.appendChild(el); requestAnimationFrame(()=>fitCards(el));
   setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(), 400); }, 2600);
 }
@@ -6625,14 +6637,17 @@ function titleHTML(){
     <div class="tbox">
       <h1>${esc(CFG.title)}</h1>
       <button class="primary big tstart" data-act="toPick">탐험 시작 <kbd>Enter</kbd> <kbd>Z</kbd></button>
-      ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button><button class="big tnet" data-act="daily">오늘의 던전</button>
-      <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>기록</span></button><button class="big kb" data-act="achv"><span>업적</span></button><button class="big kb" data-act="dex"><span>도감</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
+      ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button>
+      <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>탐험 수첩</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.36.4.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.36.5.0</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
 var COVER_OK = true;
+// 1.36.5.0 혼자 하는 오늘의 던전은 고르기 화면 옵션에서 켬(함께하기 대기실과 같은 방식)
+function dailyCk(){ const t = SETUP.daily ? SETUP.daily.date : dailyDate(), [, m, d] = t.split('-').map(Number), rc = dailyRec(t);
+  return `<label class="ck dck"><input type="checkbox" data-act="opt" data-k="daily" ${SETUP.daily?'checked':''}> <span>오늘의 던전<small>${m}월 ${d}일, ${rc.win ? `클리어 (최소 ${rc.best}차례)` : rc.tries ? `도전 ${rc.tries}번` : '누구나 같은 던전'}</small></span></label>`; }
 function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시험용)
   const sv = soloLoad();
   const cvf = window.__cvIn ? '' : 'cvfirst'; window.__cvIn = true;   // 1.20.58.0 메뉴 등장은 처음 한 번만
@@ -6641,17 +6656,14 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       <div class="cvhead"><h1>${(([a,b])=>b?`<span class="t1">${esc(a)}</span><span class="t2">${esc(b)}</span>`:esc(a))(CFG.title.includes(': ') ? CFG.title.split(': ') : [CFG.title.slice(0, CFG.title.indexOf(' ')), CFG.title.slice(CFG.title.indexOf(' ')+1)])}</h1></div>
       <div class="cvlist">
         ${sv ? `<button class="cvb" data-act="resume"><span>이어하기</span><small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''}
-        <button class="cvb" data-act="toPick"><span>시작하기</span><kbd>Enter</kbd></button>
-        <button class="cvb" data-act="toLobby"><span>함께하기</span><small>온라인</small></button>
-        <button class="cvb" data-act="daily"><span>오늘의 던전</span><small>${(()=>{ const t = new Date(); return (t.getMonth()+1)+"월 "+t.getDate()+"일"; })()}</small></button>
-        <button class="cvb" data-act="records"><span>기록</span><small>탐험 기록, 탐험대 암호</small></button>
-        <button class="cvb" data-act="dex"><span>도감</span><small>${dexCount().seen} / ${dexCount().all}</small></button>
-        <button class="cvb" data-act="achv"><span>업적</span><small>${(typeof PROF!=='undefined' && PROF ? (DATA.achievements||[]).filter(a=>PROF.ach[a.code]).length : 0)} / ${(DATA.achievements||[]).length}</small></button>
-        <button class="cvb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>
+        <button class="cvb" data-act="toPick"><span>시작하기</span><small>오늘의 던전 ${(()=>{ const t = new Date(); return (t.getMonth()+1)+"월 "+t.getDate()+"일"; })()}</small></button>
+        <button class="cvb" data-act="toLobby"><span>함께하기</span><small>온라인, 오늘의 던전</small></button>
+        <button class="cvb" data-act="records"><span>탐험 수첩</span><small>기록, 도감, 업적</small></button>
+        <button class="cvb" data-act="menu"><span>설정</span></button>
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.36.4.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.36.5.0</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6715,9 +6727,10 @@ function setupHTML(){
       <div class="team"><div class="sh">탐험대 <span class="muted">${n}/4</span></div>
         <div class="tl">${n?SETUP.sel.map((id,i)=>`<span class="tm" style="--sc:${seekerDef(id).color}"><b>${i+1}</b>${esc(seekerDef(id).name)}</span>`).join(''):'<span class="muted">아직 고르지 않았습니다</span>'}</div>
         <div class="muted ti">${n?`시작 패 ${CFG.handSize[String(n)]||'-'}장, ${n===1?'혼자서 향상 2장까지':'향상은 다른 탐험대원만'}`:''}</div></div>
-      ${SETUP.daily ? `<div class="opts dopts"><div class="dh">오늘의 던전 <span class="muted">${esc(SETUP.daily.date)}</span></div><div>보스 <b>${esc((DATA.masters.find(m=>m.code===SETUP.daily.boss)||{}).name||'')}</b>, 난이도 보통</div>${SETUP.daily.rules.map(id=>`<div class="dr"><b>${esc(DAILY_RULES.find(r=>r.id===id).name)}</b><small>${esc(dailyRuleText(SETUP.daily,id))}</small></div>`).join('')}<label class="ck"><input type="checkbox" data-act="opt" data-k="autoEnd" ${SETUP.autoEnd!==false?'checked':''}> <span>자동 차례 종료</span></label></div>` : `<div class="opts">
+      ${SETUP.daily ? `<div class="opts dopts">${dailyCk()}<div>보스 <b>${esc((DATA.masters.find(m=>m.code===SETUP.daily.boss)||{}).name||'')}</b>, 난이도 보통<br><b>${esc(seekerDef(SETUP.daily.seeker).name)}</b> 고정, 나머지는 자유</div>${SETUP.daily.rules.map(id=>`<div class="dr"><b>${esc(DAILY_RULES.find(r=>r.id===id).name)}</b><small>${esc(dailyRuleText(SETUP.daily,id))}</small></div>`).join('')}<label class="ck"><input type="checkbox" data-act="opt" data-k="autoEnd" ${SETUP.autoEnd!==false?'checked':''}> <span>자동 차례 종료</span></label></div>` : `<div class="opts">
         <label>난이도 <select data-act="opt" data-k="hard"><option value="0" ${!SETUP.hard?'selected':''}>보통 (HP ${CFG.hpNormal})</option><option value="1" ${SETUP.hard===1||SETUP.hard===true?'selected':''}>어려움 (HP ${CFG.hpHard})</option><option value="2" ${SETUP.hard===2?'selected':''} ${abyssOpen()?'':'disabled'}>${abyssOpen()?`심연 (HP ${CFG.hpHard}, 난이도 +1, 보스 소지품 1)`:'심연 (하이퍼 랭크에서 해금)'}</option></select></label>
         <label>보스 <select data-act="opt" data-k="boss"><option value="random">무작위</option>${DATA.masters.map(m=>`<option value="${m.code}" ${SETUP.boss===m.code?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label>
+        ${dailyCk()}
         <label class="ck"><input type="checkbox" data-act="opt" data-k="rampage" ${SETUP.rampage?'checked':''}> <span>폭주<small>심층의 기운에 포켓몬들이 폭주한다</small></span></label>
         <label class="ck"><input type="checkbox" data-act="opt" data-k="quick" ${SETUP.quick?'checked':''}> <span>빠른 게임<small>던전 카드 ${CFG.quickDiscard}장을 덜고 시작, 대신 피해 2, 배고픔 1</small></span></label>
         <label class="ck"><input type="checkbox" data-act="opt" data-k="autoEnd" ${SETUP.autoEnd!==false?'checked':''}> <span>자동 차례 종료</span></label>
@@ -6725,7 +6738,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.36.4.0</div>
+    <div class="credit">Rev. 1.36.5.0</div>
   </div>`;
 }
 
@@ -7933,7 +7946,9 @@ function sayLine(k){
   const old = document.getElementById('sbub'); if (old) old.remove();
   const b = document.createElement('div'); b.id = 'sbub'; b.textContent = x.t; document.body.appendChild(b);
   const r = who.getBoundingClientRect(), tf = getComputedStyle(document.getElementById('app')).transform, z = Math.max(.4, Math.min(1, tf && tf!=='none' ? new DOMMatrix(tf).a : 1));
-  b.style.zoom = z; b.style.left = ((r.left+8)/z)+'px'; b.style.top = ((r.bottom+10*z)/z)+'px';
+  const tb = document.querySelectorAll('.tabs .tab')[S.seekers.indexOf(x.s)], q = tb && tb.getBoundingClientRect(); b.style.zoom = z;
+  if (q && q.width){ b.classList.add('up'); b.style.left = ((q.left+4)/z)+'px'; b.style.top = (q.top/z - b.offsetHeight - 12)+'px'; }   // 1.36.5.0 팀 HP를 가리지 않게 탐험대원 이름 위에
+  else { b.style.left = ((r.left+8)/z)+'px'; b.style.top = ((r.bottom+10*z)/z)+'px'; }
   setTimeout(()=>{ if (b.isConnected) b.remove(); }, 3200);
 }
 function lineSync(){
@@ -8410,21 +8425,10 @@ function dailyStart(wr){   // newGame 안에서 호출: 규칙 문자열, 운명
 }
 function bossStartItem(wr, src){ wr(()=>{ S.itemPool = S.itemPool || shuffle((DATA.bossItems||[]).map(x=>x.code)).slice(0, 4); const have = new Set((S.master.items||[]).map(x=>x.code)); const c = S.itemPool.find(x=>!have.has(x)); const it = c && itemDef(c); if (it){ (S.itemsGot = S.itemsGot || []).push(it.code); S.master.items.push({...it}); S.stats.items = (S.stats.items||0) + 1; log(`${src}: 보스가 「${it.name}」을(를) 가진 채로 시작`, 'bad'); } }); }   // 1.24.0.0 오늘의 던전, 심연 공용
 function dailyRec(date){ const r = (PROF.daily && PROF.daily.d===date) ? PROF.daily : null; return r || {d:date, tries:0, win:0, best:0}; }
-function dailyHTML(dy){
-  const sd = DATA.seekers.find(x=>x.id===dy.seeker), bd = DATA.masters.find(m=>m.code===dy.boss), rc = dailyRec(dy.date);
-  const [, m, d] = dy.date.split('-').map(Number);
-  return `<p class="story">오늘은 누구나 같은 던전에 도전합니다.<br>던전 카드 순서와 보스, 변형 규칙이 날짜로 정해집니다.</p>
-    <div class="selbox"><div class="l">오늘의 조건 (${m}월 ${d}일${dy.weekend?', 주말':''})</div>보스: ${esc(bd?bd.name:'')}<br>오늘의 탐험대원: ${esc(sd?sd.name:'')} 고정 (나머지는 자유, 최대 4마리)<br>난이도: 보통</div>
-    <div class="selbox"><div class="l">변형 규칙</div>${dy.rules.map(id=>`<b>${esc(DAILY_RULES.find(r=>r.id===id).name)}</b>: ${esc(dailyRuleText(dy,id))}`).join('<br>')}</div>
-    <div class="selbox"><div class="l">오늘의 내 기록</div>${rc.tries ? `도전 ${rc.tries}번${rc.win?`, 클리어 (최소 ${rc.best}차례)`:', 아직 클리어 못 함'}` : '아직 도전하지 않았습니다'}</div>`;
-}
-async function dailyOpen(){
-  const dy = dailyGen(dailyDate());
-  const v = await modal({title:'오늘의 던전', html:dailyHTML(dy), buttons:[{label:'도전 준비',value:'go',primary:true},{label:'닫기',value:false,cancel:true}]});
-  if (v!=='go') return;
-  SETUP.daily = dy; SETUP.sel = [dy.seeker]; SETUP.cur = Math.max(0, DATA.seekers.findIndex(x=>x.id===dy.seeker));
-  fadeTo(()=>{ SETUP.screen = 'pick'; render(); });
-}
+function dailyPick(on){   // 1.36.5.0 고르기 화면에서 켜고 끔. 오늘의 탐험대원은 첫 번째로 들어감
+  if (!on){ SETUP.daily = null; render(); return; }
+  const dy = dailyGen(dailyDate()); SETUP.daily = dy; SETUP.sel = [dy.seeker, ...SETUP.sel.filter(x=>x!==dy.seeker)].slice(0, 4); SETUP.cur = Math.max(0, DATA.seekers.findIndex(x=>x.id===dy.seeker));
+  sfx('select'); render(); }
 function dailyLeave(){ if (SETUP.daily){ SETUP.daily = null; SETUP.sel = []; } }
 function togglePickSeeker(id){
   if (SETUP.daily && id===SETUP.daily.seeker && SETUP.sel.includes(id)){ sfx('fail'); toast('오늘의 탐험대원은 뺄 수 없습니다.'); return; }   // 1.23.0.0
@@ -8526,7 +8530,6 @@ document.addEventListener('click', async e=>{
   if (a==='opt') return;
   if (a==='start'){ if (SETUP.sel.length) startGame(); return; }
   if (a==='toPick'){ dailyLeave(); goFromTitle(); return; }
-  if (a==='daily'){ sfx('select'); dailyOpen(); return; }   // 1.23.0.0
   if (a==='opNext'){ opNext(); return; }
   if (a==='endNext'){ endNext(); return; }
   if (a==='endSkip'){ endSkip(); return; }
@@ -8549,7 +8552,7 @@ document.addEventListener('click', async e=>{
   if (a==='rules'){ showRules(); return; }
   if (a==='records'){ showRecords(); return; }
   if (a==='achv'){ showAchv(); return; }
-  if (a==='dex'){ sfx('select'); (window.MODAL0||modal)({title:'도감', html:dexHTML('challenge'), wide:true, closeX:true, buttons:[{label:'닫기',primary:true}]}); return; }   // 1.23.1.0
+  if (a==='dex'){ showNote('dex'); return; }
   if (a==='fullscreen'){ toggleFullscreen(); return; }
   if (a==='fsNo'){ sfx('cancel'); toast(isIOS() ? '아이폰에서는 전체화면을 쓸 수 없습니다. 「홈 화면에 추가」로 실행하면 주소창 없이 플레이할 수 있습니다.' : '이 화면에서는 전체화면을 쓸 수 없습니다. 파일을 브라우저(크롬, 엣지)로 직접 열어 주세요.'); return; }
   if (a==='resume'){ soloResume(); return; }
@@ -8605,6 +8608,7 @@ document.addEventListener('change', e=>{
   if (k==='rampage'){ SETUP.rampage = el.checked; if (!S) render(); }   // 폭주: 선택 화면 포켓몬 외곽을 붉게
   if (k==='boss') SETUP.boss = el.value;
   if (k==='autoEnd') SETUP.autoEnd = el.checked;
+  if (k==='daily' && SETUP.screen==='pick'){ dailyPick(el.checked); return; }
   if (k==='daily'){ SETUP.daily = el.checked ? dailyGen(dailyDate()) : null; if (!S) render(); }   // 1.25.1.0 오늘의 던전 함께하기(로비)
   if (NET.role==='host' && !S) lobbyBroadcast();   // 온라인 로비: 참가자에게 설정 알림
 });
@@ -9101,7 +9105,7 @@ function achNotify(got, unl){   // 업적을 0.7초 간격으로 먼저 띄우�
   let t = 1200; got.forEach(a=>{ setTimeout(()=>achPop('ach', a.name, a.desc), t); t += 700; });
   if (got.length && unl.length) t += 900;
   unl.forEach(id=>{ const d = DATA.seekers.find(x=>x.id===id); setTimeout(()=>achPop('unlock', d ? d.name : id, '탐험대원 선택 화면에서 고를 수 있습니다'), t); t += 700; });
-  if (got.length || unl.length) setTimeout(()=>achPop('ach', '탐험대 암호를 저장해 두세요', '시작 화면 「기록」에서 복사할 수 있습니다'), t);
+  if (got.length || unl.length) setTimeout(()=>achPop('ach', '탐험대 암호를 저장해 두세요', '시작 화면 「탐험 수첩」에서 복사할 수 있습니다'), t);
 }
 
 const PROF_NUM = ['games','wins','solo_wins','multi_wins','hard_wins','quick_wins','best_turns'];
@@ -9221,7 +9225,6 @@ function recHTML(){
       <table class="rt"><tr><th colspan="2">탐험대원별 승리</th></tr>${DATA.seekers.filter(d=>isUnlocked(d.id)).map(d=>row(esc(d.name), P.seeker[d.id]||0)).join('')}</table>
     </div>
     ${typeof reqRecHTML==='function' ? reqRecHTML() : ''}
-    <p class="muted">업적 ${nA}/${A.length} (업적 메뉴에서 보기)</p>
     <h4>최근 탐험 <small>이 기기에만 저장</small></h4>
     ${P.recent.length ? `<div class="rwrap"><table class="rt rr"><tr><th>날짜</th><th>결과</th><th>보스</th><th>탐험대</th><th>차례</th><th>HP</th><th>방식</th></tr>${P.recent.slice(0,10).map(r=>`<tr><td>${dt(r.t)}</td><td class="${r.w?'w':'l'}">${r.w?'승리':'패배'}</td><td>${esc(bossName(r.boss))}</td><td>${r.team.map(i=>esc(seekName(i))).join(', ')}</td><td>${r.turns}</td><td>${r.hp}</td><td>${r.multi?'함께':'혼자'}${r.hard?', 어려움':''}${r.rampage?', 폭주':''}${r.quick?', 빠른':''}</td></tr>`).join('')}</table></div>` : '<p class="muted">아직 끝까지 마친 탐험이 없습니다.</p>'}
     <h4>탐험대 암호</h4>
@@ -9237,10 +9240,15 @@ function achHTML(){
   return `<div class="rec achv"><div class="achtop"><b>${nA}</b> / ${A.length} 달성<div class="achbar"><i style="width:${A.length?Math.round(nA/A.length*100):0}%"></i></div></div>
     <div class="achl">${A.map(a=>`<div class="ach ${P.ach[a.code]?'on':''}"><b>${P.ach[a.code]?'🏅':'🔒'} ${esc(a.name)}</b><span>${esc(a.desc)}</span>${P.ach[a.code]?`<small>${dt(P.ach[a.code])}</small>`:''}</div>`).join('')}</div></div>`;
 }
-function showAchv(){ sfx('select'); (window.MODAL0||modal)({title:'🏅 업적', html:achHTML(), wide:true, closeX:true, buttons:[{label:'닫기',primary:true}]}); }
-function showRecords(){ sfx('select'); (window.MODAL0||modal)({title:'📜 탐험 기록', html:recHTML(), wide:true, closeX:true, buttons:[{label:'닫기',primary:true}]}); }
+function showAchv(){ showNote('ach'); }
+// 1.36.5.0 탐험 수첩: 기록, 도감, 업적을 한 창의 탭으로
+function noteHTML(tab){ const c = dexCount(), A = DATA.achievements||[], T = [['rec','기록',''], ['dex','도감',`${c.seen}/${c.all}`], ['ach','업적',`${A.filter(a=>PROF.ach[a.code]).length}/${A.length}`]];
+  return `<div class="note"><div class="ntabs">${T.map(([k,n,x])=>`<button data-note="${k}" class="${k===tab?'on':''}">${n}${x?` <small>${x}</small>`:''}</button>`).join('')}</div><div class="nbody">${tab==='dex' ? dexHTML('challenge') : tab==='ach' ? achHTML() : recHTML()}</div></div>`; }
+function showNote(tab){ sfx('select'); (window.MODAL0||modal)({title:'📜 탐험 수첩', html:noteHTML(tab), wide:true, closeX:true, buttons:[{label:'닫기',primary:true}]}); }
+function showRecords(){ showNote('rec'); }
 document.addEventListener('keydown', e=>{ if (e.key==='Enter' && e.target && e.target.id==='recIn'){ e.preventDefault(); e.stopPropagation(); const b = e.target.closest('.rec').querySelector('[data-rec=load]'); if (b) b.click(); } }, true);
 document.addEventListener('click', e=>{
+  { const q = e.target.closest('[data-note]'); if (q){ const box = q.closest('.note'); if (box){ sfx('select'); const nb = document.createElement('div'); nb.innerHTML = pxui(noteHTML(q.dataset.note)); const n = nb.firstElementChild, mb = box.closest('.mbody'); box.replaceWith(n); if (mb) mb.scrollTop = 0; } return; } }
   { const q = e.target.closest('[data-dex]'); if (q){ const box = q.closest('.dex'); if (box){ sfx('select'); const nb = document.createElement('div'); nb.innerHTML = pxui(dexHTML(q.dataset.dex)); box.replaceWith(nb.firstElementChild); } return; } }   // 1.23.1.0 도감 탭
   { const q = e.target.closest('[data-rqstory]'); if (q){ showReqStory(q.dataset.rqstory); return; } }   // 1.20.56.0 이야기 읽기
   const b = e.target.closest('[data-rec]'); if (!b) return;
