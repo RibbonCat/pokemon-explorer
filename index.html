@@ -596,6 +596,7 @@ body.scaled .modal .mbody:has(.center-cards) p{margin:6px 0}
 @media (max-height:520px){ .setup .sr .team{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:8px;align-content:start} .setup .sr .team .tl{grid-column:1/3;grid-row:2;margin:4px 0 0;min-height:0;gap:2px 8px} .setup .sr .team .tm{font-size:12.5px;line-height:1.3;gap:5px;padding-left:5px} .setup .sr .team .ti{grid-column:1/3;grid-row:3;font-size:11px;line-height:1.2;margin-top:3px} #achpop .apop{zoom:.6} }
 .setup .sr .btns{flex:none}
 body.shortv2 .setup.pick .opts:not(.dopts) .ck small{display:none}
+body.shortv2 .setup.pick .dopts .dck small{display:none}body.shortv2 .setup.pick .dopts{gap:3px !important;line-height:1.3;padding-top:5px !important;padding-bottom:5px !important}body.shortv2 .setup.pick .dopts .dr small{line-height:1.25}
 body.shortv .setup .sr .team .tl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 8px}body.shortv .setup .sr .team .tm{white-space:nowrap;overflow:hidden}
 .setup .sr .team .tl>.muted{grid-column:1/-1;white-space:nowrap}   /* 1.37.1.3 「아직 고르지 않았습니다」가 반쪽 칸에 눌려 잘리던 것 */
 .status .sg.fx{cursor:pointer}
@@ -2047,7 +2048,8 @@ body.touch:has(.setp) #chat{display:none}
 .reqchip.daily .ds{display:none}
 .status .sg.grow.fx{justify-content:flex-start}
 /* 1.37.1.3 노트북 폭 보스전: 「소지품 없음」은 접고 보스 이름과 배고픔 카드에 자리를 줌 */
-@media (max-width:1599px){ .layout.onebar .status .bossg .chips>.muted{display:none} .layout.onebar .status .bossg .chips:has(>.muted){display:none} .layout.onebar .status .dgfin{white-space:nowrap} .layout.onebar .status .sg.dng.fin{flex-shrink:0} .layout.onebar .status .sg.bossg{flex:0 0 auto !important;max-width:300px} .layout.onebar .status .bossg .bossl{white-space:nowrap} .layout.onebar .status .sg.hgr{flex:0 1 auto !important;min-width:0} .layout.onebar .status .sg.hgr,.layout.onebar .status .sg.bossg{flex-direction:column !important;align-items:flex-start !important;justify-content:center;gap:4px !important} }
+@media (max-width:1599px){ .layout.onebar .status .bossg .chips>.muted{display:none} .layout.onebar .status .bossg .chips:has(>.muted){display:none} .layout.onebar .status .dgfin{white-space:nowrap} .layout.onebar .status .sg.dng.fin{flex-shrink:0} .layout.onebar .status .sg.bossg{flex:0 0 auto !important;max-width:none} .layout.onebar .status .bossg .bossl{white-space:nowrap} .layout.onebar .status .sg.hgr{flex:0 1 auto !important;min-width:0} .layout.onebar .status .sg.hgr,.layout.onebar .status .sg.bossg{flex-direction:column !important;align-items:flex-start !important;justify-content:center;gap:4px !important} }
+.status.hf1 .chip.hg.dup{display:none}@media (max-width:1599px){ .layout.onebar .status.hf2 .dgfin{white-space:normal !important;word-break:keep-all;overflow-wrap:normal;width:min-content;line-height:1.2} }.status.hf3 .bossg .chip.boss{font-size:0 !important;gap:0;padding:1px 4px}.status.hf3 .sg.grow.fx{min-width:66px !important}.status.hf4 .chip.hg .px{display:none}
 @media (min-width:1600px){ .status .sg.grow.fx{min-width:190px} .status .sg.hgr{flex-shrink:0} .status .sg.bossg{flex-shrink:4} }
 @media (max-width:1599px){ .status .sg.grow.fx{min-width:100px} .reqchip.daily .dl{display:none} .reqchip.daily .ds{display:inline} }
 .topbar .topact .nwait,.status .nwait{padding:0 4px;white-space:nowrap}
@@ -3139,7 +3141,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.37.1.3';
+const GAME_VER = '1.37.1.4';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -6659,7 +6661,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>탐험 수첩</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.37.1.3</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.37.1.4</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6682,7 +6684,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.37.1.3</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.37.1.4</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6757,7 +6759,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.37.1.3</div>
+    <div class="credit">Rev. 1.37.1.4</div>
   </div>`;
 }
 
@@ -7012,7 +7014,7 @@ function sibBaseH(el){   // 탐험대 전원의 부적·특성 글 중 가장 �
     [`<b>부적 「${esc(d.item_name)}」</b><span class="st">충전 대기</span> ${tcol(esc(d.item_text))}`, `<b>특성 「${esc(d.ability_name)}」</b> ${tcol(esc(d.ability_text))}`].forEach(html=>{ pr.innerHTML = pxui(html); fitBlock(pr, 10.5); h = Math.max(h, pr.offsetHeight); }); });
   pr.remove(); SIBH = {k, h}; return h;
 }
-function fitCards(root){ (root||document).querySelectorAll('.card').forEach(c => { if (c.offsetParent!==null) fitCard(c); }); if (!root){ { const sb = document.querySelectorAll('.sinfo .sib'); const bh = sb.length ? sibBaseH(sb[0]) : 0; sb.forEach(el=>fitBlock(el, 10.5, bh)); } document.querySelectorAll('.status .sg.fx').forEach(fitChips); } }
+function fitCards(root){ (root||document).querySelectorAll('.card').forEach(c => { if (c.offsetParent!==null) fitCard(c); }); if (!root){ { const sb = document.querySelectorAll('.sinfo .sib'); const bh = sb.length ? sibBaseH(sb[0]) : 0; sb.forEach(el=>fitBlock(el, 10.5, bh)); } document.querySelectorAll('.status').forEach(fitHunger); document.querySelectorAll('.status .sg.fx').forEach(fitChips); } }
 /* 1.33.0.0 적용 중인 효과 강조: 칩에 마우스를 올리거나 누르면 원인 카드(보라)와 영향받는 카드(금색)에 테두리. 칸의 빈 곳이나 「외 N개」는 전체 */
 var FXHI = null;
 function fxReach(r){   // 효과가 닿는 카드의 화면 위치 목록
@@ -7043,6 +7045,21 @@ function fxHiSet(v){ if (FXHI===v) return; FXHI = v; fxHiSync(); }
 document.addEventListener('pointerover', e=>{ if (e.pointerType==='touch') return; const k = fxHiKey(e.target); if (k!=null && !FXHI && stillOver(e)){ MPOS.held = true; return; } fxHiSet(k); });
 document.addEventListener('pointerdown', e=>{ if (e.pointerType==='touch') fxHiSet(fxHiKey(e.target)); });   // 휴대폰: 누르면 켜지고, 다른 곳을 누르면 꺼짐
 function fxHiKey(t){ if (!t || !t.closest) return null; const c = t.closest('.status .chip[data-fxi]'); return c ? c.dataset.fxi : t.closest('.status .sg.fx') ? 'all' : null; }
+// 1.37.1.4 배고픔 카드가 칸에 다 안 들어가면 단계별로 자리를 만듦: 같은 「허기」 합침 → 최심층 표시 두 줄 → 보스 소지품은 그림만 → 배고픔 그림 뺌 → 그래도 넘치면 '외 N장'
+function fitHunger(st){
+  const box = st && st.querySelector('.sg.hgr .chips'), hb = st && st.querySelector('.sg.hgr'); if (!box || !hb.offsetWidth) return;
+  const chips = [...box.querySelectorAll('.chip.hg:not(.hmore)')], ta = st.querySelector('.topact');
+  const fk = st.clientWidth+'|'+innerWidth+'|'+chips.map(c=>c.textContent).join()+'|'+(ta?ta.textContent:'')+'|'+st.querySelectorAll('.bossg .chip').length; if (box._fk===fk) return; box._fk = fk;
+  const LV = ['hf1','hf2','hf3','hf4']; st.classList.remove(...LV); chips.forEach(c=>{ c.style.display = ''; }); let more = box.querySelector('.hmore'); if (more) more.remove();
+  const seen = {}; chips.forEach(c=>{ const n = c.textContent; c.classList.toggle('dup', !!seen[n]); seen[n] = 1; });
+  const bt = hb.querySelector('.hgbtn'), over = () => { const q = lr(hb), k = appScale(), top = lr(chips[0]||box).top, more = box.querySelector('.hmore');   // 그림 정렬 오차(2~3px)에 걸리지 않게 실제로 보이는 끝을 잼
+    const bg = st.querySelector('.bossg'), be = bg && bg.offsetWidth ? lr(bg).right - 3*k : 1e9; if ([...st.querySelectorAll('.bossg .bossl b, .bossg .chip')].some(c=>c.offsetWidth && (lr(c).right > be || lr(c).bottom > lr(bg).bottom))) return true;
+    return [...chips, bt, more].some(c=>{ if (!c || !c.offsetWidth) return false; const r = lr(c); return r.right > q.right - 5*k || (c!==bt && r.top > top + 4*k); }); };
+  for (const l of LV){ if (!over()) return; st.classList.add(l); }
+  if (!over()) return;
+  more = document.createElement('span'); more.className = 'chip hg hmore'; box.appendChild(more); const hid = [];
+  for (let i = chips.length-1; i > 0 && over(); i--){ if (chips[i].classList.contains('dup')) continue; chips[i].style.display = 'none'; hid.unshift(chips[i].textContent.trim()); more.textContent = `외 ${hid.length}장`; more.dataset.tip = hid.join(', '); }
+}
 function fitChips(box){   // 적용 중인 효과가 칸에 다 안 들어가면 뒤쪽을 접고 '외 N개'로 표시(마우스를 올리면 전체)
   // 1.20.22.0 '외 N개' 칩을 지웠다 다시 만들지 않는다(본문 감시가 계속 다시 맞추며 칩이 깜빡여 누를 수 없던 문제)
   const chips = [...box.querySelectorAll('.chip:not(.more)')]; let more = box.querySelector('.chip.more');
