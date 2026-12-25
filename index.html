@@ -359,11 +359,11 @@ button:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0
 .status .sg.fx .sl{margin-right:4px}
 .status .sg.fx .chip{font-size:13.5px}
 .status .sg.dng.fin{justify-content:center;gap:4px}
-@media (max-width:1300px) and (min-height:641px){
+@media (max-width:1300px) and (min-height:780px){
   .tabs{flex-wrap:wrap}
   .sinfo{flex-basis:100%;margin-left:0;order:2}
 }
-@media (max-width:1500px){
+@media (max-width:1599px){
   .layout.onebar .status .sg.dng{min-width:0}
   .layout.onebar .status .dgsub{display:none}
   .layout.onebar .status .who .tophp .hpbar{display:none}
@@ -373,7 +373,7 @@ button:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0
 .layout.onebar .status .att .dice .die{width:30px;height:30px}
 .layout.onebar .status .sg.att{padding:2px 10px !important;gap:0 14px !important}
 .layout.onebar .status .att .chal-sum.cmp{line-height:1.2}
-@media (max-width:1500px){ .layout.onebar .status .att.s4 .dice{display:none} .sinfo .sib{font-size:13.5px} }
+@media (max-width:1599px){ .layout.onebar .status .att.s4 .dice{display:none} .sinfo .sib{font-size:13.5px} }
 .setup .pchip .pport{display:block;aspect-ratio:1;background:center/contain no-repeat;flex:none}
 .setup.pick{grid-template-columns:minmax(0,1fr) minmax(236px,calc(15*var(--vw)))}
 .setup.pick .sr .opts select{max-width:72%}
@@ -494,7 +494,7 @@ input,textarea,#app input,#app textarea,#modal-root input,#modal-root textarea{u
 .status .who .tophp b{font-size:18px}
 .sinfo .sib{height:86px !important;-webkit-line-clamp:4 !important}
 .sinfo .sic{height:86px !important}
-@media (max-width:1500px){
+@media (max-width:1599px){
   .guide .gtrack span:not(.now),.guide .gtrack i{display:none}
   .layout.onebar .status .att .chal-sum .progress{display:none}
   .layout.onebar .status .dgr{display:none}
@@ -504,15 +504,15 @@ input,textarea,#app input,#app textarea,#modal-root input,#modal-root textarea{u
   .status .hgbtn{font-size:11.5px;padding:1px 5px}
 }
 .status .sg.dng{overflow:visible !important}
-@media (max-width:1500px){ .status .sg.fx .chip{font-size:12px;padding:0 4px} .status .sg.fx .sl{display:none} }
+@media (max-width:1599px){ .status .sg.fx .chip{font-size:12px;padding:0 4px} .status .sg.fx .sl{display:none} }
 .sinfo .sib{height:68px !important;-webkit-line-clamp:3 !important}
 .sinfo .sic{height:68px !important}
 .card.skill .valc b{font-size:1.9em;line-height:1}
 .card.skill .valc.bo b{font-size:.98em;line-height:1.1}
-@media (max-width:1500px){ .tabs.n3,.tabs.n4{flex-wrap:wrap} .tabs.n3 .sinfo,.tabs.n4 .sinfo{flex-basis:100%;margin-left:0;order:2} }
+@media (max-width:1599px){ .tabs.n3,.tabs.n4{flex-wrap:wrap} .tabs.n3 .sinfo,.tabs.n4 .sinfo{flex-basis:100%;margin-left:0;order:2} }
 .sinfo .sib b,.sinfo .sib .st{font-size:1em !important}
 .sinfo .sib .st{font-size:.82em !important}
-@media (max-width:1500px){ .status .sg.fx{flex-wrap:nowrap !important} .status .sg.fx .chip{flex:none} }
+@media (max-width:1599px){ .status .sg.fx{flex-wrap:nowrap !important} .status .sg.fx .chip{flex:none} }
 .status .sg.fx{flex-wrap:nowrap !important}
 .status .sg.fx .chip{flex:none}
 .status .sg.fx .chip.more{background:#5a4a14;border-color:#c9a227;color:#ffe08a}
@@ -595,6 +595,9 @@ body.scaled .modal .mbody:has(.center-cards) p{margin:6px 0}
 @media (min-height:521px) and (max-height:820px){ .setup .pickp.big{padding:18px 26px;gap:10px} .setup .pickp.big .pb{line-height:1.5;padding:9px 16px} .setup .pickp.big .pport{width:84px} }   /* 설명 판의 위아래 테두리가 잘리지 않게 */
 @media (max-height:520px){ .setup .sr .team{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:8px;align-content:start} .setup .sr .team .tl{grid-column:1/3;grid-row:2;margin:4px 0 0;min-height:0;gap:2px 8px} .setup .sr .team .tm{font-size:12.5px;line-height:1.3;gap:5px;padding-left:5px} .setup .sr .team .ti{grid-column:1/3;grid-row:3;font-size:11px;line-height:1.2;margin-top:3px} #achpop .apop{zoom:.6} }
 .setup .sr .btns{flex:none}
+body.shortv2 .setup.pick .opts:not(.dopts) .ck small{display:none}
+body.shortv .setup .sr .team .tl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 8px}body.shortv .setup .sr .team .tm{white-space:nowrap;overflow:hidden}
+.setup .sr .team .tl>.muted{grid-column:1/-1;white-space:nowrap}   /* 1.37.1.3 「아직 고르지 않았습니다」가 반쪽 칸에 눌려 잘리던 것 */
 .status .sg.fx{cursor:pointer}
 .status .sg.fx .chip.more{background:#2a4a56;color:#e8eef0}
 body.scaled .status .sg.grow.fx{display:flex !important}   /* 작은 화면 확대 배치에서도 적용 중인 효과 칸 표시 */
@@ -1183,7 +1186,7 @@ body.touch #zoom .zinfo{padding-top:16px}   /* 1.34.2.1 휴대폰: 닫기 버튼
 .rules .quick{text-align:left;background:#2f261b;border:1px solid var(--gold);padding:10px 14px;line-height:1.9}
 .rules .rnm{font-size:1.15em;font-weight:900;color:#ffe0a0;margin-bottom:3px}
 .status .dgl .dgrsv{display:none;font-size:12px;line-height:1.2;color:#9fe0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}   /* 1.26.0.0 정찰 예약 표시: 휴대폰(한 줄 상태 바)은 왼쪽, PC는 아래 줄 */
-@media (max-width:1500px){ .layout.onebar .status .dgl .dgrsv{display:block} }
+@media (max-width:1599px){ .layout.onebar .status .dgl .dgrsv{display:block} }
 .status .dgrsv2{color:#9fe0ff;font-weight:700;cursor:help}
 .rules .rsk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}   /* 1.25.6.3 규칙서 탐험대원 카드 */
 .rules .rskc{border:2px solid var(--sc);padding:10px 12px;background:rgba(255,255,255,.03);font-size:var(--fs-sm)}
@@ -1225,7 +1228,7 @@ body.touch .rules .rsk{grid-template-columns:1fr}
   .status .nums b{font-size:16px}
   .status .chips{max-height:44px}
 }
-@media (max-width:1500px){
+@media (max-width:1599px){
   .status .bossl span{display:none}
   .status .sg{flex:0 1 auto}
   .status .chip{font-size:12px;padding:1px 5px}
@@ -1302,7 +1305,7 @@ body.touch .rules .rsk{grid-template-columns:1fr}
 .status .sg.att{justify-content:flex-start}
 .status .att .selbox .l{display:none}
 .status .att .selbox{max-width:46%}
-@media (max-width:1500px){
+@media (max-width:1599px){
   .status .att .chal-sum .progress{width:60px}
   .status .att .chal-sum .cn{font-size:15px}
   .status .att .dice .die{width:28px;height:28px}
@@ -1607,12 +1610,12 @@ body.th1 .tabs .tab.turn,body.th2 .tabs .tab.turn,body.th3 .tabs .tab.turn,body.
 .tabs.n3,.tabs.n4{flex-wrap:nowrap}
 .tabs.n3 .sinfo,.tabs.n4 .sinfo{flex-basis:auto;order:0}
 .tabs.n1 .sinfo{margin-left:472px}.tabs.n2 .sinfo{margin-left:318px}.tabs.n3 .sinfo{margin-left:164px}.tabs.n4 .sinfo{margin-left:10px}
-@media (max-width:1500px){   /* 노트북 폭: 탭은 아이콘+패 수만(4명분 자리 312px) */
+@media (max-width:1599px){   /* 노트북 폭: 탭은 아이콘+패 수만(4명분 자리 312px) */
   .tabs .tab{width:74px;padding:5px 7px}
   .tabs .tab .tn{display:none}
   .tabs.n1 .sinfo{margin-left:240px}.tabs.n2 .sinfo{margin-left:162px}.tabs.n3 .sinfo{margin-left:84px}.tabs.n4 .sinfo{margin-left:6px}
 }
-@media (max-width:1300px) and (min-height:641px){ .tabs{flex-wrap:wrap !important} .tabs .sinfo{flex-basis:100% !important;order:2 !important;margin-left:0 !important} .tabs .tab{width:150px;padding:6px 10px} .tabs .tab .tn{display:inline-grid} }
+@media (max-width:1300px) and (min-height:780px){ .tabs{flex-wrap:wrap !important} .tabs .sinfo{flex-basis:100% !important;order:2 !important;margin-left:0 !important} .tabs .tab{width:150px;padding:6px 10px} .tabs .tab .tn{display:inline-grid} }
 @media (max-height:520px){
   .tabs .tab{width:74px;padding:5px 7px}
   .tabs .tab .tn{display:none}
@@ -2043,8 +2046,10 @@ body.touch:has(.setp) #chat{display:none}
 /* 1.32.0.0 함께하기: 차례 칸이 늘어도 적용 중인 효과 칸이 찌그러져 글자가 잘리지 않게 */
 .reqchip.daily .ds{display:none}
 .status .sg.grow.fx{justify-content:flex-start}
-@media (min-width:1501px){ .status .sg.grow.fx{min-width:190px} .status .sg.hgr{flex-shrink:0} .status .sg.bossg{flex-shrink:4} }
-@media (max-width:1500px){ .status .sg.grow.fx{min-width:100px} .reqchip.daily .dl{display:none} .reqchip.daily .ds{display:inline} }
+/* 1.37.1.3 노트북 폭 보스전: 「소지품 없음」은 접고 보스 이름과 배고픔 카드에 자리를 줌 */
+@media (max-width:1599px){ .layout.onebar .status .bossg .chips>.muted{display:none} .layout.onebar .status .bossg .chips:has(>.muted){display:none} .layout.onebar .status .dgfin{white-space:nowrap} .layout.onebar .status .sg.dng.fin{flex-shrink:0} .layout.onebar .status .sg.bossg{flex:0 0 auto !important;max-width:300px} .layout.onebar .status .bossg .bossl{white-space:nowrap} .layout.onebar .status .sg.hgr{flex:0 1 auto !important;min-width:0} .layout.onebar .status .sg.hgr,.layout.onebar .status .sg.bossg{flex-direction:column !important;align-items:flex-start !important;justify-content:center;gap:4px !important} }
+@media (min-width:1600px){ .status .sg.grow.fx{min-width:190px} .status .sg.hgr{flex-shrink:0} .status .sg.bossg{flex-shrink:4} }
+@media (max-width:1599px){ .status .sg.grow.fx{min-width:100px} .reqchip.daily .dl{display:none} .reqchip.daily .ds{display:inline} }
 .topbar .topact .nwait,.status .nwait{padding:0 4px;white-space:nowrap}
 .sinfo .sic{width:210px;max-width:210px}   /* 1.29.3.0 버린 더미 칸 고정 폭 */
 .sinfo .sic .tln.tchip{display:inline-flex;align-items:stretch;vertical-align:middle;background:#f3ead0;color:#2a2018;border:2px solid #14181c;box-shadow:2px 2px 0 rgba(0,0,0,.4);margin-left:4px;max-width:156px;line-height:1.25;cursor:zoom-in}
@@ -2211,7 +2216,7 @@ body.mat .hand .card.off{opacity:1;filter:grayscale(.75) brightness(.46)}
 /* 1.36.5.0 시작 화면 버튼 4개, 글자 크게. 탐험 수첩 탭. 겹친 패에서 앞 카드의 테두리와 돋보기가 뒤 카드 위로 비치지 않게 */
 .setup.title.cov button.cvb{font-size:clamp(22px,min(calc(4.6*var(--vh)),calc(2.7*var(--vw))),50px) !important;flex-direction:column;align-items:flex-start !important;gap:clamp(1px,.4vh,5px) !important;padding-top:clamp(7px,calc(1.7*var(--vh)),20px) !important;padding-bottom:clamp(9px,calc(2*var(--vh)),23px) !important}
 .setup.title.cov button.cvb small{font-size:clamp(13px,min(calc(2*var(--vh)),calc(1.15*var(--vw))),21px) !important;max-width:100%}
-body.touch .setup.title.cov button.cvb{font-size:36px !important;padding-top:10px !important;padding-bottom:13px !important}body.touch .setup.title.cov button.cvb small{font-size:18px !important}
+body.touch .setup.title.cov button.cvb{font-size:36px !important;padding-top:10px !important;padding-bottom:13px !important}body.touch .setup.title.cov button.cvb small{font-size:18px !important;white-space:normal}
 .note .ntabs{display:flex;gap:10px;margin:0 0 14px;position:sticky;top:var(--mh,0);z-index:2;background:var(--mbg,#10242c);padding:4px 0 10px}.note .ntabs button{font-size:20px;font-weight:800;padding:9px 22px}.note .ntabs button small{font-size:.8em;opacity:.85}.note .ntabs button.on{background:#f0bc3c !important;color:#2a1a04 !important}
 body.touch .setup.pick .opts:not(.dopts) .ck small{display:none}body.touch #milled .milt{font-size:11px;margin-bottom:3px}body.touch #milled .mil{padding:5px 7px 7px}
 .modal:focus{outline:3px solid #0a141a}.modal .mhead .mx{padding:0}.xi{display:block;flex:none;width:16px;height:14px}.setp .spx,#zoom .zclose{display:inline-flex;align-items:center;gap:7px}.setp .spx .xi,#zoom .zclose .xi{width:8px;height:7px}#zoom .zclose .xi{width:16px;height:14px}.setp .spx kbd,#zoom .zclose kbd{margin:0}.rules h2{scroll-margin-top:calc(var(--mh,50px) + 34px)}
@@ -3134,7 +3139,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.37.1.2';
+const GAME_VER = '1.37.1.3';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -6139,9 +6144,9 @@ function turnBanner(){
 function showMilled(cards, src, label){
   if (window.__noFx || !cards.length) return;
   let box = document.getElementById('milled'); if (!box){ box = document.createElement('div'); box.id = 'milled'; document.body.appendChild(box); }
-  { const t = document.querySelector('.sinfo'), r = t && t.getBoundingClientRect(), up = r && r.top > innerHeight*.45; box.style.top = up ? 'auto' : ''; box.style.bottom = up ? (innerHeight - r.top + 10)+'px' : ''; box.style.flexDirection = up ? 'column-reverse' : ''; }   // 1.36.5.0 버린 더미 맨 위 표시를 가리지 않게 그 위에
+  { const t = document.querySelector('.sinfo'), r = t && lr(t), up = r && r.top > lH()*.45; box.style.top = up ? 'auto' : ''; box.style.bottom = up ? (lH() - r.top + 10)+'px' : ''; box.style.flexDirection = up ? 'column-reverse' : ''; }   // 1.36.5.0 버린 더미 맨 위 표시를 가리지 않게 그 위에
   const el = document.createElement('div'); el.className = 'mil';
-  el.innerHTML = pxui(`<div class="milt">${esc(src)}: ${label||'덱에서 버림'}</div><div class="milc">${cards.map(c=>skillHTML(c,{w:document.body.classList.contains('touch') ? Math.round(Math.min(150, innerHeight*.23))+'px' : '150px', noZb:true, zoom:''})).join('')}</div>`);
+  el.innerHTML = pxui(`<div class="milt">${esc(src)}: ${label||'덱에서 버림'}</div><div class="milc">${cards.map(c=>skillHTML(c,{w:document.body.classList.contains('touch') ? Math.round(Math.min(150, lH()*.23))+'px' : '150px', noZb:true, zoom:''})).join('')}</div>`);
   box.appendChild(el); requestAnimationFrame(()=>fitCards(el));
   setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(), 400); }, 2600);
 }
@@ -6244,7 +6249,7 @@ function hitEl(k, n){
   const strong = isM || (card && card.ctype==='전투');
   el.classList.remove('hitfx','hitfx2','pulsefx'); void el.offsetWidth;
   el.classList.add(isM ? 'hitfx2' : 'hitfx');   // 보스는 크게, 모든 도전은 짧게 흔들림
-  const p = document.createElement('span'); p.className = 'dmgpop' + (isM?' big':''); p.textContent = '+' + n; const pb = el.querySelector('.pbar'); if (pb) p.style.setProperty('--dy', Math.round(pb.getBoundingClientRect().top - el.getBoundingClientRect().top) / (typeof bodyScale==='function' ? bodyScale() : 1) + 'px'); el.appendChild(p);
+  const p = document.createElement('span'); p.className = 'dmgpop' + (isM?' big':''); p.textContent = '+' + n; const pb = el.querySelector('.pbar'); if (pb) p.style.setProperty('--dy', Math.round((lr(pb).top - lr(el).top) / appScale()) + 'px'); el.appendChild(p);
   setTimeout(()=>p.remove(), 1100);
   progFill(el, n);   // 1.20.50.0 진행도 차오름
   { const A = S && S.A; if (A && A.action && A.step>=3 && el && el._tfx !== A) { el._tfx = A; typeFx(A.action.tag, el, 1); } }   // 1.20.55.0 판정으로 오른 진행도: 행동 카드 타입 이펙트
@@ -6654,14 +6659,14 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>탐험 수첩</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.37.1.2</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.37.1.3</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
 var COVER_OK = true;
 // 1.36.5.0 혼자 하는 오늘의 던전은 고르기 화면 옵션에서 켬(함께하기 대기실과 같은 방식)
 function dailyCk(){ const t = SETUP.daily ? SETUP.daily.date : dailyDate(), [, m, d] = t.split('-').map(Number), rc = dailyRec(t);
-  return `<label class="ck dck"><input type="checkbox" data-act="opt" data-k="daily" ${SETUP.daily?'checked':''}> <span>오늘의 던전<small>${m}월 ${d}일, ${rc.win ? `클리어 (최소 ${rc.best}차례)` : rc.tries ? `도전 ${rc.tries}번` : '누구나 같은 던전'}</small></span></label>`; }
+  return `<label class="ck dck" data-tipsm data-tip="${m}월 ${d}일, ${rc.win ? `클리어 (최소 ${rc.best}차례)` : rc.tries ? `도전 ${rc.tries}번` : '누구나 같은 던전'}"><input type="checkbox" data-act="opt" data-k="daily" ${SETUP.daily?'checked':''}> <span>오늘의 던전<small>${m}월 ${d}일, ${rc.win ? `클리어 (최소 ${rc.best}차례)` : rc.tries ? `도전 ${rc.tries}번` : '누구나 같은 던전'}</small></span></label>`; }
 function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시험용)
   const sv = soloLoad();
   const cvf = window.__cvIn ? '' : 'cvfirst'; window.__cvIn = true;   // 1.20.58.0 메뉴 등장은 처음 한 번만
@@ -6677,7 +6682,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.37.1.2</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.37.1.3</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6699,8 +6704,8 @@ function campSync(){
 function campPos(){
   const w = $('#campfx .cw'), p = $('.setup.pick .pstk'), h = $('.setup.pick .phint'); if (!w || !p || !h || !w.offsetHeight) return;
   h.style.transform = '';
-  const H = w.offsetHeight, V = window.innerHeight, r = h.getBoundingClientRect(), k = r.height/h.offsetHeight || 1;
-  const foot = Math.min(Math.max(V - H*.063, p.getBoundingClientRect().bottom + 7 + H*20/270), V - r.height - 6);
+  const H = w.offsetHeight, V = lH(), r = lr(h), k = r.height/h.offsetHeight || 1;
+  const foot = Math.min(Math.max(V - H*.063, lr(p).bottom + 7 + H*20/270), V - r.height - 6);
   w.style.setProperty('--foot', (V-foot)+'px');
   const dy = Math.min(foot + 6 - r.top, V - 2 - r.bottom); if (dy>0) h.style.transform = `translateY(${dy/k}px)`;
 }
@@ -6745,14 +6750,14 @@ function setupHTML(){
         <label>난이도 <select data-act="opt" data-k="hard"><option value="0" ${!SETUP.hard?'selected':''}>보통 (HP ${CFG.hpNormal})</option><option value="1" ${SETUP.hard===1||SETUP.hard===true?'selected':''}>어려움 (HP ${CFG.hpHard})</option><option value="2" ${SETUP.hard===2?'selected':''} ${abyssOpen()?'':'disabled'}>${abyssOpen()?`심연 (HP ${CFG.hpHard}, 난이도 +1, 보스 소지품 1)`:'심연 (하이퍼 랭크에서 해금)'}</option></select></label>
         <label>보스 <select data-act="opt" data-k="boss"><option value="random">무작위</option>${DATA.masters.map(m=>`<option value="${m.code}" ${SETUP.boss===m.code?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label>
         ${dailyCk()}
-        <label class="ck"><input type="checkbox" data-act="opt" data-k="rampage" ${SETUP.rampage?'checked':''}> <span>폭주<small>심층의 기운에 포켓몬들이 폭주한다</small></span></label>
-        <label class="ck"><input type="checkbox" data-act="opt" data-k="quick" ${SETUP.quick?'checked':''}> <span>빠른 게임<small>던전 카드 ${CFG.quickDiscard}장을 덜고 시작, 대신 피해 2, 배고픔 1</small></span></label>
+        <label class="ck" data-tipsm data-tip="심층의 기운에 포켓몬들이 폭주한다"><input type="checkbox" data-act="opt" data-k="rampage" ${SETUP.rampage?'checked':''}> <span>폭주<small>심층의 기운에 포켓몬들이 폭주한다</small></span></label>
+        <label class="ck" data-tipsm data-tip="던전 카드 ${CFG.quickDiscard}장을 덜고 시작, 대신 피해 2, 배고픔 1"><input type="checkbox" data-act="opt" data-k="quick" ${SETUP.quick?'checked':''}> <span>빠른 게임<small>던전 카드 ${CFG.quickDiscard}장을 덜고 시작, 대신 피해 2, 배고픔 1</small></span></label>
         <label class="ck"><input type="checkbox" data-act="opt" data-k="autoEnd" ${SETUP.autoEnd!==false?'checked':''}> <span>자동 차례 종료</span></label>
       </div>`}
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.37.1.2</div>
+    <div class="credit">Rev. 1.37.1.3</div>
   </div>`;
 }
 
@@ -6920,7 +6925,7 @@ document.addEventListener('click', e=>{
 function fitPick(el){
   const m = el.querySelector('.modal'), g = el.querySelector('.pickgrid'); if (!m || !g || !g.querySelector('.card')) return;
   m.style.maxWidth = 'calc(96*var(--vw))';
-  if (!el._pw){ let w = Math.round(Math.min(250, Math.max(190, innerWidth*0.155))); g.style.setProperty('--pw', w+'px');
+  if (!el._pw){ let w = Math.round(Math.min(250, Math.max(190, lW()*0.155))); g.style.setProperty('--pw', w+'px');
     while (w > 96 && m.scrollHeight > m.clientHeight + 1){ w -= 8; g.style.setProperty('--pw', w+'px'); }
     el._pw = w; }
   else g.style.setProperty('--pw', el._pw+'px');
@@ -7065,26 +7070,28 @@ window.addEventListener('resize', ()=>requestAnimationFrame(()=>fitCards()));
 
 /* ---------- 도트 아이콘 정렬: 12px·18px 원본 중 하나를 정수 배율로만 표시하고, 위치를 화면 픽셀에 맞춘다 ---------- */
 var PXQ = 0, PXT = null;
-function bodyScale(){ const b = document.body; return b && b.offsetWidth ? b.getBoundingClientRect().width / b.offsetWidth : 1; }
+// 1.37.1.3 세로로 든 휴대폰은 화면을 90도 돌리므로 너비 대신 높이로 배율을 재고, 줄여 보여 주는 화면(#app)의 배율도 함께 계산
+function bodyScale(){ const b = document.body; if (!b || !b.offsetWidth) return 1; const r = b.getBoundingClientRect(); return (b.classList.contains('rot') ? r.height : r.width) / b.offsetWidth; }
+function appScale(){ const m = document.body.classList.contains('scaled') && /scale\(([\d.]+)\)/.exec((document.getElementById('app')||{style:{}}).style.transform||''); return m ? +m[1] : 1; }
 function pxSnap(){
   PXQ = 0; if (window.__noFx) return;
-  const dpr = window.devicePixelRatio || 1, bs = bodyScale();
+  const dpr = window.devicePixelRatio || 1, b0 = bodyScale(), b1 = b0 * appScale();
   const plan = [...document.querySelectorAll('.px:not([data-ps])')].map(el=>{
     const w = parseFloat(getComputedStyle(el).width); if (!w) return null;
-    const dev = w * bs * dpr;
+    const bs = el.closest('#app') ? b1 : b0, dev = w * bs * dpr;
     let best = null; for (const a of [12,18]) for (let k=1;k<=8;k++){ const d = Math.abs(a*k - dev) + (a===18 ? 0.01 : 0); if (!best || d < best.d) best = {d, a, k}; }
-    return {el, css: best.a*best.k/(dpr*bs), a: best.a}; });
+    return {el, css: bs!==1 && best.d > dev*.17 ? w : best.a*best.k/(dpr*bs), a: best.a}; });   // 맞는 배율이 없으면(작은 저해상도 창) 원래 크기 그대로
   plan.forEach(p=>{ if (!p) return; p.el.style.width = p.el.style.height = p.css+'px'; p.el.classList.toggle('p18', p.a===18); p.el.dataset.ps = '1'; });
   pxPos(); clearTimeout(PXT); PXT = setTimeout(pxPos, 900);   // 등장 연출이 끝난 뒤 위치를 한 번 더 맞춘다
 }
 function pxPos(){
   if (window.__noFx) return;
-  const dpr = window.devicePixelRatio || 1, bs = bodyScale();
+  const dpr = window.devicePixelRatio || 1, b0 = bodyScale(), b1 = b0 * appScale(), rot = document.body.classList.contains('rot');
   const els = [...document.querySelectorAll('.px[data-ps]')];
-  const rs = els.map(el=>el.getBoundingClientRect());
-  els.forEach((el,i)=>{ const r = rs[i]; if (!r.width) return; const tx = el.__tx || 0, ty = el.__ty || 0;
-    const bx = r.left - tx*bs, by = r.top - ty*bs;
-    const ox = (Math.round(bx*dpr) - bx*dpr)/dpr/bs, oy = (Math.round(by*dpr) - by*dpr)/dpr/bs;
+  const rs = els.map(el=>el.getBoundingClientRect()), ap = els.map(el=>!!el.closest('#app'));
+  els.forEach((el,i)=>{ const r = rs[i], bs = ap[i] ? b1 : b0; if (!r.width) return; const tx = el.__tx || 0, ty = el.__ty || 0;
+    const bx = r.left - (rot ? -ty : tx)*bs, by = r.top - (rot ? tx : ty)*bs;
+    const sx = (Math.round(bx*dpr) - bx*dpr)/dpr/bs, sy = (Math.round(by*dpr) - by*dpr)/dpr/bs, ox = rot ? sy : sx, oy = rot ? -sx : sy;
     if (Math.abs(ox-tx) > 0.005 || Math.abs(oy-ty) > 0.005){ el.__tx = ox; el.__ty = oy; el.style.translate = ox.toFixed(3)+'px '+oy.toFixed(3)+'px'; } });
 }
 function pxSnapSoon(){ if (!PXQ) PXQ = requestAnimationFrame(pxSnap); }
@@ -7095,7 +7102,7 @@ window.addEventListener('resize', ()=>{ document.querySelectorAll('.px[data-ps]'
 // 연출용 요소는 #app 바깥(body)에 붙여서 다시 그리기에 지워지지 않게 한다
 function pip(k){ if (!window.__noFx) SND.play('pip' + Math.max(0, Math.min(15, k|0))); }   // 각 화면에서 직접 재생(멀티에서 중복 전송 안 함)
 function fxPopAt(el, text, cls){
-  if (window.__noFx || !el) return; const r = el.getBoundingClientRect(); if (!r.width) return;
+  if (window.__noFx || !el) return; const r = lr(el); if (!r.width) return;
   const p = document.createElement('div'); p.className = 'fxpop ' + (cls||''); p.innerHTML = pxify(esc(text));
   p.style.left = (r.left + r.width/2) + 'px'; p.style.top = (r.top + Math.min(r.height*0.25, 30)) + 'px';
   document.body.appendChild(p); setTimeout(()=>p.remove(), 900);
@@ -7139,9 +7146,9 @@ async function boostMergeFx(d){
   box.innerHTML = pxui(`<div class="bmrow">${act?`<div class="bmc act">${skillHTML(act,{w:BMW, noZb:true})}</div>`:`<div class="bmc act none"><div class="bmnone">행동 없이</div></div>`}${bs.map(x=>`<div class="bmc bst">${skillHTML(x.c,{w:BMW, noZb:true})}</div>`).join('')}</div><div class="bmsum"></div>`);
   document.body.appendChild(box);
   await sleep(130);
-  const a = box.querySelector('.bmc.act'), ar = a.getBoundingClientRect(); let sum = 0;
+  const a = box.querySelector('.bmc.act'), ar = lr(a); let sum = 0;
   const els = [...box.querySelectorAll('.bmc.bst')], one = async k => {   // 1.36.2.0 향상 카드의 타입 색 기운이 행동 카드로 모임. 여러 장은 0.12초 간격으로 겹쳐 진행(짧게)
-    const e = els[k], r = e.getBoundingClientRect(), col = TCOL[bs[k].c.tag] || '#9fffb0';
+    const e = els[k], r = lr(e), col = TCOL[bs[k].c.tag] || '#9fffb0';
     e.style.animation = 'none'; void e.offsetWidth; e.style.setProperty('--bc', col); e.classList.add('bmgo'); bmStream(box, e, a, col); await sleep(110);
     e.style.transition = 'transform .16s cubic-bezier(.5,0,.75,0), opacity .16s'; e.style.transform = `translateX(${ar.left - r.left}px) scale(.82)`; e.style.opacity = '0'; await sleep(150);
     sum += bs[k].v; a.style.setProperty('--bc', col); a.classList.remove('bmhit'); void a.offsetWidth; a.classList.add('bmhit');
@@ -7151,7 +7158,7 @@ async function boostMergeFx(d){
   const sm = box.querySelector('.bmsum'); sm.innerHTML = pxui(`향상 <b>+${sum}</b>`); sm.classList.add('on'); pip(9);
   await sleep(300);
   const tel = d.tg==='m' ? document.querySelector('.cross .slot.m') : document.querySelectorAll('.cross .slot:not(.m)')[+d.tg];
-  if (tel){ const tr = tel.getBoundingClientRect(), r2 = a.getBoundingClientRect();
+  if (tel){ const tr = lr(tel), r2 = lr(a);
     a.style.animation = 'none'; void a.offsetWidth;
     a.style.transition = 'transform .2s cubic-bezier(.5,0,.8,.4), opacity .2s';
     a.style.transform = `translate(${tr.left + tr.width/2 - (r2.left + r2.width/2)}px, ${tr.top + tr.height/2 - (r2.top + r2.height/2)}px) scale(.3)`; a.style.opacity = '0'; }
@@ -7334,7 +7341,11 @@ function storyBr(t){
 // 1.20.52.4: 휴대폰은 화면 축소(#app scale)·세로 회전(body rotate) 좌표를 맞춰 끄는 카드가 원래 카드와 같은 크기·위치로 보이게 함
 var DRAG = null, DRAG_EAT = 0;
 function dLocal(x, y){ return document.body.classList.contains('rot') ? [y, innerWidth - x] : [x, y]; }   // 화면 좌표 → body 안 좌표
-function dRect(r){ const [ax, ay] = dLocal(r.left, r.top), [bx, by] = dLocal(r.right, r.bottom); const l = Math.min(ax, bx), t = Math.min(ay, by); return {left:l, top:t, width:Math.abs(bx - ax), height:Math.abs(by - ay)}; }
+function dRect(r){ const [ax, ay] = dLocal(r.left, r.top), [bx, by] = dLocal(r.right, r.bottom); const l = Math.min(ax, bx), t = Math.min(ay, by); const w = Math.abs(bx - ax), h = Math.abs(by - ay); return {left:l, top:t, width:w, height:h, right:l+w, bottom:t+h}; }
+// 1.37.1.3 화면에 띄우는 연출, 설명 창의 위치는 모두 이것으로 잼(세로로 든 휴대폰은 화면을 돌려 놓으므로 그냥 재면 엉뚱한 자리가 됨)
+function lr(e){ return dRect(e.getBoundingClientRect()); }
+function lW(){ return document.body.classList.contains('rot') ? innerHeight : innerWidth; }
+function lH(){ return document.body.classList.contains('rot') ? innerWidth : innerHeight; }
 function dScale(){ const a = document.getElementById('app'); const m = a && /scale\(([\d.]+)\)/.exec(a.style.transform || ''); return m ? +m[1] : 1; }
 function dragTargets(){
   const out = [];
@@ -7403,7 +7414,7 @@ function dragHit(x, y){   // 화면 좌표로 판정
 function dragMove(vx, vy){
   const D = DRAG, g = D.g, r = D.r, gs = D.gs; if (!g) return;
   const [x, y] = dLocal(vx, vy);
-  const bot = document.querySelector('.bottom'), bt = bot ? dRect(bot.getBoundingClientRect()).top : innerHeight*0.6;
+  const bot = document.querySelector('.bottom'), bt = bot ? dRect(bot.getBoundingClientRect()).top : lH()*0.6;
   D.vx = D.vx*0.7 + (x - D.lastx)*0.3; D.lastx = x;
   const aim = y < bt - 6;
   if (!aim){   // 패 위에서는 카드가 손을 따라 움직임 (기울기 = 움직이는 속도)
@@ -7682,7 +7693,7 @@ function hungerSync(){
   hgPos(); requestAnimationFrame(hgPos);   // 화면 축소(fit)가 렌더 뒤에 바뀔 수 있어 한 번 더 맞춤
 }
 function hgPos(){ const b = document.getElementById('hgbub'), box = document.querySelector('.status .sg.hgr'); if (!b || !box) return;
-  const r = box.getBoundingClientRect(), tf = getComputedStyle(document.getElementById('app')).transform, k = Math.max(.4, Math.min(1, tf && tf!=='none' ? new DOMMatrix(tf).a : 1));   // 휴대폰 축소 화면(#app 축소)에 맞춰 말풍선도 줄임
+  const r = lr(box), tf = getComputedStyle(document.getElementById('app')).transform, k = Math.max(.4, Math.min(1, tf && tf!=='none' ? new DOMMatrix(tf).a : 1));   // 휴대폰 축소 화면(#app 축소)에 맞춰 말풍선도 줄임
   b.style.zoom = k; b.style.left = ((r.left+18)/k)+'px'; b.style.top = ((r.bottom+12*k)/k)+'px';
 }
 window.addEventListener('resize', ()=>{ if (typeof hgPos==='function') hgPos(); });
@@ -7692,8 +7703,8 @@ function gemFx(i, color){
     if (window.__noFx || !COL[color]){ res(); return; }
     const se = document.querySelectorAll('.cross .slot:not(.m)')[i], be = document.querySelector('.cross .slot.m .card');
     if (!se || !be){ res(); return; }
-    const sr = se.getBoundingClientRect(), wk = be.querySelector(`.wk[data-wk="${color}"]`), rw = (wk||be.querySelector('.rw')||be).getBoundingClientRect();
-    const x0 = sr.left+sr.width/2, y0 = sr.top+sr.height*.42, x1 = wk ? rw.left+rw.width/2 : rw.left+70, y1 = rw.top+rw.height/2, cx = (x0+x1)/2, cy = Math.min(y0,y1)-260;
+    const sr = lr(se), wk = be.querySelector(`.wk[data-wk="${color}"]`), rw = lr(wk||be.querySelector('.rw')||be);
+    const x0 = sr.left+sr.width/2, y0 = sr.top+sr.height*.42, x1 = wk ? rw.left+rw.width/2 : rw.left+70, y1 = rw.top+rw.height/2, cx = (x0+x1)/2, cy = Math.min(y0,y1)-Math.min(260, sr.height*.9);
     const col = {R:'#ff7070', G:'#70e080', B:'#70a8ff'}[color] || '#fff';
     const L = document.createElement('div'); L.className = 'gemfx'; document.body.appendChild(L);
     const pt = u=>{ const a = (1-u)*(1-u), b = 2*(1-u)*u, c = u*u; return [a*x0+b*cx+c*x1, a*y0+b*cy+c*y1]; };
@@ -7714,7 +7725,7 @@ function gemFx(i, color){
 function gemLand(color){
   if (window.__noFx) return;
   const be = document.querySelector('.cross .slot.m .card'); if (!be) return;
-  const wk = be.querySelector(`.wk[data-wk="${color}"]`), rw = (wk||be.querySelector('.rw')||be).getBoundingClientRect(), cx = wk ? rw.left+rw.width/2 : rw.left+70, cy = rw.top+rw.height/2, col = {R:'#ff7070', G:'#70e080', B:'#70a8ff'}[color] || '#fff';
+  const wk = be.querySelector(`.wk[data-wk="${color}"]`), rw = lr(wk||be.querySelector('.rw')||be), cx = wk ? rw.left+rw.width/2 : rw.left+70, cy = rw.top+rw.height/2, col = {R:'#ff7070', G:'#70e080', B:'#70a8ff'}[color] || '#fff';
   be.animate([{transform:'translate(0,0)'},{transform:'translate(4px,0)'},{transform:'translate(-4px,0)'},{transform:'translate(3px,0)'},{transform:'translate(-2px,0)'},{transform:'translate(0,0)'}], {duration:260});
   const L = document.createElement('div'); L.className = 'gemfx'; document.body.appendChild(L);
   L.innerHTML = `<u style="left:${cx}px;top:${cy}px;border-color:${col}"></u><u class="w" style="left:${cx}px;top:${cy}px"></u>` + [...Array(10)].map((_,j)=>{ const an = j/10*6.283+.3; return `<b class="sp" style="left:${cx}px;top:${cy}px;background:${j%2?'#fff':col};--dx:${Math.cos(an)*70}px;--dy:${Math.sin(an)*70}px"></b>`; }).join('');
@@ -7849,7 +7860,7 @@ K['BOS-006']={ init(){ for(let i=0;i<16;i++) P.push({t:'w',x:R(-W,W),y:R(H*.25,H
       else if(p.k===1){ px(p.x,p.y,[230,236,248],.8); px(p.x-1,p.y,[200,210,230],.4); }
       else { px(p.x,p.y,[180,170,150]); } } } };
 
-function wxMask(bw){ const r0=bw.getBoundingClientRect(), sx=W/r0.width, sy=H/r0.height; MASK=[...bw.querySelectorAll('.cross .card')].map(c=>{ const r=c.getBoundingClientRect(); return [Math.floor((r.left-r0.left)*sx)-1, Math.floor((r.top-r0.top)*sy)-1, Math.ceil((r.right-r0.left)*sx)+1, Math.ceil((r.bottom-r0.top)*sy)+1]; }); }
+function wxMask(bw){ const r0=lr(bw), sx=W/r0.width, sy=H/r0.height; MASK=[...bw.querySelectorAll('.cross .card')].map(c=>{ const r=lr(c); return [Math.floor((r.left-r0.left)*sx)-1, Math.floor((r.top-r0.top)*sy)-1, Math.ceil((r.right-r0.left)*sx)+1, Math.ceil((r.bottom-r0.top)*sy)+1]; }); }
 function wxDraw(){ DAT.fill(0); K[kind].draw();
   for(const [x0,y0,x1,y1] of MASK) for(let y=Math.max(0,y0);y<Math.min(H,y1);y++) for(let x=Math.max(0,x0);x<Math.min(W,x1);x++) DAT[(y*W+x)*4+3]=0;   // 카드 뒤(반투명 카드 포함)에는 그리지 않음
   ctx.putImageData(IMG,0,0); }
@@ -7897,8 +7908,8 @@ function sayLine(k){
   const x = seekerLine(k); if (!x) return; const who = document.querySelector('.status .curwho'); if (!who) return;
   const old = document.getElementById('sbub'); if (old) old.remove();
   const b = document.createElement('div'); b.id = 'sbub'; b.textContent = x.t; document.body.appendChild(b);
-  const r = who.getBoundingClientRect(), tf = getComputedStyle(document.getElementById('app')).transform, z = Math.max(.4, Math.min(1, tf && tf!=='none' ? new DOMMatrix(tf).a : 1));
-  const tb = document.querySelectorAll('.tabs .tab')[S.seekers.indexOf(x.s)], q = tb && tb.getBoundingClientRect(); b.style.zoom = z;
+  const r = lr(who), tf = getComputedStyle(document.getElementById('app')).transform, z = Math.max(.4, Math.min(1, tf && tf!=='none' ? new DOMMatrix(tf).a : 1));
+  const tb = document.querySelectorAll('.tabs .tab')[S.seekers.indexOf(x.s)], q = tb && lr(tb); b.style.zoom = z;
   if (q && q.width){ b.classList.add('up'); b.style.left = ((q.left+4)/z)+'px'; b.style.top = (q.top/z - b.offsetHeight - 12)+'px'; }   // 1.36.5.0 팀 HP를 가리지 않게 탐험대원 이름 위에
   else { b.style.left = ((r.left+8)/z)+'px'; b.style.top = ((r.bottom+10*z)/z)+'px'; }
   setTimeout(()=>{ if (b.isConnected) b.remove(); }, 3200);
@@ -8711,8 +8722,8 @@ document.addEventListener('mouseover', e=>{
   const u = String(t.dataset.zoombtn||'').split(':')[1], c = u && findSkill(u); if (!c) return;
   let h = document.getElementById('hovcard'); if (h && h.dataset.u===u) return; if (!h && stillOver(e)){ MPOS.held = true; return; } hovCardHide();
   h = document.createElement('div'); h.id = 'hovcard'; h.dataset.u = u; h.innerHTML = pxui(skillHTML(c, {w:'190px', noZb:true})); document.body.appendChild(h);
-  const r = t.getBoundingClientRect(), hr = h.getBoundingClientRect();
-  h.style.left = Math.max(8, Math.min(window.innerWidth - hr.width - 8, r.left + r.width/2 - hr.width/2)) + 'px';
+  const r = lr(t), hr = lr(h);
+  h.style.left = Math.max(8, Math.min(lW() - hr.width - 8, r.left + r.width/2 - hr.width/2)) + 'px';
   h.style.top = Math.max(8, r.top - hr.height - 10) + 'px';
 });
 document.addEventListener('mousedown', hovCardHide, true);
@@ -8720,10 +8731,11 @@ document.addEventListener('mousedown', hovCardHide, true);
 function kwTipHide(){ const h = document.getElementById('kwtip'); if (h) h.remove(); }
 function kwTipAt(tg){   // 키워드, data-tip 안내 띄우기. 띄웠으면 true
   const dt = tg.closest && !tg.closest('b.kw') && tg.closest('[data-tip]');   // 1.20.26.0 data-tip: 바로 뜨는 짧은 안내
+  if (dt && dt.dataset.tipsm!==undefined && (document.body.classList.contains('touch') || dt.querySelector('small').offsetHeight)){ kwTipHide(); return false; }   // 옵션 설명이 보이면 안내를 따로 띄우지 않음
   if (dt){ let h = document.getElementById('kwtip'); if (h && h.dataset.k==='tip:'+dt.dataset.tip) return true; kwTipHide();
     h = document.createElement('div'); h.id = 'kwtip'; h.className = 'dtip'; h.dataset.k = 'tip:'+dt.dataset.tip; h.textContent = dt.dataset.tip; document.body.appendChild(h);
-    const r = dt.getBoundingClientRect(), hr = h.getBoundingClientRect();
-    h.style.left = Math.max(8, Math.min(window.innerWidth - hr.width - 8, r.left + r.width/2 - hr.width/2)) + 'px';
+    const r = lr(dt), hr = lr(h);
+    h.style.left = Math.max(8, Math.min(lW() - hr.width - 8, r.left + r.width/2 - hr.width/2)) + 'px';
     h.style.top = (r.top - hr.height - 8 >= 8 ? r.top - hr.height - 8 : r.bottom + 8) + 'px'; return true; }
   const b = tg.closest && tg.closest('b.kw');
   if (!b){ kwTipHide(); return false; }
@@ -8732,8 +8744,8 @@ function kwTipAt(tg){   // 키워드, data-tip 안내 띄우기. 띄웠으면 tr
   let h = document.getElementById('kwtip'); if (h && h.dataset.k===b.textContent) return true; kwTipHide();
   h = document.createElement('div'); h.id = 'kwtip'; h.dataset.k = b.textContent;
   h.innerHTML = `<b>${esc(b.textContent.replace(/[\s:.]+$/, ''))}</b> ${esc(kwDesc(k, kwNum(b.textContent)))}`; document.body.appendChild(h);
-  const r = b.getBoundingClientRect(), hr = h.getBoundingClientRect();
-  h.style.left = Math.max(8, Math.min(window.innerWidth - hr.width - 8, r.left + r.width/2 - hr.width/2)) + 'px';
+  const r = lr(b), hr = lr(h);
+  h.style.left = Math.max(8, Math.min(lW() - hr.width - 8, r.left + r.width/2 - hr.width/2)) + 'px';
   h.style.top = (r.top - hr.height - 8 >= 8 ? r.top - hr.height - 8 : r.bottom + 8) + 'px';
   return true;
 }
@@ -8742,7 +8754,7 @@ document.addEventListener('mouseover', e=>{ const t = document.getElementById('k
 var KWTT = 0, KWLAST = {k:'', t:0};
 document.addEventListener('click', e=>{
   if (!(typeof TOUCH!=='undefined' && Date.now() - TOUCH.t < 900)) return;
-  const tg = e.target.closest && e.target.closest('b.kwk, [data-tip]'); if (!tg) return;
+  const tg = e.target.closest && e.target.closest('b.kwk, [data-tip]:not([data-tipsm])'); if (!tg) return;
   if (KWLAST.k===tg.textContent && Date.now()-KWLAST.t<3500 && tg.closest('.card')){ KWLAST.k = ''; kwTipHide(); return; }   // 1.34.4.0 설명을 본 뒤 같은 곳을 한 번 더 누르면 카드를 고름
   KWLAST = {k:tg.textContent, t:Date.now()};
   kwTipHide(); if (!kwTipAt(e.target)) return; { const t = document.getElementById('kwtip'); if (t) t.dataset.touch = '1'; }
@@ -8758,9 +8770,9 @@ document.addEventListener('mouseover', e=>{
   if (!globalRules().length) return;
   if (stillOver(e)){ MPOS.held = true; return; }
   const h = document.createElement('div'); h.id = 'fxtip'; h.innerHTML = pxui(fxListHTML()); document.body.appendChild(h);
-  const r = box.getBoundingClientRect(), hr = h.getBoundingClientRect();
-  h.style.left = Math.max(8, Math.min(window.innerWidth - hr.width - 8, r.left)) + 'px';
-  h.style.top = Math.min(window.innerHeight - hr.height - 8, r.bottom + 6) + 'px';
+  const r = lr(box), hr = lr(h);
+  h.style.left = Math.max(8, Math.min(lW() - hr.width - 8, r.left)) + 'px';
+  h.style.top = Math.min(lH() - hr.height - 8, r.bottom + 6) + 'px';
 });
 document.addEventListener('mousedown', fxTipHide, true);
 // 마우스를 올린 카드의 상세 정보를 오른쪽 정보창에 표시
@@ -8779,7 +8791,7 @@ netBoot();
 
 /* =================== 작은 화면(휴대폰 가로) 맞춤 · 터치 조작 =================== */
 // 화면이 작으면 PC 배치(가상 화면)를 그대로 그린 뒤 비율대로 줄여서 보여 준다. 창(모달)·크게 보기는 실제 크기로 뜬다.
-const VIRT_H = 740, VIRT_MINW = 1280;
+const VIRT_H = 740, VIRT_MINW = 1280, VIRT_MINT = 1440;   // MINT: 터치 기기(태블릿)는 글자가 커서 더 넓게 잡음
 /* 세로 화면(터치 기기 또는 작은 창): 화면 전체를 90° 돌려 가로 배치로 보여 준다.
    미디어 쿼리의 width·height와 vw·vh 단위도 함께 맞바꾼다. */
 let MQ = null;
@@ -8814,20 +8826,20 @@ function fitScreen(){
     rs.setProperty('--vw', (H/100)+'px'); rs.setProperty('--vh', (W/100)+'px'); }
   else { bs.position=bs.left=bs.top=bs.width=bs.height=bs.transformOrigin=bs.transform=''; rs.removeProperty('--vw'); rs.removeProperty('--vh'); }
   const w = rot ? H : W, h = rot ? W : H;   // 돌린 뒤의 가로·세로
-  const small = h < 600 || w < 1000;
+  const small = h < 720 || w < (coarse ? VIRT_MINT : VIRT_MINW);   // 1.37.1.3 1000 → 1280: 폭이 좁으면 위쪽 줄(보스, 배고픔, 진행도)이 잘려서 PC 배치를 줄여 보여 줌
   const si = safeInsets(), ins = rot ? {l:si.t, r:si.b, t:si.l, b:si.r} : si;   // 돌린 화면에서는 안전 영역도 돌려서 본다
-  document.body.classList.remove('portrait');
+  document.body.classList.remove('portrait'); document.body.classList.toggle('shortv', !small && h < 1000); document.body.classList.toggle('shortv2', !small && h < 930);   // 1.37.1.3 세로가 낮은 PC 화면(노트북): 고르기 화면 옵션 설명을 접음
   if (!small){
     document.body.classList.remove('scaled'); window.__VH = 0;
     app.style.width = app.style.height = app.style.transform = app.style.marginLeft = app.style.marginTop = '';
     return;
   }
   const aw = Math.max(200, w - ins.l - ins.r), ah = Math.max(200, h - ins.t - ins.b);   // 안전 영역을 뺀 쓸 수 있는 크기
-  const vw = Math.max(VIRT_MINW, Math.round(VIRT_H * aw / ah));
+  const vw = Math.max(coarse ? VIRT_MINT : VIRT_MINW, Math.round(VIRT_H * aw / ah));
   const sc = Math.min(aw / vw, ah / VIRT_H);
   document.body.classList.add('scaled');
   const vh = Math.max(VIRT_H, Math.floor(ah / sc));   // 1.34.2.1 4:3처럼 세로로 긴 창에서도 아래에 바탕이 남지 않게
-  window.__VH = vh;
+  window.__VH = vh; document.body.classList.toggle('shortv', vh < 1000); document.body.classList.toggle('shortv2', vh < 930);
   app.style.width = vw + 'px'; app.style.height = vh + 'px';
   app.style.transform = `scale(${sc})`;
   app.style.marginLeft = (ins.l + Math.max(0, (aw - vw*sc)/2)) + 'px';
