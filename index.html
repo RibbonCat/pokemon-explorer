@@ -3236,7 +3236,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.38.0.0';
+const GAME_VER = '1.38.1.0';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -3818,7 +3818,7 @@ function netAct(a, el){
 
 /* ---------- 다른 사람이 한 일 알림 · 향상 요청 ---------- */
 // 화면 연출 함수: 방장에서 실행되면 참가자 화면에서도 똑같이 실행한다. (새 연출을 만들면 여기에 이름을 추가)
-const NET_FX = ['blockFx','showMilled','itemFx','boostPopFx','boostMergeFx','skillCutFx','diceSeqFx','shatterFx','failFx','hurtFx','bossCutFx','gemFx','gemLand','loseFx','bossDownFx'];
+const NET_FX = ['blockFx','showMilled','itemFx','boostPopFx','boostMergeFx','skillCutFx','diceSeqFx','shatterFx','failFx','hurtFx','bossCutFx','gemFx','gemLand','loseFx','bossDownFx','bossAtkFx'];
 const NET_FXO = {};
 function netFeed(m, cls, origin){   // origin: 그 일을 한 사람(본인에게는 보내지 않음)
   if (NET.role!=='host') return;
@@ -5483,6 +5483,8 @@ async function applyFailPenalty(ops, extra, src){
   const total = base + extra, parts = failReduce(A, s), red = Math.min(total, parts.reduce((a,p)=>a+p.n,0));
   if (total - red > 0) await reactPrompt(total - red, src, true);   // 피해를 받는 순간: 패에서 버려 막기
   const par = Math.min(A.parry||0, total - red); let fin = total - red - par;   // ③-1 받아넘기기: 감소 뒤 남은 실패 피해를 막고 그만큼 이 도전에 진행도
+  const bfx = A.tg && A.tg.type==='master' && !window.__noFx && typeof bossAtkFx==='function' ? S.master.def.code : null;   // 1.38.1.0 보스가 공격: 부딪히는 순간 피해나 방어를 처리
+  if (bfx && total>0) await bossAtkFx(bfx);
   if (total>0) log(`실패 피해 ${total}${(extra||baseD)?` (✘ ${base-baseD}${baseD?` + ☠ ${baseD}`:''}${extra?` + 증가 ${extra}`:''})`:''}${red?` − 감소 ${red} (${parts.map(p=>p.src+(p.n>=9?' 모두':' '+p.n)).join(', ')})`:''}${par?` − 반격 ${par}`:''} → ${fin}`, (red||par) ? 'good' : 'bad');
   if (red) blockFx(red);
   if (par){ blockFx(par); const r = tgRef(A.tg); const alive = A.tg.type==='master' || (r && r.card===A.card && !r.down);
@@ -6757,7 +6759,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>탐험 수첩</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.38.0.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.38.1.0</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6780,7 +6782,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.38.0.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.38.1.0</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6855,7 +6857,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.38.0.0</div>
+    <div class="credit">Rev. 1.38.1.0</div>
   </div>`;
 }
 
@@ -8166,6 +8168,56 @@ function cubeHTML(A, f, k, last, lab, anim){
 }
 // 펼쳐지는 중(카드가 아직 칸 위에 떠 있을 때)에 빈 칸을 누르면 그 카드를 누른 것으로 봄
 document.addEventListener('click', e=>{ const t = e.target; if (!e.isTrusted || !t.matches || !t.matches('.cross .slot.deal')) return; const c = t.querySelector('.card'); if (c){ e.stopPropagation(); c.click(); } }, true);
+
+// 1.38.1.0 보스 공격 이펙트: 보스 카드가 덤벼들고(0~0.18초), 고유 이펙트가 카드에서 팀 HP 칸으로 날아가(~0.42초), HP 칸에 부딪힘(~0.75초)
+(function(){
+const Z=4,B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16),rnd=(a,b=0)=>{const s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-Math.floor(s)},out=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3),cl=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+const PAL={water:['#0c2a6c','#1c62c8','#48a8f0','#b0e8ff','#ffffff'],steel:['#20262e','#566270','#98a6b4','#dce6ee','#ffffff'],dark:['#0c0618','#2c1450','#6428a8','#b464f0','#f0c8ff'],sand:['#3c2810','#805828','#c09048','#e8c880','#fff4d0'],dragon:['#141850','#3440b0','#6c78f0','#b8c4ff','#ffffff'],fire:['#5c1008','#c03010','#f07818','#ffc840','#fff4b0']};
+let cx,W,H,P;const px=(x,y,c)=>{if(c<0)return;cx.fillStyle=P[c];cx.fillRect(x|0,y|0,1,1)},disc=(x,y,r,c,c2)=>{for(let j=-Math.ceil(r);j<=r;j++)for(let i=-Math.ceil(r);i<=r;i++){const d=Math.hypot(i,j);if(d<=r)px(x+i,y+j,c2!=null&&d>r-1.2?c2:c)}},line=(x0,y0,x1,y1,c,w=1)=>{const n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0)))||1;for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;for(let k=0;k<w;k++){px(x+k,y,c);px(x,y+k,c)}}};
+// 카드 위쪽(b)에서 떠올라 카드 위의 띠를 따라 HP 칸(h)으로 가는 길: 다른 카드를 가리지 않음
+const path=(b,h,u,arc)=>{const y0=b.y-(b.h||0)/2,ym=h.y+h.h*.5+7-(arc||0)*.12,p=1-u,y=u<.22?y0+(ym-y0)*Math.sin(u/.22*1.571):u<.8?ym:ym+(h.y-ym)*(1-Math.cos((u-.8)/.2*1.571));return[b.x+(h.x-b.x)*u,y]};
+const tube=(pts,L)=>L.forEach(([k,c,dx,dy])=>pts.forEach(([x,y,w])=>w*k>.4&&disc(x+(dx||0),y+(dy||0),w*k,c)));
+const edge=(b,q)=>{const p=2*(b.w+b.h);q=((q%1)+1)%1*p;return q<b.w?[b.x-b.w/2+q,b.y-b.h/2,0,-1]:q<b.w+b.h?[b.x+b.w/2,b.y-b.h/2+q-b.w,1,0]:q<2*b.w+b.h?[b.x+b.w/2-(q-b.w-b.h),b.y+b.h/2,0,1]:[b.x-b.w/2,b.y+b.h/2-(q-2*b.w-b.h),-1,0]};
+const box=(h,t,f)=>{for(let y=h.y-h.h/2-9;y<h.y+h.h/2+9;y++)for(let x=h.x-h.w/2-9;x<h.x+h.w/2+9;x++){const dx=Math.max(h.x-h.w/2-x,x-h.x-h.w/2,0),dy=Math.max(h.y-h.h/2-y,y-h.y-h.h/2,0),d=Math.hypot(dx,dy);if(d>0)f(x,y,d)}};
+const FX={
+ // 갸라도스: 굵은 물줄기, 도착하면 물기둥이 터짐
+ 'BOS-001':{c:'water',go:180,hit:400,arc:26,d(t,b,h){const a=out(cl(t,0,180)),f=1-cl(t,430,560);for(let i=0;i<46;i++){const e=edge(b,i/46+t/900),r=3+4*Math.sin(i*1.7+t/40);if(t<430)disc(e[0]+e[2]*r*a,e[1]+e[3]*r*a,1.3*a,2,3)}
+   if(t>180&&f>0){const u0=cl(t,330,560),u1=out(cl(t,180,400)),Q=[];for(let u=u0;u<u1;u+=.006){const p=path(b,h,u,0);Q.push([p[0],p[1]+Math.sin(u*34-t/20)*1.6,(4.2+Math.sin(u*46-t/18))*f])}tube(Q,[[1.15,0],[1,1],[.68,2,0,-.6],[.3,4,0,-1.2]]);Q.forEach((q,n)=>{if(n%5===0)px(q[0]+3*rnd(n),q[1]+Math.sin(n*.9-t/16)*(q[2]+3),3)});const p=path(b,h,u1,0);disc(p[0],p[1],5.5*f,3,4)}
+   if(t>400){const k=cl(t,400,760);for(let i=0;i<54;i++){const an=-Math.PI*rnd(i,1),v=16+30*rnd(i,2),x=h.x+(rnd(i,3)-.5)*h.w*.8+Math.cos(an)*v*k,y=h.y+h.h*.3+Math.sin(an)*v*k*1.2+46*k*k;if(k<.95)disc(x,y,2.4*(1-k)+.4,i%3?2:3,4)}}}},
+ // 보스로라: 땅을 내리찍고 강철 조각이 튀어 박힘
+ 'BOS-002':{c:'steel',go:200,hit:430,arc:44,slam:1,d(t,b,h){if(t<330){const k=out(cl(t,130,330));if(t>130)for(let i=0;i<30;i++){const s=i%2?1:-1,x=b.x+s*(b.w*.5+k*26*rnd(i,1)),y=b.y+b.h/2-rnd(i,2)*14*k+4;disc(x,y,2.6*(1-k)+.6,1,2)}}
+   for(let i=0;i<11;i++){const s=200+i*15,u=cl(t,s,s+230);if(u<=0)continue;const tx={x:h.x+(rnd(i,4)-.5)*h.w*.95,y:h.y+(rnd(i,5)-.5)*h.h*.9},e=u>=1?1:u,p=(e=>{const S={x:b.x+(rnd(i,6)-.5)*b.w*.8,y:b.y,h:b.h},T={...tx,h:0},G=e=>{const q=path(S,{x:tx.x,y:h.y,h:h.h},e,0),m=cl(e,.8,1);return[q[0],q[1]+(rnd(i,7)-.5)*13*(1-m)+(tx.y-h.y)*m]};return G(e)})(e),q=[p[0]+(tx.x<b.x?6:-6),p[1]+(e<.22?5:e>.8?-.1:0)],an=Math.atan2(p[1]-q[1],p[0]-q[0]),L=6+4*rnd(i,8),f=1-cl(t,620,760);if(f<=0)continue;const cx_=Math.cos(an),sy=Math.sin(an);for(let k=-L;k<=L;k++){const w=(1-Math.abs(k)/L)*3+.9;for(let j=-w;j<=w;j+=.5)px(p[0]+cx_*k-sy*j,p[1]+sy*k+cx_*j,Math.abs(j)>w-1?0:j<-.2?3:j<.5?4:1)}if(u>=1){const g=cl(t,s+230,s+330);for(let j=0;j<5&&g<1;j++){const a=rnd(i,j+9)*6.28;line(tx.x+Math.cos(a)*4*g,tx.y+Math.sin(a)*4*g,tx.x+Math.cos(a)*(4+8*g),tx.y+Math.sin(a)*(4+8*g),4)}}}}},
+ // 다크라이: 그림자가 기어가 HP 칸 아래에서 검은 구멍이 열렸다 닫힘
+ 'BOS-003':{c:'dark',go:150,hit:440,arc:-30,d(t,b,h){const a=cl(t,0,160),f=1-cl(t,430,600);if(f>0)for(let i=0;i<60;i++){const e=edge(b,i/60),n=3+9*a*Math.abs(Math.sin(i*2.1+t/70));for(let r=0;r<n*f;r++)if(B4[((e[1]+r|0)&3)*4+((e[0]|0)&3)]>r/n*.9)px(e[0]+e[2]*r+Math.sin(r/2+t/60),e[1]+e[3]*r,r<n*.4?0:r<n*.75?1:2)}
+   if(t>150&&t<640){for(let j=0;j<4;j++){const u1=out(cl(t,150+j*18,440+j*10)),u0=cl(t,360,610),Q=[];for(let u=u0;u<u1;u+=.006){const p=path({x:b.x+(j-1.5)*9,y:b.y,h:b.h},h,u,0);Q.push([p[0],p[1]+Math.sin(u*15+j*1.7-t/55)*4.2+(j-1.5)*1.6,(2.5-j*.25)*(1-Math.abs(u-.5)*.7)])}tube(Q,[[1.5,1],[1,0],[.35,2,0,-1]]);Q.forEach((q,n)=>{if((n+j*3)%13===0)px(q[0],q[1]-q[2]-2,3)})}}
+   if(t>380){const o=out(cl(t,380,520)),q=1-cl(t,600,780),k=o*q;box(h,t,(x,y,d)=>{const an=Math.atan2((y-h.y)*2.4,x-h.x),z=(6+3*Math.sin(an*5+t/45))*k;if(d<z)px(x,y,d>z-1.3?3:d>z*.55?1:0)});for(let i=0;i<22;i++){const s=((t/330+rnd(i))%1),R=(1-s)*(h.w*.62+10),an=rnd(i,2)*6.28+s*2.6;if(q>0)px(h.x+Math.cos(an)*R,h.y+Math.sin(an)*R*.5,s<.5?3:4)}}}},
+ // 마기라스: 모래바람이 휩쓸고 지나감
+ 'BOS-004':{c:'sand',go:140,hit:400,arc:10,d(t,b,h){for(let i=0;i<420;i++){const s=rnd(i,1)*230,u=cl(t,60+s,60+s+330);if(u<=0||u>=1)continue;const w=13+5*Math.sin(u*3.14),y0=(rnd(i,2)-.5),p=path(b,{x:h.x-20,y:h.y,h:h.h},u,0),y=p[1]+y0*w*1.6+Math.sin(u*14+i)*3,x=p[0]+Math.max(0,1-u*3)*(rnd(i,3)-.5)*b.w*.8,L=4+9*rnd(i,4);const c=i%7===0?4:i%3===0?3:i%3===1?2:1;for(let k=0;k<L;k++)px(x+k,y-k*.12,c)}
+   for(let i=0;i<9;i++){const u=cl(t,120+i*24,120+i*24+270);if(u<=0||u>=1)continue;const p=path(b,h,u,0),r=1.8+1.8*rnd(i,6);disc(p[0],p[1]+(rnd(i,7)-.5)*12,r,1,0);px(p[0]-1,p[1]+(rnd(i,7)-.5)*12-1,3)}
+   const k=cl(t,390,500)*(1-cl(t,620,780));if(k>0)box(h,t,(x,y,d)=>{const z=9*k*(.5+.5*rnd(x>>2,y>>2));if(d<z&&B4[(y&3)*4+(x&3)]>d/z*.8)px(x,y,d<z*.4?3:2)})}},
+ // 한카리아스: 음속 돌진, 발톱 세 줄
+ 'BOS-005':{c:'dragon',go:130,hit:300,arc:0,dash:1,d(t,b,h){if(t>110&&t<360){const u1=out(cl(t,110,290)),u0=out(cl(t,170,350));for(let j=-3;j<=3;j++){for(let u=u0+(u1-u0)*Math.abs(j)*.13;u<u1-Math.abs(j)*.03;u+=.004){const q=path(b,h,u,0),z=(u1-u)/(u1-u0+.01);for(let m=0;m<(Math.abs(j)<2?2:1);m++)px(q[0],q[1]+j*(1.2+2*z)+m,j===0?4:Math.abs(j)<2?3:2)}}const p=path(b,h,u1,0);for(let r=1;r<=3;r++){const R=(4+r*3)*cl(t,110,240);for(let a=-1.3;a<1.3;a+=.06)px(p[0]+Math.cos(a)*R*.5+r*5,p[1]+Math.sin(a)*R,r<2?4:3)}}
+   for(let j=0;j<3;j++){const s=290+j*50,k=cl(t,s,s+70),q=1-cl(t,s+210,s+330);if(k<=0||q<=0)continue;const x0=h.x+h.w*(.02+.17*j)+16,y0=h.y-h.h*.5-9,x1=x0-34,y1=h.y+h.h*.5+9;for(let m=0;m<=60*k;m++){const u=m/60,w=Math.sin(u*Math.PI)*3.4*q+.3;for(let i=-w;i<=w;i++)px(x0+(x1-x0)*u+i,y0+(y1-y0)*u,Math.abs(i)<w*.45?4:Math.abs(i)<w*.8?3:1)}if(k>=1)for(let i=0;i<7;i++){const g=cl(t,s+60,s+280);px(x1+(rnd(i,j)-.7)*26*g,y1+(rnd(i,j+3)-.2)*20*g+8*g*g,g<.5?4:2)}}}},
+ // 보만다: 하늘로 치솟은 불길이 내리꽂힘
+ 'BOS-006':{c:'fire',go:170,hit:430,arc:60,d(t,b,h){const a=cl(t,0,170),f=1-cl(t,380,520);if(f>0)for(let i=0;i<70;i++){const e=edge(b,i/70);if(e[3]>0)continue;const n=(4+8*Math.abs(Math.sin(i*1.9+t/38)))*a*f;for(let r=0;r<n;r++)px(e[0]+e[2]*r*.5+Math.sin(r/2+t/30),e[1]-r,r<n*.35?3:r<n*.7?2:1)}
+   if(t>170){const u1=cl(t,170,430)**1.25,u0=cl(t,300,540);const Q=[];for(let u=u0;u<u1;u+=.006){const p=path(b,h,u,0);Q.push([p[0]+Math.sin(u*70+t/14),p[1]+Math.sin(u*50+t/11)*1.4,(1.2+4.2*Math.max(0,1-(u1-u)*1.5))*(1-cl(t,470,560))])}tube(Q,[[1.25,0],[1,1],[.66,2],[.34,3]]);Q.forEach((q,n)=>{if(n%6===0)px(q[0]+3,q[1]-q[2]-2-3*rnd(n,(t/60)|0),n%12?2:3)});if(t<440){const p=path(b,h,u1,0);disc(p[0],p[1],6,2,1);disc(p[0],p[1],4,3);disc(p[0],p[1],2.4,4)}}
+   if(t>420){const k=cl(t,420,780),q=1-k;box(h,t,(x,y,d)=>{const n=(3+7*Math.abs(Math.sin((x+y*.3)*.45+t/36)))*q*(y<h.y-h.h/2?1.2:.75);if(d<n)px(x,y,d<n*.3?4:d<n*.55?3:d<n*.8?2:1)});for(let i=0;i<34;i++){const an=rnd(i,1)*6.28,v=12+36*rnd(i,2);px(h.x+Math.cos(an)*(h.w*.45+v*k*.6),h.y+Math.sin(an)*(h.h*.4+v*k)-14*k,k<.4?4:k<.7?3:2)}}}}
+};
+const SFXT={'BOS-001':'물','BOS-002':'강철','BOS-003':'악','BOS-004':'땅','BOS-005':'드래곤','BOS-006':'불꽃'};
+window.bossAtkFx=code=>{
+  const F=FX[code],be=document.querySelector('.cross .slot.m .card'),he=document.querySelector('.status .sg.who');if(window.__noFx||!F||!be||!he)return Promise.resolve();
+  const z=Math.max(2,Math.min(8,Math.round(lH()/270))),R=e=>{const r=lr(e);return{x:(r.left+r.width/2)/z,y:(r.top+r.height/2)/z,w:r.width/z,h:r.height/z}},b=R(be),h=R(he),c=document.createElement('canvas');
+  c.className='bossatk';c.width=Math.ceil(lW()/z);c.height=Math.ceil(lH()/z);c.style.cssText=`position:fixed;left:0;top:0;width:${c.width*z}px;height:${c.height*z}px;z-index:70;pointer-events:none;image-rendering:pixelated`;document.body.appendChild(c);
+  const g=c.getContext('2d'),t0=performance.now();
+  const L=F.slam?[{transform:'none'},{transform:'perspective(800px) translate3d(0,-46px,120px) rotateX(24deg)',offset:.2},{transform:'perspective(800px) translate3d(0,14px,-30px) rotateX(-16deg)',offset:.32},{transform:'none'}]:F.dash?[{transform:'none'},{transform:'perspective(800px) translate3d(40px,8px,-60px) rotateY(18deg)',offset:.12},{transform:'perspective(800px) translate3d(-74px,-22px,150px) rotateY(-20deg)',offset:.3},{transform:'none',offset:.75},{transform:'none'}]:[{transform:'none'},{transform:'perspective(800px) translate3d(0,12px,-80px) rotateX(-14deg)',offset:.14},{transform:'perspective(800px) translate3d(-12px,-24px,130px) rotateX(18deg) rotateY(-9deg)',offset:.34},{transform:'none',offset:.8},{transform:'none'}],
+   K=[{transform:'none'},{transform:'perspective(600px) translate3d(-10px,4px,-70px) rotateX(-22deg) rotateY(10deg)',offset:.2},{transform:'perspective(600px) translate3d(4px,0,20px) rotateX(9deg) rotateY(-5deg)',offset:.5},{transform:'none'}];
+  // 도중에 화면을 다시 그려도 이어지도록, 새로 생긴 칸에는 지난 시간만큼 앞당겨 다시 건다
+  const move=(sel,key,kf,ms,at,t)=>{const e=document.querySelector(sel);if(!e||e['__'+key]===t0||t<at||t>at+ms)return;e['__'+key]=t0;const a=e.animate(kf,{duration:ms,easing:'ease-out'});a.currentTime=t-at;if(key==='ba'){e.style.zIndex=40;a.onfinish=()=>{e.style.zIndex=''}}};
+  setTimeout(()=>{try{SND.play('hit_'+SFXT[code])}catch(e){}},F.go);
+  const st=()=>{const t=performance.now()-t0;if(t>=790||!document.querySelector('.status .sg.who')){c.remove();return}move('.cross .slot.m','ba',L,760,0,t);move('.status .sg.who','hk',K,380,F.hit,t);cx=g;W=c.width;H=c.height;P=PAL[F.c];cx.clearRect(0,0,W,H);F.d(t,b,h);requestAnimationFrame(st)};st();
+  setTimeout(()=>c.remove(),1500);return sleep(F.hit);
+};
+})();
 
 /* =================== 1.34.5.0 부적 발동 연출(A안): 기울인 띠 안에 타입 풍경, 왼쪽에 탐험대원, 오른쪽에 부적 그림 ===================
    작은 도트 화면(짧은 변 기준 180칸)에 그린 뒤 정수 배율이 아니어도 또렷하게 확대. 글자는 DOM(.citx). 그림은 art/charm, 타입 풍경은 아래 SCN, 앞 효과는 FX */
