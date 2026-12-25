@@ -3134,7 +3134,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.37.1.1';
+const GAME_VER = '1.37.1.2';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -4606,7 +4606,7 @@ function drawCards(s, n, silent){
     s.hand.push(s.deck.shift()); got++;
   }
   if (got && !silent) sfx('draw');
-  if (!silent) log(`${s.def.name}: 기술 카드 ${got}장 뽑기`);
+  if (!silent && n>0) log(got ? `${s.def.name}: 기술 카드 ${got}장 뽑기` : `${s.def.name}: 뽑을 기술 카드가 없습니다.`, got ? undefined : 'sys');
   return got;
 }
 
@@ -4685,7 +4685,7 @@ function countFail(){
 }
 
 /* ---------------- 효과 처리 ---------------- */
-function heal(n, src){ const b=S.hp; S.hp = Math.min(S.hpStart, S.hp+n); if (S.hp>b) sfx('heal'); log(`${src}: HP ${S.hp-b} 회복 (HP ${S.hp})`, 'good'); }
+function heal(n, src){ const b=S.hp; S.hp = Math.min(S.hpStart, S.hp+n); if (S.hp>b) sfx('heal'); else if (n>0){ log(`${src}: HP가 가득 차 있어 회복하지 않음 (HP ${S.hp})`, 'sys'); return; } log(`${src}: HP ${S.hp-b} 회복 (HP ${S.hp})`, 'good'); }
 var BLOCKFX = null;   // 피해 감소 연출(팀 HP 옆에 「피해 감소」)
 function blockFx(n){ if (n>0) sfx('block'); if (n>0) BLOCKFX = {n:(BLOCKFX && Date.now()-BLOCKFX.t<300 ? BLOCKFX.n : 0) + n, t:Date.now()}; if (n>0 && typeof typeFx==='function' && !window.__noFx) typeFx('방어', document.querySelector('.status .sg.who'), 1); }
 function damage(n, src){
@@ -4790,12 +4790,12 @@ async function applyOps(ops, src, who){
       case 'dig':
         if (S.phase==='final'){ log(`${src}: 보스전 중에는 깊이 파기를 무시합니다.`,'sys'); break; }
         { const r0 = rsvN(); let k=0; for (;k<n && S.delveDeck.length>r0;k++) S.delveDiscard.push(S.delveDeck.splice(r0, 1)[0]);   // 1.26.0.0 예약 카드는 건너뜀
-          log(`${src}: 아래로 깊이 파기 ${k} (던전 덱 ${S.delveDeck.length}장 남음)`, 'good'); }
+          if (k) log(`${src}: 아래로 깊이 파기 ${k} (던전 덱 ${S.delveDeck.length}장 남음)`, 'good'); else log(`${src}: 더 파 내려갈 층이 없습니다.`, 'sys'); }
         break;
       case 'retreat':
         if (S.phase==='final'){ log(`${src}: 보스전 중에는 위로 후퇴를 무시합니다.`,'sys'); break; }
         { const r0 = rsvN(); let k=0; for (let j=S.delveDiscard.length-1; k<n && j>=0; j--){ if (S.delveDiscard[j]._evDone) continue; S.delveDeck.splice(r0, 0, S.delveDiscard.splice(j, 1)[0]); k++; }   // 1.26.0.0 예약 카드 아래로. 1.30.4.0 이미 일어난 소지품 이벤트는 되돌아오지 않음
-          log(`${src}: 위로 후퇴 ${k} (던전 덱 ${S.delveDeck.length}장)`, 'bad'); }
+          if (k) log(`${src}: 위로 후퇴 ${k} (던전 덱 ${S.delveDeck.length}장)`, 'bad'); else log(`${src}: 되돌아갈 층이 없습니다.`, 'sys'); }
         break;
       case 'recharge': chargeSeeker(s, src); break;
       case 'rechargeAny': { const t = await pickSeeker(s, `${src}: 부적을 충전할 탐험대원`, true); chargeSeeker(t, src); break; }
@@ -4863,7 +4863,7 @@ async function applyOps(ops, src, who){
       case 'skyRage': if (S.master){ S.master.skyRage = (S.master.skyRage||0) + n; log(`${src}: 분노가 쌓였다, 보스 난이도 +${n} (누적 +${S.master.skyRage})`, 'bad'); } break;   // 1.29.0.0 보만다 ☠ (상한 없음)
       case 'bossDieBuff': if (S.master){ S.master.dieBuff = (S.master.dieBuff||0) + n; log(`${src}: 이후 보스 도전 시 기술 주사위 +${n}`, 'good'); } break;   // 1.29.0.0 뒤엉킨 땅굴 보상
       case 'bossBoostBuff': if (S.master){ S.master.boostBuff = (S.master.boostBuff||0) + n; log(`${src}: 이후 보스 도전 시 향상 한도 +${n}`, 'good'); } break;   // 1.29.0.0 폭풍 치는 하늘굴 보상
-      case 'bossHeal': if (S.master){ S.master.progress = Math.max(0, S.master.progress - n); log(`${src}: 보스가 회복했다, 진행도 -${n} (${S.master.progress})`, 'bad'); } break;
+      case 'bossHeal': if (S.master && !(S.master.progress>0)){ log(`${src}: 보스에게 쌓인 진행도가 없어 그대로입니다.`, 'sys'); break; } if (S.master){ S.master.progress = Math.max(0, S.master.progress - n); log(`${src}: 보스가 회복했다, 진행도 -${n} (${S.master.progress})`, 'bad'); } break;
       default: log(`알 수 없는 효과 코드: ${o.op}`, 'sys');
     }
     render();
@@ -6380,8 +6380,8 @@ function leftHTML(){
     <div class="sg opt bossg">
       <div class="bossl"><span class="sl">던전 보스</span> <b>${m.revealed?esc(m.def.name):'정체불명'}</b>${!inFinal()?` <span class="${backActive()?'warn':'muted'}">${esc(CFG.backName)}: ${backActive()?'발동 중 (모든 도전 난이도 +1)':`덱 ${CFG.backDeck}장 이하에서 발동`}</span>`:''}</div>
       <div class="chips">${m.items.length?m.items.map(x=>`<span class="chip boss" data-tip="${escT(x.name+': '+itemTxt(x))}">${itemIc(x)}${esc(x.name)}</span>`).join(''):'<span class="muted">소지품 없음</span>'}</div></div>
-    <div class="sg hgr ${hungerCrit().length?'hgcrit':''}"><div class="sl">배고픔 <span class="muted">배고픔 덱 ${S.exhaustDeck.length}</span>${!S.A&&!S.T.acted&&!over()?` <button class="hgbtn" data-act="exhaust" ${S.T.exhausted||!cur().hand.length?'disabled':''} title="차례 시작 시: 패를 모두 버리고 배고픔 1장 공개 후 ${handSize()}장 새로 뽑기">🍎 배고픔 선언</button>`:''}</div>
-      <div class="chips">${S.exhaustActive.map(c=>`<span class="chip hg ${hungerCrit().includes(c.name)?'hz':''}" data-zoom="hunger:${c.uid}" data-tip="${escT(c.name+': '+(c.text||opsText(c.effect)))}">🍽 ${esc(c.name)}${hungerCounter(c)?` [${hungerCounter(c)}]`:''}</span>`).join('') || '<span class="muted">공개된 카드 없음</span>'}</div></div>
+    <div class="sg hgr ${hungerCrit().length?'hgcrit':''}"><div class="sl">배고픔 <span class="muted">덱 ${S.exhaustDeck.length}</span>${!S.A&&!S.T.acted&&!over()?` <button class="hgbtn" data-act="exhaust" ${S.T.exhausted||!cur().hand.length?'disabled':''} title="차례 시작 시: 패를 모두 버리고 배고픔 1장 공개 후 ${handSize()}장 새로 뽑기">🍎 배고픔 선언</button>`:''}</div>
+      <div class="chips">${S.exhaustActive.map(c=>`<span class="chip hg ${hungerCrit().includes(c.name)?'hz':''}" data-zoom="hunger:${c.uid}" data-tip="${escT(c.name+': '+(c.text||opsText(c.effect)))}">🍽 ${esc(c.name)}${hungerCounter(c)?` [${hungerCounter(c).replace(`「${c.name}」 `, '')}]`:''}</span>`).join('') || '<span class="muted">공개된 카드 없음</span>'}</div></div>
     ${S.A ? `<div class="sg grow att s${S.A.step}">${actionHTML()}${chips?`<div class="chips">${chips}</div>`:''}</div>`
           : `<div class="sg grow fx"><span class="sl">적용 중인 효과</span>${charmChipHTML()}${dailyChipHTML()}${reqChipHTML()}${chips || (S.req || S.daily || (S.T && S.T.charm) ? '' : '<span class="muted">없음</span>')}</div>`}
     <div class="sg sys"><div class="topact">${topActHTML()}</div>
@@ -6654,7 +6654,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>탐험 수첩</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.37.1.1</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.37.1.2</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6677,7 +6677,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.37.1.1</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.37.1.2</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6752,7 +6752,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.37.1.1</div>
+    <div class="credit">Rev. 1.37.1.2</div>
   </div>`;
 }
 
@@ -7035,7 +7035,7 @@ function fxHiSync(){
   rl.forEach(r=>{ if (r.at) mark(r.at,'fxsrc'); fxReach(r).forEach(k=>mark(k,'fxhit')); });
 }
 function fxHiSet(v){ if (FXHI===v) return; FXHI = v; fxHiSync(); }
-document.addEventListener('pointerover', e=>{ if (e.pointerType==='touch') return; fxHiSet(fxHiKey(e.target)); });
+document.addEventListener('pointerover', e=>{ if (e.pointerType==='touch') return; const k = fxHiKey(e.target); if (k!=null && !FXHI && stillOver(e)){ MPOS.held = true; return; } fxHiSet(k); });
 document.addEventListener('pointerdown', e=>{ if (e.pointerType==='touch') fxHiSet(fxHiKey(e.target)); });   // 휴대폰: 누르면 켜지고, 다른 곳을 누르면 꺼짐
 function fxHiKey(t){ if (!t || !t.closest) return null; const c = t.closest('.status .chip[data-fxi]'); return c ? c.dataset.fxi : t.closest('.status .sg.fx') ? 'all' : null; }
 function fitChips(box){   // 적용 중인 효과가 칸에 다 안 들어가면 뒤쪽을 접고 '외 N개'로 표시(마우스를 올리면 전체)
@@ -8696,6 +8696,12 @@ document.addEventListener('keydown', e=>{
   if (/^[1-9]$/.test(k)){ handKey(+k-1); return; }
   if (k==='Tab'){ e.preventDefault(); S.view = (S.view+1) % S.seekers.length; render(); return; }
 });
+// 1.37.1.2 마우스는 가만히 있는데 화면이 바뀌어 다른 칸이 밑으로 들어온 경우를 가려냄: 이때는 설명 창을 새로 띄우지 않고, 마우스를 움직이면 띄움
+var MPOS = {x:-1, y:-1, held:false};
+function stillOver(e){ return e.isTrusted && Math.abs(e.clientX-MPOS.x)<1 && Math.abs(e.clientY-MPOS.y)<1; }
+document.addEventListener('mousemove', e=>{ const mv = e.clientX!==MPOS.x || e.clientY!==MPOS.y; MPOS.x = e.clientX; MPOS.y = e.clientY;
+  if (mv && MPOS.held){ MPOS.held = false; const o = {bubbles:true, clientX:e.clientX, clientY:e.clientY}; e.target.dispatchEvent(new MouseEvent('mouseover', o)); e.target.dispatchEvent(new PointerEvent('pointerover', {...o, pointerType:'mouse'})); } }, true);
+document.addEventListener('mousedown', e=>{ MPOS.x = e.clientX; MPOS.y = e.clientY; }, true);
 // 1.20.18.0 버린 더미 맨 위, 덱 맨 위(공개) 카드 이름에 마우스를 올리면 그 카드를 띄워 보여 준다
 function hovCardHide(){ const h = document.getElementById('hovcard'); if (h) h.remove(); }
 document.addEventListener('mouseover', e=>{
@@ -8703,7 +8709,7 @@ document.addEventListener('mouseover', e=>{
   const t = e.target.closest && e.target.closest('.sinfo .tln');
   if (!t){ hovCardHide(); return; }
   const u = String(t.dataset.zoombtn||'').split(':')[1], c = u && findSkill(u); if (!c) return;
-  let h = document.getElementById('hovcard'); if (h && h.dataset.u===u) return; hovCardHide();
+  let h = document.getElementById('hovcard'); if (h && h.dataset.u===u) return; if (!h && stillOver(e)){ MPOS.held = true; return; } hovCardHide();
   h = document.createElement('div'); h.id = 'hovcard'; h.dataset.u = u; h.innerHTML = pxui(skillHTML(c, {w:'190px', noZb:true})); document.body.appendChild(h);
   const r = t.getBoundingClientRect(), hr = h.getBoundingClientRect();
   h.style.left = Math.max(8, Math.min(window.innerWidth - hr.width - 8, r.left + r.width/2 - hr.width/2)) + 'px';
@@ -8731,7 +8737,7 @@ function kwTipAt(tg){   // 키워드, data-tip 안내 띄우기. 띄웠으면 tr
   h.style.top = (r.top - hr.height - 8 >= 8 ? r.top - hr.height - 8 : r.bottom + 8) + 'px';
   return true;
 }
-document.addEventListener('mouseover', e=>{ const t = document.getElementById('kwtip'); if (t && t.dataset.touch) return; kwTipAt(e.target); });   // 터치로 띄운 안내는 저절로 닫힐 때까지 유지
+document.addEventListener('mouseover', e=>{ const t = document.getElementById('kwtip'); if (t && t.dataset.touch) return; if (!t && stillOver(e)){ MPOS.held = true; return; } kwTipAt(e.target); });   // 터치로 띄운 안내는 저절로 닫힐 때까지 유지
 // 1.20.38.0 휴대폰: 키워드나 안내가 있는 곳을 터치하면 설명을 띄움(그 터치로는 카드를 고르지 않음). 3.5초 뒤 또는 다른 곳을 터치하면 닫힘
 var KWTT = 0, KWLAST = {k:'', t:0};
 document.addEventListener('click', e=>{
@@ -8750,6 +8756,7 @@ document.addEventListener('mouseover', e=>{
   if (!box){ fxTipHide(); return; }
   if (document.getElementById('fxtip')) return;
   if (!globalRules().length) return;
+  if (stillOver(e)){ MPOS.held = true; return; }
   const h = document.createElement('div'); h.id = 'fxtip'; h.innerHTML = pxui(fxListHTML()); document.body.appendChild(h);
   const r = box.getBoundingClientRect(), hr = h.getBoundingClientRect();
   h.style.left = Math.max(8, Math.min(window.innerWidth - hr.width - 8, r.left)) + 'px';
@@ -8762,6 +8769,7 @@ document.addEventListener('mouseover', e=>{
   const z = e.target.closest('[data-zoom]');
   const key = z && !z.closest('#zoom') && !z.closest('.mback') ? z.dataset.zoom : (e.target.closest('.status .sg.fx') ? 'fx' : null);
   if (key===HOV) return;
+  if (key==='fx' && stillOver(e)){ MPOS.held = true; return; }
   if (!key && FXPIN) return;   // 눌러서 연 효과 목록은 다른 카드에 마우스를 올릴 때까지 유지
   FXPIN = false; HOV = key;
   const box = $('#info'); if (box) box.innerHTML = pxui(infoBoxInner(key));
@@ -9042,12 +9050,19 @@ const UNLOCK_RULES = {riolu:{cond:'wins>=1', text:'던전 보스를 1번 쓰러�
 function isUnlocked(id){ const d = DATA.seekers.find(x=>x.id===id); return !!d && (!d.hidden || !!PROF.unlock[id]); }
 function unlockCheck(){ const got = []; UNLOCKS.forEach(k=>{ const r = UNLOCK_RULES[k]; if (r && !PROF.unlock[k] && achEval(r.cond, null)){ PROF.unlock[k] = Date.now(); got.push(k); } }); return got; }
 // 업적·해금 알림: 오른쪽 아래에서 올라왔다가 잠시 뒤 내려감 (여러 개면 차례로 쌓임)
-function achPop(kind, name, desc){
+// 1.37.1.2 한 번에 뜨는 수를 제한하고 나머지는 차례를 기다림: 고르기 화면 1개(설명 창을 가리지 않게), 그 밖은 4개(휴대폰 2개)
+var ACHQ = [], ACHT = 0;
+function achPop(kind, name, desc){ ACHQ.push([kind, name, desc]); if (!ACHT){ ACHT = setInterval(achPump, 200); achPump(); } }
+function achPump(){
   let box = document.getElementById('achpop'); if (!box){ box = document.createElement('div'); box.id = 'achpop'; document.body.appendChild(box); }
-  const el = document.createElement('div'); el.className = 'apop';
+  const pick = !!document.querySelector('.setup.pick'), cap = pick ? 1 : window.innerHeight<520 ? 2 : 4, now = Date.now();
+  const live = [...box.children].filter(x=>!x.classList.contains('out'));
+  live.forEach((x,i)=>{ const age = now - x._t; if (age > 5200 || (pick && i < live.length-1) || (ACHQ.length && live.length>=cap && i===0 && age > 2000)){ x.classList.add('out'); setTimeout(()=>x.remove(), 500); } });
+  if (!ACHQ.length){ if (!box.children.length){ clearInterval(ACHT); ACHT = 0; } return; }
+  if (pick ? box.children.length : box.querySelectorAll('.apop:not(.out)').length>=cap) return;
+  const [kind, name, desc] = ACHQ.shift(), el = document.createElement('div'); el.className = 'apop'; el._t = now;
   el.innerHTML = `<i>${kind==='unlock'?'🔓':'🏅'}</i><div><small>${kind==='unlock'?'새 탐험대원 해금':'업적 달성'}</small><b>${esc(name)}</b><span>${esc(desc)}</span></div>`;
   box.appendChild(el); try { sfx('complete'); } catch(e){}
-  setTimeout(()=>el.classList.add('out'), 5200); setTimeout(()=>el.remove(), 5800);
 }
 function achNotify(got, unl){   // 업적을 0.7초 간격으로 먼저 띄우고, 해금은 업적이 다 올라온 뒤 1.6초 쉬었다가 띄움
   let t = 1200; got.forEach(a=>{ setTimeout(()=>achPop('ach', a.name, a.desc), t); t += 700; });
