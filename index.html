@@ -1839,7 +1839,7 @@ body:has(.setup.pick) #achpop{right:auto;left:16px;align-items:flex-start}   /* 
 .cross .slot.deal > .card::after{content:"";position:absolute;inset:0;z-index:20;pointer-events:none;background-color:#15101f;background-image:var(--cardback);background-size:100% 100%;background-origin:padding-box;image-rendering:pixelated;border:.38em solid #3a2450;animation:dback .56s steps(1,end) both;animation-delay:inherit}
 @keyframes dback{0%{opacity:1}31%{opacity:0}100%{opacity:0}}
 /* E: 결과 화면 컷신 */
-.over .modal.hascut .cutsc{width:min(560px,calc(70*var(--vw)),calc((calc(100*var(--vh)) - 330px)*1.7778));max-width:100%;margin:0 auto 8px}
+.over .modal.hascut .cutsc{width:min(536px,calc(70*var(--vw)),calc((calc(100*var(--vh)) - 345px)*1.7778));max-width:100%;margin:0 auto 8px}
 .cutsc .cpt.lie{transform-origin:50% 50%}
 
 /* ===== 1.20.58.0 G 위기 연출 ===== */
@@ -2317,6 +2317,16 @@ body.touch .dicepop .dpwrap{margin:-10px auto 0}
 .embfx{position:absolute;z-index:5;pointer-events:none;image-rendering:pixelated}
 .setup.title.cov .tlive{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:22% center;image-rendering:pixelated;z-index:0;pointer-events:none}
 .setup.title.cov:has(.tlive)::before,.setup.title.cov:has(.tlive)::after{display:none}
+/* 1.41.1.1 휴대폰: 결과 창은 그림과 글을 나란히(대사와 다음 목표가 잘리지 않게), 크게 보기의 진행도 조정은 한 줄로 */
+.zfoot .pglab{width:100%;font-size:13px;color:var(--muted)}
+body.touch #zoom .zinfo{font-size:var(--fs-sm);width:min(430px,50%)}body.touch #zoom .zinfo .in{font-size:var(--fs-lg);margin-bottom:2px}body.touch #zoom .zfoot{align-items:center;padding-top:8px;flex-wrap:nowrap}body.touch .zfoot .pglab{width:auto;font-size:12px}body.touch #zoom .zfoot button{flex:none;min-height:0;padding:5px 10px}
+body.touch .over .modal.hascut{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;width:min(1120px,94%);max-width:94%;max-height:96%;align-items:center;padding:14px 18px}
+body.touch .over .modal.hascut>.cutsc{grid-column:1;grid-row:1/span 4;width:100%;max-width:470px;margin:0 auto 6px}
+body.touch .over .modal.hascut>h2{font-size:36px;margin:0}body.touch .over .modal.hascut>p{margin:0;font-size:20px;line-height:1.45}body.touch .over .modal.hascut>.sline{font-size:20px}body.touch .over .modal.hascut>.nextgoal{font-size:18px}body.touch .over .modal.hascut>.sline{margin:2px 0}
+body.touch .over .modal.hascut>h2,body.touch .over .modal.hascut>p,body.touch .over .modal.hascut>.sline{grid-column:2}
+body.touch .over .modal.hascut>.journal{grid-column:1;width:100%;margin:2px 0 6px;align-self:start}body.touch .over .modal.hascut>.nextgoal{grid-column:2;width:100%;box-sizing:border-box;margin:2px 0 6px;align-self:start}
+body.touch .over .modal.hascut:not(:has(.journal))>.nextgoal{grid-column:1/-1;max-width:none}
+body.touch .over .modal.hascut>.mbtns{grid-column:1/-1;margin-top:4px}body.touch .over .modal .nextgoal .ngr{grid-template-columns:auto minmax(0,1fr) 60px auto}
 .card .art .tt-0,.tci.tt-0{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAl0lEQVR4nMWTMQ6FIAyGy4uLV3B4ZyjXcHbgiA7exY7ODhyhjnWqAaLVaKL/REv/j9IAgCFEFEQUq8Y0y9SKTK0J+d2iXz2dmYWZzS6q1HQFrGsicgAATjfGvsmKl/+QxfXcZbEPEYjIudRcmo6kMB/i8yE+v4ImyiGOfbNB6rkDH2IG0CFWZWIPtldzqm9fYtrF7c/0mlZd41u6TdGskwAAAABJRU5ErkJggg==)}
 .card .art .tt-1,.tci.tt-1{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAoklEQVR4nMVTOQ6EMAx0Ih5k8RpKyi15SkpKyrxjq4gicrm/YauNwBmHSBQ7XcaeGeciegiHSGY+NCcisPdC/oRxC1XjNC/QqCyY+dDClFJlFNZ4MXFIjISWidfFljhnqTh/Tu8R5yy0vKZyXmWCu7EtVFtAqURE48iQ91Y62i/CYBXOiS1DLyIurLHZqLn3/inXOKCm3vGJ1EvsFVn/4j/4AoHgV4K94GI6AAAAAElFTkSuQmCC)}
 .card .art .tt-2,.tci.tt-2{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZElEQVR4nGNgIBEYGBj8NzAw+E+qPrjmb9++/V+15QDphowEzegKSNb8YocDXCFZzkY2ZNWWA+T7+cUOBxTXEAJMyJqjtH4xeFR8IMlSuOauKC2UMCDaFeiakcWJtp3szDEoAADDZYHQZl6TNAAAAABJRU5ErkJggg==)}
@@ -3236,7 +3246,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.41.1.0';
+const GAME_VER = '1.41.1.1';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -4456,9 +4466,13 @@ function trialLocked(card){
 }
 const dieNames = s => String(s||'').split('').map(x=>COL[x] ? COL[x].s + COL[x].n : x).join(', ');   // RB → ▼적색, ■청색
 const josaRo = w => { const k = String(w||'').trim().slice(-1).charCodeAt(0) - 0xAC00, j = k>=0 && k<11172 ? k%28 : 0; return j===0 || j===8 ? '로' : '으로'; };   // 받침이 없거나 ㄹ이면 「로」
-function log(msg, cls=''){ msg = String(msg).replace(/\*\*/g, ''); S.logN = (S.logN||0) + 1; S.log.unshift({msg,cls,n:S.logN}); if (S.log.length>300) S.log.pop(); }   // n: 일련번호(멀티에서 새 줄만 보내기, 1.32.0.0)
+// 1.41.1.1 을(를), 이(가) 같은 표기를 앞 글자의 받침에 맞춰 하나로. 닫는 괄호와 꾸밈 태그는 건너뛰고, 알 수 없는 글자면 그대로 둠
+const JOSA = {'을(를)':['를','을'], '이(가)':['가','이'], '은(는)':['는','은'], '와(과)':['와','과'], '(으)로':['로','으로']};
+const josa = t => typeof t!=='string' ? t : t.replace(/([가-힣0-9])((?:[」』)]|<[^>]*>)*)(을\(를\)|이\(가\)|은\(는\)|와\(과\)|\(으\)로)/g, (m, c, mid, j) => {
+  const k = /\d/.test(c) ? [21,8,0,16,0,0,1,8,8,0][+c] : (c.charCodeAt(0)-0xAC00)%28; return c + mid + JOSA[j][k && !(j==='(으)로' && k===8) ? 1 : 0]; });
+function log(msg, cls=''){ msg = josa(String(msg).replace(/\*\*/g, '')); S.logN = (S.logN||0) + 1; S.log.unshift({msg,cls,n:S.logN}); if (S.log.length>300) S.log.pop(); }   // n: 일련번호(멀티에서 새 줄만 보내기, 1.32.0.0)
 // 1.33.0.0 알림: 새 알림이 아래에 쌓이고 최대 3줄. kind: 'good'(이득) / 'bad'(손해) / 없음(안내). 같은 문구가 떠 있으면 시간만 늘림
-function toast(msg, kind){ const t=$('#toast'), m=String(msg), k = kind==='good'||kind==='bad' ? kind : '';
+function toast(msg, kind){ const t=$('#toast'), m=josa(String(msg)), k = kind==='good'||kind==='bad' ? kind : '';
   { const w = S && !over() && !document.body.classList.contains('touch') && document.querySelector('.boardwrap'), r = w && w.getBoundingClientRect(); t.style.top = r && r.width ? (r.top+7)+'px' : ''; t.style.left = r && r.width ? (r.left+r.width/2)+'px' : ''; }   // 1.36.5.0 게임 중 알림은 위쪽 상태 칸을 가리지 않게 던전 칸 위 빈 곳에
   let l=[...t.children].find(x=>x._m===m && !x._out);
   if (!l){ l=document.createElement('div'); l.className='tl '+k; l._m=m; l.innerHTML=pxify(esc(m)); t.appendChild(l); while (t.children.length>3) t.firstChild.remove(); }
@@ -6076,7 +6090,7 @@ function slotCardHTML(sl, i, o={}){
 
 /* =================== 카드 상세 정보 (정보창·확대창 공용) =================== */
 const IR = (k,v) => `<div class="ir"><em>${pxify(k)}</em>${pxify(v)}</div>`;
-const RLX = {bossDiff:'보스 난이도', bossDiffPerItem:'소지품마다 보스 난이도', hand:'패 크기', slots:'던전 카드 칸', diff:'난이도', failDamage:'실패 피해', boostMax:'향상 한도', noWhite:'백색 카드 행동 불가', noItem:'부적 사용 불가', noLight:'☀ 불일치', bossNoLight:'보스 도전 시 ☀ 불일치', bossBoostMax:'보스 도전 시 향상 한도', dieBlock:'주사위 불일치', valueMod:'행동 수치', failLose:'실패 누적 패배', setLose:'같은 카드 누적 패배', failDrain:'실패하면 모든 시련 진행도 -', darkDrain:'☠ 나오면 모든 도전 진행도 -', diffOther:'다른 도전 난이도', bossReduce:'보스에게 올리는 진행도 -', noWhiteBoost:'백색 향상 불가'};
+const RLX = {bossDiff:'보스 난이도', bossDiffPerItem:'소지품마다 보스 난이도', hand:'패 크기', slots:'던전 카드 칸', diff:'난이도', failDamage:'실패 피해', boostMax:'향상 한도', noWhite:'백색 카드 행동 불가', noItem:'부적 사용 불가', noLight:'☀ 불일치', bossNoLight:'보스 도전 시 ☀ 불일치', bossBoostMax:'보스 도전 시 향상 한도', dieBlock:'주사위 불일치', valueMod:'행동 수치', failLose:'실패 누적 패배', setLose:'같은 카드 누적 패배', failDrain:'실패하면 모든 시련 진행도 -', darkDrain:'☠ 나오면 모든 도전 진행도 -', diffOther:'다른 도전 난이도', bossReduce:'보스에게 올리는 진행도 -', noWhiteBoost:'백색 향상 불가', selfNoReroll:'보스 도전 시 재굴림 불가', selfMinValue:'보스 도전 시 낮은 수치는 진행도 없음'};
 const ruleLab = r => `${esc(RLX[r.k]||r.k)}${['hand','slots','diff','failDamage','valueMod','diffOther','bossDiff'].includes(r.k)?' '+(r.n>0?'+':'')+r.n:['darkDrain','failDrain','bossReduce'].includes(r.k)?r.n:(r.k==='boostMax'||r.k==='bossBoostMax')?' '+r.n+'장':r.k==='dieBlock'?' '+(COL[r.s]?COL[r.s].s+COL[r.s].n:r.s):r.k==='failLose'||r.k==='setLose'?' '+r.n:''}${r.f?' ('+esc(fName(r.f))+')':''}`;
 function fxListHTML(){   // 적용 중인 효과 전체 목록(출처 카드 포함)
   const rl = S ? globalRules() : [];
@@ -6108,7 +6122,7 @@ function infoHTML0(key){
       <div class="ir">난이도 <b>${d}</b>${dm?` <span class="muted">(기본 ${c.diff}${dm>0?'+':''}${dm})</span>`:''}${sl.progress!=null?`, 진행도 <b>${sl.progress}</b>/${d} <span class="muted">(${Math.max(0,d-sl.progress)} 남음)</span>`:''}</div>
       ${IR('🏆 성공', esc(opsText(c.reward)||'없음')+(c.light?` <span class="muted">,  ☀면 +</span> ${esc(opsText(c.light))}`:''))}
       ${IR('✘ 실패', esc(opsText(c.penalty)||'없음')+(c.dark?` <span class="muted">,  ☠면 +</span> ${esc(opsText(c.dark))}`:''))}
-      ${c.kind==='trial'?IR('완료 시', c.weakness?`보스 약점 ${colChip(c.weakness)} 공개`:'보스를 돕던 필드 효과 해제'):''}${lk?IR('잠김', `「${esc(lk)}」을(를) 먼저 완료해야 합니다`):''}
+      ${c.kind==='trial'?IR('완료 시', c.weakness?`보스 약점 ${colChip(c.weakness)} 공개`:'보스를 돕던 필드 효과 해제'):''}${lk?IR('잠김', josa(`「${esc(lk)}」을(를)`)+` 먼저 완료해야 합니다`):''}
       ${c.text?IR('문구',bk(esc(c.text))):''}${c.flavor?`<div class="fl">${esc(c.flavor)}</div>`:''}`;
   }
   if (k==='master'){
@@ -6488,7 +6502,7 @@ window.addEventListener('resize', ()=>{ if (typeof fitScreen==='function') fitSc
 
 function leftHTML(){
   const hs = handSize(), rl = globalRules();
-  const RL = {bossDiff:'보스 난이도', bossDiffPerItem:'소지품마다 보스 난이도', hand:'패 크기', slots:'던전 카드 칸', diff:'난이도', failDamage:'실패 피해', boostMax:'향상 한도', noWhite:'백색 카드 행동 불가', noItem:'부적 사용 불가', noLight:'☀ 불일치', bossNoLight:'보스 도전 시 ☀ 불일치', bossBoostMax:'보스 도전 시 향상 한도', dieBlock:'주사위 불일치', valueMod:'행동 수치', failLose:'실패 누적 패배', setLose:'같은 카드 누적 패배', failDrain:'실패하면 모든 시련 진행도 -', darkDrain:'☠ 나오면 모든 도전 진행도 -', diffOther:'다른 도전 난이도', bossReduce:'보스에게 올리는 진행도 -', noWhiteBoost:'백색 향상 불가'};
+  const RL = {bossDiff:'보스 난이도', bossDiffPerItem:'소지품마다 보스 난이도', hand:'패 크기', slots:'던전 카드 칸', diff:'난이도', failDamage:'실패 피해', boostMax:'향상 한도', noWhite:'백색 카드 행동 불가', noItem:'부적 사용 불가', noLight:'☀ 불일치', bossNoLight:'보스 도전 시 ☀ 불일치', bossBoostMax:'보스 도전 시 향상 한도', dieBlock:'주사위 불일치', valueMod:'행동 수치', failLose:'실패 누적 패배', setLose:'같은 카드 누적 패배', failDrain:'실패하면 모든 시련 진행도 -', darkDrain:'☠ 나오면 모든 도전 진행도 -', diffOther:'다른 도전 난이도', bossReduce:'보스에게 올리는 진행도 -', noWhiteBoost:'백색 향상 불가', selfNoReroll:'보스 도전 시 재굴림 불가', selfMinValue:'보스 도전 시 낮은 수치는 진행도 없음'};
   const modLines = rl.map(r=>`<div>• ${esc(RL[r.k]||r.k)}${['hand','slots','diff','failDamage','valueMod','diffOther','bossDiff','bossDiffPerItem'].includes(r.k)?' '+(r.n>0?'+':'')+r.n:['darkDrain','failDrain','bossReduce'].includes(r.k)?r.n:(r.k==='boostMax'||r.k==='bossBoostMax')?' '+r.n+'장':r.k==='dieBlock'?' '+(COL[r.s]?COL[r.s].s+COL[r.s].n:r.s):r.k==='failLose'||r.k==='setLose'?' '+r.n:''}${r.f?' ('+esc(fName(r.f))+')':''} <span class="muted">(${esc(r.src)})</span></div>`).join('');
   const chips = rl.map((r,i)=>`<span class="chip" data-fxi="${i}">${esc(RL[r.k]||r.k)}${['hand','slots','diff','failDamage','valueMod','diffOther','bossDiff'].includes(r.k)?' '+(r.n>0?'+':'')+r.n:['darkDrain','failDrain','bossReduce'].includes(r.k)?r.n:(r.k==='boostMax'||r.k==='bossBoostMax')?' '+r.n+'장':r.k==='dieBlock'?' '+(COL[r.s]?COL[r.s].s+COL[r.s].n:r.s):r.k==='failLose'||r.k==='setLose'?' '+r.n:''}${r.f?' ('+esc(fName(r.f))+')':''}</span>`).join('');
   const m = S.master;
@@ -6669,7 +6683,7 @@ function overHTML(){
   const won = S.phase==='won';
   const cut = cutHTML(won ? 'WIN' : 'LOSE');   // 1.20.57.0 승리, 패배 컷신
   return `<div class="over"><div class="modal ${cut?'hascut':''}">${cut || (won?'':'<div class="overart flag"></div>')}<h2 style="color:${won?'#8fe3a8':'#ff9d9d'}">${won?'던전 정복!':'탐험 실패…'}</h2>
-    <p>${won?`던전 보스 「${esc(S.master.def.name)}」을(를) 쓰러뜨렸습니다!<br>탐험대는 무사히 길드로 돌아갑니다.`:esc(S.loseMsg||'')}</p>
+    <p>${won?`${josa(`던전 보스 「${esc(S.master.def.name)}」을(를) 쓰러뜨렸습니다!`)}<br>탐험대는 무사히 길드로 돌아갑니다.`:esc(S.loseMsg||'')}</p>
     <p class="muted">차례 ${S.turnNo}, 완료한 도전 ${S.completed.length}장, 남은 HP ${S.hp}</p>
     ${lineHTML(won?'win':'lose')}${journalHTML()}<div class="nextgoal"></div>
     <div class="mbtns" style="justify-content:center"><button data-act="closeOver">보드 보기 <kbd>Esc</kbd></button><button data-act="shotSave">이미지 저장</button>${!NET.on && !S.daily && !S.req ? `<button data-act="retry" title="같은 탐험대원, 같은 설정으로 바로 다시 시작">같은 탐험대원으로 다시 <kbd>R</kbd></button>` : ''}<button class="primary" data-act="newgame">${NET.role==='client'?'방 나가기':'새 게임'} <kbd>Enter</kbd></button></div></div></div>`;
@@ -6775,7 +6789,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>탐험 수첩</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.41.1.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.41.1.1</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6798,7 +6812,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.41.1.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.41.1.1</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6873,13 +6887,14 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.41.1.0</div>
+    <div class="credit">Rev. 1.41.1.1</div>
   </div>`;
 }
 
 /* =================== 모달 (Esc/우클릭 = 취소, Enter = 확정, 숫자 = 선택) =================== */
 function topModal(){ const r = $('#modal-root'); return r.lastElementChild; }
 function modal({title, html, buttons=[{label:'확인',primary:true}], wide, closeX, pop}){
+  title = josa(title); html = josa(html);
   return new Promise(res=>{
     const el = document.createElement('div'); el.className = 'mback';
     const cancelIdx = buttons.findIndex(b=>b.cancel || b.value===false);
@@ -7087,7 +7102,7 @@ function showZoom(key){
 function hideZoom(){ const z = $('#zoom'); z.classList.add('hidden'); z.innerHTML = ''; }
 const zoomOpen = () => !$('#zoom').classList.contains('hidden');
 function progBtns(key){
-  return `<div style="width:100%;font-size:13px;color:var(--muted)">특별 효과용 진행도 수동 조정</div><button data-act="prog" data-key="${key}" data-d="-1">진행도 −1</button><button data-act="prog" data-key="${key}" data-d="1">진행도 +1</button>`;
+  return `<div class="pglab">특별 효과용 진행도 수동 조정</div><button data-act="prog" data-key="${key}" data-d="-1">진행도 −1</button><button data-act="prog" data-key="${key}" data-d="1">진행도 +1</button>`;
 }
 function listModal(title, cards){
   (window.MODAL0||modal)({title, wide:true, html: cards.length ? `<div class="pickgrid">${cards.join('')}</div>` : '<p class="muted">카드가 없습니다.</p>', buttons:[{label:'닫기',primary:true}]});
@@ -9507,7 +9522,8 @@ var ACHQ = [], ACHT = 0;
 function achPop(kind, name, desc){ ACHQ.push([kind, name, desc]); if (!ACHT){ ACHT = setInterval(achPump, 200); achPump(); } }
 function achPump(){
   let box = document.getElementById('achpop'); if (!box){ box = document.createElement('div'); box.id = 'achpop'; document.body.appendChild(box); }
-  const pick = !!document.querySelector('.setup.pick'), cap = pick ? 1 : window.innerHeight<520 ? 2 : 4, now = Date.now();
+  if (document.querySelector('.endingov')){ [...box.children].forEach(x=>{ x._t = Date.now(); }); if (!box.children.length) return; box.style.visibility = 'hidden'; return; } box.style.visibility = '';   // 1.41.1.1 엔딩 이야기가 끝난 뒤에 알림
+  const pick = !!document.querySelector('.setup.pick'), tch = document.body.classList.contains('touch'), cap = pick || (tch && document.querySelector('.over')) ? 1 : tch || window.innerHeight<520 ? 2 : 4, now = Date.now();
   const live = [...box.children].filter(x=>!x.classList.contains('out'));
   live.forEach((x,i)=>{ const age = now - x._t; if (age > 5200 || (pick && i < live.length-1) || (ACHQ.length && live.length>=cap && i===0 && age > 2000)){ x.classList.add('out'); setTimeout(()=>x.remove(), 500); } });
   if (!ACHQ.length){ if (!box.children.length){ clearInterval(ACHT); ACHT = 0; } return; }
