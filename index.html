@@ -2236,6 +2236,12 @@ body.touch .setup.pick .opts:not(.dopts) .ck small{display:none}body.touch #mill
 .card.t3>.gl3{opacity:1}.hand .card.sel>.sh3{--s3:18px}
 @media (hover:hover){ .hand .card:hover>.sh3,.cross .slot:hover .card>.sh3{--s3:24px} }
 @keyframes hit3{0%,100%{transform:none}16%{transform:perspective(760px) translateZ(-120px) rotateX(-17deg) rotateY(13deg)}42%{transform:perspective(760px) translateZ(26px) rotateX(8deg) rotateY(-6deg)}68%{transform:perspective(760px) translateZ(-14px) rotateX(-3deg) rotateY(2deg)}}
+/* 1.39.0.0 보스가 밀리는 세기(hl1 약하게, 기본, hl3 세게)와 80% 이상일 때 기울어 숨쉬기 */
+.cross .slot.m.hitfx2{animation:hit3m .5s ease-out}.cross .slot.m.hitfx2.hl1{animation:hit3s .36s ease-out}.cross .slot.m.hitfx2.hl3{animation:hit3b .64s ease-out}
+@keyframes hit3s{0%,100%{transform:none}18%{transform:perspective(760px) translateZ(-72px) rotateX(-8deg) rotateY(5deg)}52%{transform:perspective(760px) translateZ(12px) rotateX(4deg) rotateY(-3deg)}}
+@keyframes hit3m{0%,100%{transform:none}16%{transform:perspective(760px) translateZ(-122px) rotateX(-14deg) rotateY(9deg)}44%{transform:perspective(760px) translateZ(22px) rotateX(7deg) rotateY(-5deg)}72%{transform:perspective(760px) translateZ(-10px) rotateX(-2deg)}}
+.cross .slot.m.hurt2{rotate:1.6deg}.cross .slot.m.hurt2:not(.hitfx2):not(.deal)>.card{transform-origin:50% 100%;animation:bbreath 1s ease-in-out var(--bt,0ms) infinite}
+@keyframes bbreath{0%,100%{translate:0 4px}35%{translate:0 -3px;scale:1.014}}
 @keyframes hit3b{0%,100%{transform:none}14%{transform:perspective(760px) translateZ(-170px) rotateX(-20deg) rotateY(16deg)}36%{transform:perspective(760px) translateZ(34px) rotateX(10deg) rotateY(-9deg)}58%{transform:perspective(760px) translateZ(-26px) rotateX(-6deg) rotateY(4deg)}78%{transform:perspective(760px) translateZ(8px) rotateX(2deg)}}
 .dicepop .dice .die.d3.d3.d3.d3{background:none !important;box-shadow:none !important;border-color:transparent !important;perspective:520px;animation-name:none}
 .dicepop .dice .die.d3.d3.d3.d3.seqhit,.dicepop .dice .die.d3.d3.d3.d3.seqf{animation-name:seqhit}
@@ -3236,7 +3242,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.38.1.1';
+const GAME_VER = '1.39.0.0';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -3818,7 +3824,7 @@ function netAct(a, el){
 
 /* ---------- 다른 사람이 한 일 알림 · 향상 요청 ---------- */
 // 화면 연출 함수: 방장에서 실행되면 참가자 화면에서도 똑같이 실행한다. (새 연출을 만들면 여기에 이름을 추가)
-const NET_FX = ['blockFx','showMilled','itemFx','boostPopFx','boostMergeFx','skillCutFx','diceSeqFx','shatterFx','failFx','hurtFx','bossCutFx','gemFx','gemLand','loseFx','bossDownFx','bossAtkFx'];
+const NET_FX = ['blockFx','showMilled','itemFx','boostPopFx','boostMergeFx','skillCutFx','diceSeqFx','shatterFx','failFx','hurtFx','bossCutFx','gemFx','gemLand','loseFx','bossDownFx','bossAtkFx','actFx'];
 const NET_FXO = {};
 function netFeed(m, cls, origin){   // origin: 그 일을 한 사람(본인에게는 보내지 않음)
   if (NET.role!=='host') return;
@@ -4789,7 +4795,7 @@ function countFail(){
 /* ---------------- 효과 처리 ---------------- */
 function heal(n, src){ const b=S.hp; S.hp = Math.min(S.hpStart, S.hp+n); if (S.hp>b) sfx('heal'); else if (n>0){ log(`${src}: HP가 가득 차 있어 회복하지 않음 (HP ${S.hp})`, 'sys'); return; } log(`${src}: HP ${S.hp-b} 회복 (HP ${S.hp})`, 'good'); }
 var BLOCKFX = null;   // 피해 감소 연출(팀 HP 옆에 「피해 감소」)
-function blockFx(n){ if (n>0) sfx('block'); if (n>0) BLOCKFX = {n:(BLOCKFX && Date.now()-BLOCKFX.t<300 ? BLOCKFX.n : 0) + n, t:Date.now()}; if (n>0 && typeof typeFx==='function' && !window.__noFx) typeFx('방어', document.querySelector('.status .sg.who'), 1); }
+function blockFx(n){ if (n>0) sfx('block'); if (n>0) BLOCKFX = {n:(BLOCKFX && Date.now()-BLOCKFX.t<300 ? BLOCKFX.n : 0) + n, t:Date.now()}; if (n>0 && typeof lineFx==='function' && !window.__noFx) lineFx(); }   // 1.39.0.0 막으면 HP 칸 둘레에 파란 줄
 function damage(n, src){
   if (n<=0) return;
   if (S.T && S.T.guard>0){ const a = Math.min(S.T.guard, n); S.T.guard -= a; n -= a; log(`${src}: 피해 ${a} 막음 (남은 막기 ${S.T.guard})`, 'good'); blockFx(a); if (n<=0) return; }
@@ -4800,7 +4806,9 @@ function damage(n, src){
   if (S.stats){ const k = /불이익/.test(src)?'penalty':/불운/.test(src)?'dark':/배고픔|허기|굶주림/.test(src)||S.exhaustActive.some(c=>c.name===src)?'hunger':S.slots.some(x=>false)?'':/몬스터|이벤트/.test(src)?'event':'card'; S.stats.dmg = S.stats.dmg||{}; S.stats.dmg[k]=(S.stats.dmg[k]||0)+n; }
   if (S.hp<=0) lose('팀 HP가 0이 되었습니다. 탐험대가 쓰러졌습니다.');
 }
-function win(){ histMark('end'); sfx('win'); if (typeof vib==='function' && !window.__noFx) vib([80,60,80,60,200]); S.phase='won'; log('던전 보스를 쓰러뜨렸습니다! 승리!','good'); if (typeof bossDownFx==='function') bossDownFx(S.master.def.code, S.master.def.name); render(); }
+const bossHitLv = n => n>=7 ? 3 : n>=4 ? 2 : 1;   // 1.39.0.0 보스가 밀리는 세기
+function win(){ histMark('end'); if (window.__noFx) sfx('win'); else setTimeout(()=>sfx('win'), 880);   // 카드가 넘어간 뒤
+  if (typeof vib==='function' && !window.__noFx) vib([80,60,80,60,200]); S.phase='won'; log('던전 보스를 쓰러뜨렸습니다! 승리!','good'); if (typeof bossDownFx==='function') bossDownFx(S.master.def.code, S.master.def.name); render(); }
 function lose(msg){ if (over()) return; histMark('end'); sfx('lose'); S.phase='lost'; S.loseMsg=msg; log(msg,'bad'); if (typeof loseFx==='function') loseFx(msg); render(); }
 const needAttempt = (src, what) => { if (!S.A || S.A.step>=4){ log(`${src}: ${what}, 도전 시도 중에만 효과가 있습니다.`,'sys'); return false; } return true; };
 
@@ -4951,21 +4959,21 @@ async function applyOps(ops, src, who){
           let c = S.itemPool.find(x=>!have.has(x)) || shuffle((DATA.bossItems||[]).map(x=>x.code)).find(x=>!have.has(x));
           it = c ? itemDef(c) : null; if (it) (S.itemsGot = S.itemsGot || []).push(it.code); }
         if (!it){ log(`보스가 손에 넣을 소지품이 없습니다`,'sys'); break; }
-        S.master.items.push({...it}); S.stats.items = (S.stats.items||0) + 1; log(`☗ 보스가 「${it.name}」을(를) 손에 넣었다: ${itemTxt(it)}`, 'bad');
+        S.master.items.push({...it}); S.stats.items = (S.stats.items||0) + 1; log(`☗ 보스가 「${it.name}」을(를) 손에 넣었다: ${itemTxt(it)}`, 'bad'); if (typeof actFx==='function' && !window.__noFx){ render(); await actFx('itemGet', it.code); }
         break; }
       case 'stealItem': {
         const its = S.master ? S.master.items : [];
         if (!its.length){ const t = await pickSeeker(s, `${src}: 부적을 충전할 탐험대원`, true); chargeSeeker(t, src+' (제거할 소지품 없음)'); break; }
         const r = its.length===1 ? ['0'] : await pickModal({title:`${src}: 제거할 보스의 소지품`, desc:'고른 소지품이 보스에게서 사라집니다.', items:its.map((it,k)=>({v:String(k), html:`<div class="pick txtpick"><b>${esc(it.name)}</b><br><span class="muted">${esc(itemTxt(it))}</span></div>`, raw:true}))});
-        const it = its.splice(+(r[0]||0), 1)[0]; log(`${src}: 보스의 「${it.name}」을(를) 제거했다!`, 'good'); S.stats.stole = (S.stats.stole||0) + 1; break; }
+        const ri = +(r[0]||0); if (typeof actFx==='function' && !window.__noFx && its[ri]) actFx('itemLose', its[ri].code); const it = its.splice(ri, 1)[0]; if (!window.__noFx) render(); log(`${src}: 보스의 「${it.name}」을(를) 제거했다!`, 'good'); S.stats.stole = (S.stats.stole||0) + 1; break; }
       case 'noRoll': if (A){ A.noRoll = true; log(`${src}: 이번 시도는 주사위를 굴리지 않습니다 (반동).`, 'sys'); } break;
-      case 'hungerHeal': if (S.master){ const h = S.exhaustActive.length, k = Math.floor(h / Math.max(1,n)); if (k>0){ S.master.progress = Math.max(0, S.master.progress - k); log(`${src}: 배고픔 ${h}장을 먹고 보스가 회복했다, 진행도 -${k} (${S.master.progress})`, 'bad'); } else log(`${src}: 배고픔 ${h}장, 보스가 회복하지 못했다`, 'sys'); } break;   // 1.27.0.0 보스로라 ☠
-      case 'nightmare': { const i = S.slots.findIndex(sl=>sl.card && sl.card.code==='TRL-012'); if (i>=0){ const sl = S.slots[i], c = sl.card; c.rage = (+c.rage||0) + n;   // 1.27.0.0 다크라이 ☠: 악몽 난이도 +n, 격파됐으면 되살림
-          if (sl.down){ sl.down = false; sl.progress = 0; c._fin = false; log(`${src}: 「${c.name}」이(가) 되살아났다, 난이도 ${cardDiff(c)}`, 'bad'); } else log(`${src}: 「${c.name}」이(가) 깊어졌다, 난이도 +${n} (지금 ${cardDiff(c)})`, 'bad'); } } break;
-      case 'skyRage': if (S.master){ S.master.skyRage = (S.master.skyRage||0) + n; log(`${src}: 분노가 쌓였다, 보스 난이도 +${n} (누적 +${S.master.skyRage})`, 'bad'); } break;   // 1.29.0.0 보만다 ☠ (상한 없음)
+      case 'hungerHeal': if (S.master){ const h = S.exhaustActive.length, k = Math.floor(h / Math.max(1,n)); if (k>0){ if (typeof actFx==='function' && !window.__noFx) await actFx('eat'); S.master.progress = Math.max(0, S.master.progress - k); if (!window.__noFx) render(); log(`${src}: 배고픔 ${h}장을 먹고 보스가 회복했다, 진행도 -${k} (${S.master.progress})`, 'bad'); } else log(`${src}: 배고픔 ${h}장, 보스가 회복하지 못했다`, 'sys'); } break;   // 1.27.0.0 보스로라 ☠
+      case 'nightmare': { const i = S.slots.findIndex(sl=>sl.card && sl.card.code==='TRL-012'); if (i>=0){ if (typeof actFx==='function' && !window.__noFx) await actFx('nightmare', i); const sl = S.slots[i], c = sl.card; c.rage = (+c.rage||0) + n;   // 1.27.0.0 다크라이 ☠: 악몽 난이도 +n, 격파됐으면 되살림
+          if (sl.down){ sl.down = false; sl.progress = 0; c._fin = false; log(`${src}: 「${c.name}」이(가) 되살아났다, 난이도 ${cardDiff(c)}`, 'bad'); } else log(`${src}: 「${c.name}」이(가) 깊어졌다, 난이도 +${n} (지금 ${cardDiff(c)})`, 'bad'); if (!window.__noFx) render(); } } break;
+      case 'skyRage': if (S.master){ if (typeof actFx==='function' && !window.__noFx) await actFx('rage'); S.master.skyRage = (S.master.skyRage||0) + n; log(`${src}: 분노가 쌓였다, 보스 난이도 +${n} (누적 +${S.master.skyRage})`, 'bad'); if (!window.__noFx) render(); } break;   // 1.29.0.0 보만다 ☠ (상한 없음)
       case 'bossDieBuff': if (S.master){ S.master.dieBuff = (S.master.dieBuff||0) + n; log(`${src}: 이후 보스 도전 시 기술 주사위 +${n}`, 'good'); } break;   // 1.29.0.0 뒤엉킨 땅굴 보상
       case 'bossBoostBuff': if (S.master){ S.master.boostBuff = (S.master.boostBuff||0) + n; log(`${src}: 이후 보스 도전 시 향상 한도 +${n}`, 'good'); } break;   // 1.29.0.0 폭풍 치는 하늘굴 보상
-      case 'bossHeal': if (S.master && !(S.master.progress>0)){ log(`${src}: 보스에게 쌓인 진행도가 없어 그대로입니다.`, 'sys'); break; } if (S.master){ S.master.progress = Math.max(0, S.master.progress - n); log(`${src}: 보스가 회복했다, 진행도 -${n} (${S.master.progress})`, 'bad'); } break;
+      case 'bossHeal': if (S.master && !(S.master.progress>0)){ log(`${src}: 보스에게 쌓인 진행도가 없어 그대로입니다.`, 'sys'); break; } if (S.master){ if (typeof actFx==='function' && !window.__noFx) await actFx('heal'); S.master.progress = Math.max(0, S.master.progress - n); if (!window.__noFx) render(); log(`${src}: 보스가 회복했다, 진행도 -${n} (${S.master.progress})`, 'bad'); } break;
       default: log(`알 수 없는 효과 코드: ${o.op}`, 'sys');
     }
     render();
@@ -5379,6 +5387,7 @@ async function resolveAttempt(){
   }
   if (alive && selfRules(A,'selfNoPartial').length && ref.progress + add < effDiff(tg)){ if (add>0) log(`「${card.name}」: 한 번에 완료하지 못해 진행도가 오르지 않습니다 (+${add} 무효)`, 'bad'); add = 0; }   // 물에 잠긴 석실
   if (alive && add>0 && A.action && typeof skillCutFx==='function' && !window.__noFx) await skillCutFx({u:A.action.uid, tg: tg.type==='master' ? 'm' : String(tg.i)});
+  if (alive && add>0 && tg.type==='master' && A.action && typeof actFx==='function' && !window.__noFx) await actFx('hit', bossHitLv(add), A.action.tag);   // 1.39.0.0 기술 기운이 보스에게 날아가 부딪힘
   if (alive) ref.progress += add;
   if (alive && tg.type==='slot' && fate==='D' && fateMods(A).Dclear && ref.progress < effDiff(tg)){ ref.progress = effDiff(tg); log(`☠ 불운: 「${card.name}」 즉시 완료`, 'good'); }
   if (alive && add>0 && typeof fxHit==='function') await fxHit(tg, add);
@@ -5484,7 +5493,7 @@ async function applyFailPenalty(ops, extra, src){
   if (total - red > 0) await reactPrompt(total - red, src, true);   // 피해를 받는 순간: 패에서 버려 막기
   const par = Math.min(A.parry||0, total - red); let fin = total - red - par;   // ③-1 받아넘기기: 감소 뒤 남은 실패 피해를 막고 그만큼 이 도전에 진행도
   const bfx = A.tg && A.tg.type==='master' && !window.__noFx && typeof bossAtkFx==='function' ? S.master.def.code : null;   // 1.38.1.0 보스가 공격: 부딪히는 순간 피해나 방어를 처리
-  if (bfx && total>0) await bossAtkFx(bfx);
+  if (bfx && total>0){ const gd = Math.min(fin, S.T && S.T.guard>0 ? S.T.guard : 0), stop = red + par + gd; await bossAtkFx(bfx, !stop ? 0 : fin-gd>0 ? 2 : 1); }
   if (total>0) log(`실패 피해 ${total}${(extra||baseD)?` (✘ ${base-baseD}${baseD?` + ☠ ${baseD}`:''}${extra?` + 증가 ${extra}`:''})`:''}${red?` − 감소 ${red} (${parts.map(p=>p.src+(p.n>=9?' 모두':' '+p.n)).join(', ')})`:''}${par?` − 반격 ${par}`:''} → ${fin}`, (red||par) ? 'good' : 'bad');
   if (red) blockFx(red);
   if (par){ blockFx(par); const r = tgRef(A.tg); const alive = A.tg.type==='master' || (r && r.card===A.card && !r.down);
@@ -5494,6 +5503,7 @@ async function applyFailPenalty(ops, extra, src){
     await runClauses(A.action, 'shielded');
     if (s.def.shieldReward && !over()) await applyOps(parseOps(s.def.shieldReward), `특성 「${s.def.ability_name}」`, s); }
   S._noRP = true; try {
+    if (bfx && fin>0 && (red||par)) await sleep(100);   // 일부만 막음: 줄이 끊어진 뒤 피해
     if (fin>0) await applyOps([{op:'damage', n:fin, s:'', f:''}], src);
     for (const o of rest){ if (over()) break; await applyOps([o], o._src || src); }   // 1.31.0.0 출처별(✘ 실패 불이익, ☠ 불운)로 처리
   } finally { S._noRP = false; }
@@ -6348,7 +6358,8 @@ function hitEl(k, n){
   const card = isM ? S.master.def : (S.slots[i] && S.slots[i].card);
   const strong = isM || (card && card.ctype==='전투');
   el.classList.remove('hitfx','hitfx2','pulsefx'); void el.offsetWidth;
-  el.classList.add(isM ? 'hitfx2' : 'hitfx');   // 보스는 크게, 모든 도전은 짧게 흔들림
+  el.classList.remove('hl1','hl3'); el.classList.add(isM ? 'hitfx2' : 'hitfx'); if (isM){ const lv = bossHitLv(n), d = effDiff({type:'master'}), p1 = S.master.progress; if (lv!==2) el.classList.add('hl'+lv);   // 1.39.0.0 오른 진행도만큼 세게 밀림(1~3, 4~6, 7 이상)
+    if (S.phase==='final' && p1<d && p1/d>=.8 && (p1-n)/d<.8) staggerFx(480); }   // 80%를 넘는 순간 휘청임
   const p = document.createElement('span'); p.className = 'dmgpop' + (isM?' big':''); p.textContent = '+' + n; const pb = el.querySelector('.pbar'); if (pb) p.style.setProperty('--dy', Math.round((lr(pb).top - lr(el).top) / appScale()) + 'px'); el.appendChild(p);
   setTimeout(()=>p.remove(), 1100);
   progFill(el, n);   // 1.20.50.0 진행도 차오름
@@ -6382,7 +6393,7 @@ async function fxHit(tg, n){
   { const ht = S.A && S.A.action && S.A.action.tag; sfx(ht && ht!=='노말' ? 'hit_'+ht : 'hit'); }   // 1.37.0.0 타입 소리는 타입 이펙트와 같은 순간에
   hitEl(tg.type==='master' ? 'm' : 's'+tg.i+':', n);
   LASTPROG = progSnap();
-  await sleep(Math.max(tg.type==='master' ? 650 : 480, progFillMs(n) + 200));
+  await sleep(Math.max(tg.type==='master' ? 650 : 480, progFillMs(n) + 200)); if (tg.type==='master') await sleep(bossBusyLeft());
 }
 
 /* =================== 화면 렌더 =================== */
@@ -6399,15 +6410,16 @@ var ENDHOLD = 0;
 // 1.30.3.0 보스 격파 연출(기절형): 보스 그림이 흰빛으로 3번 깜빡인 뒤 아래로 내려가며 밑에서부터 사라지고 「격파!」 띠. 끝나면 엔딩, 결과 화면
 function bossDownFx(code, name){
   if (window.__noFx) return;
-  ENDHOLD = performance.now() + 2800;
+  const F0 = document.querySelector('.cross .slot.m .card') ? 880 : 0, fall = F0 ? bossFallFx(F0 + 2800) : {};   // 1.39.0.0 카드가 뒤로 넘어간 뒤 격파 연출
+  ENDHOLD = performance.now() + F0 + 2800;
   const old = document.getElementById('bossdown'); if (old) old.remove();
   const art = typeof BOSSART!=='undefined' && BOSSART.includes(code);
   const o = document.createElement('div'); o.id = 'bossdown';
   o.innerHTML = pxui(`${art?`<div class="bdwin"><div class="bdart bart-${code}"></div></div>`:''}<div class="bdban"><b>「${esc(name||'')}」 격파!</b></div>`);
-  document.body.appendChild(o); requestAnimationFrame(()=>o.classList.add('s1'));
-  const T = [setTimeout(()=>{ o.classList.add('s2'); sfx('fail'); }, 700), setTimeout(()=>o.classList.add('s3'), 1150), setTimeout(()=>{ o.classList.add('s4'); if (!(S && endingActive())) o.classList.add('s4bg'); }, 2350)];   // 엔딩이 이어지면 어두운 채로 넘어감
-  const end = () => { T.forEach(clearTimeout); clearTimeout(T.e); o.remove(); ENDHOLD = 0; if (S && endingActive()) ENDV.t0 = performance.now() - 1300; if (S) render(); };   // 엔딩은 페이드 없이 바로(밝아졌다 어두워지지 않게)
-  T.e = setTimeout(end, 2800); o.addEventListener('click', end);   // 클릭하면 건너뜀
+  document.body.appendChild(o);
+  const T = [setTimeout(()=>o.classList.add('s1'), F0 + 16), setTimeout(()=>{ o.classList.add('s2'); sfx('fail'); }, F0 + 700), setTimeout(()=>o.classList.add('s3'), F0 + 1150), setTimeout(()=>{ o.classList.add('s4'); if (!(S && endingActive())) o.classList.add('s4bg'); }, F0 + 2350)];   // 엔딩이 이어지면 어두운 채로 넘어감
+  const end = () => { T.forEach(clearTimeout); clearTimeout(T.e); o.remove(); fall.stop = true; ENDHOLD = 0; if (S && endingActive()) ENDV.t0 = performance.now() - 1300; if (S) render(); };   // 엔딩은 페이드 없이 바로(밝아졌다 어두워지지 않게)
+  T.e = setTimeout(end, F0 + 2800); o.addEventListener('click', end);   // 클릭하면 건너뜀
 }
 function loseFx(msg){
   if (window.__noFx) return;
@@ -6506,7 +6518,7 @@ function centerHTML(){
   const st = slotState('m');
   return `<div class="center">${guideHTML()}
     <div class="boardwrap"><div class="cross">${slots}
-      <div class="slot m${bossHurt()}">${masterHTML({cls:st, key:S.phase==='final'?'F5':'', rib:RIB[st], attrs:'data-act="master"'})}</div></div>
+      <div class="slot m${bossHurt()}" style="--bt:${-(Date.now()%1000)}ms">${masterHTML({cls:st, key:S.phase==='final'?'F5':'', rib:RIB[st], attrs:'data-act="master"'})}</div></div>
       ${typeof feedHTML==='function'?feedHTML():''}</div></div>`;
 }
 var LOGOPEN = false;
@@ -6759,7 +6771,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>탐험 수첩</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.38.1.1</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.39.0.0</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6782,7 +6794,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.38.1.1</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.39.0.0</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6857,7 +6869,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.38.1.1</div>
+    <div class="credit">Rev. 1.39.0.0</div>
   </div>`;
 }
 
@@ -8111,14 +8123,12 @@ const TFX = (()=>{
    // 회복: 회복음 세 번(0, 70, 140ms)에 맞춰 초록 고리가 퍼지고 십자가 떠오름
    '회복':(t)=>{for(let j=0;j<3;j++){const s=(t-j*70)/230;if(s<0||s>=1)continue;const R=1+out(s)*(6+j*2);band((q,d,m,h,x,y)=>{const v=R*(m>.9?.9:1);if(Math.abs(d-v)<1.5*(1-s)+.4&&(s<.55||B4[(y&3)*4+(x&3)]>s-.35))px(x,y,d>v?2:j===2?4:3)})}
       for(let i=0;i<15;i++){const s=(t-(i%3)*70-i*6)/310;if(s<0||s>=1)continue;const p=PT(i,3+3*rnd(i,3),4),y=p[1]+2-s*9,r=s<.7?2:1;for(let k=-r;k<=r;k++){px(p[0]+k,y,k?2:4);px(p[0],y+k,k?2:4)}px(p[0]+r,y,3)}},
-   // 방어: 얇은 방패 조각이 맞물리고 빛이 한 번 훑음
-   '방어':(t)=>{const g=out(t/60),f=1-E((t-200)/150);if(f<=0)return;const L=E((t-30)/200)*1.3;band((q,d,m,h,x,y)=>{const u=q/9,i=Math.floor(u),v=(u-i-.5)*2,z=(4.2-Math.max(0,Math.abs(v)-.45)*4.5)*g;if(d>z||Math.abs(v)>.9)return;if(f<1&&B4[(y&3)*4+(x&3)]>f)return;px(x,y,Math.abs(q/G.per-L)<.04?4:d>z-1.1?2:d<1.3?0:1)})},
    // 벌레: 거미줄 모양 실이 테두리에 걸리고 날갯짓 같은 잔상이 떪
    '벌레':(t,e,go)=>{if(e<=0)return;for(const h of[0,1]){const N=12;for(let i=0;i<N;i++){const a=i/N,b=(i+1)/N;if(a>go)break;const d1=(i&1?9:4),z=pt(h,G.per*a,1),y=pt(h,G.per*a,d1*e+1);line(z[0],z[1],y[0],y[1],1);for(const r of[.4,.95]){let o=null;for(let u=0;u<=1.01;u+=.125){const p=pt(h,G.per*(a+(b-a)*u),1+(d1*(1-u)+(i&1?4:9)*u)*r*e-Math.sin(u*PI)*2.4*r);if(o)line(o[0],o[1],p[0],p[1],r>.5?3:2);o=p}}}}
       parts(12,60,18,220,(i,s)=>{const p=PT(i,6+3*rnd(i,3)),f=Math.floor(t/35)&1;px(p[0],p[1],4);for(let j=1;j<4;j++){px(p[0]-j,p[1]-(f?j:-1),3);px(p[0]+j,p[1]-(f?j:-1),3)}})(t)}
   };
   function frame(cx,tag,t,g){W=cx.canvas.width;H=cx.canvas.height;const im=cx.createImageData(W,H);D=im.data;P=(PAL[tag]||PAL['노말']).split(' ').map(hx);G=Object.assign({x0:g.ox,y0:g.oy,x1:g.ox+g.cw-1,y1:g.oy+g.ch-1,cx:g.ox+(g.cw-1)/2,per:g.cw+g.ch},g);if(t>=0&&t<LEN)(S[tag]||S['노말'])(t,out(t/110)*(1-E((t-300)/170)),out(t/200)*1.12);cx.putImageData(im,0,0)}
-  return {LEN,TAGS:Object.keys(S),frame};
+  return {LEN,PAL,TAGS:Object.keys(S),frame};
 })();
 // tag: 카드 타입, el: 카드가 들어 있는 요소, k: 세기(1보다 작으면 칸을 작게 해서 얇게)
 function typeFx(tag, el, k){
@@ -8205,20 +8215,105 @@ const FX={
    if(t>170){const u1=cl(t,170,430)**1.25,u0=cl(t,300,540);const Q=[];for(let u=u0;u<u1;u+=.006){const p=path(b,h,u,0);Q.push([p[0]+Math.sin(u*70+t/14),p[1]+Math.sin(u*50+t/11)*1.4,(1.2+4.2*Math.max(0,1-(u1-u)*1.5))*(1-cl(t,470,560))])}tube(Q,[[1.25,0],[1,1],[.66,2],[.34,3]]);Q.forEach((q,n)=>{if(n%6===0)px(q[0]+3,q[1]-q[2]-2-3*rnd(n,(t/60)|0),n%12?2:3)});if(t<440){const p=path(b,h,u1,0);disc(p[0],p[1],6,2,1);disc(p[0],p[1],4,3);disc(p[0],p[1],2.4,4)}}
    if(t>420){const k=cl(t,420,780),q=1-k;box(h,t,(x,y,d)=>{const n=(3+7*Math.abs(Math.sin((x+y*.3)*.45+t/36)))*q*(y<h.y-h.h/2?1.2:.75);if(d<n)px(x,y,d<n*.3?4:d<n*.55?3:d<n*.8?2:1)});for(let i=0;i<34;i++){const an=rnd(i,1)*6.28,v=12+36*rnd(i,2);px(h.x+Math.cos(an)*(h.w*.45+v*k*.6),h.y+Math.sin(an)*(h.h*.4+v*k)-14*k,k<.4?4:k<.7?3:2)}}}}
 };
+window.BFX={FX,PAL,px,disc,line,path,tube,edge,box,rnd,out,cl,set:(g,w,h,p)=>{cx=g;W=w;H=h;P=p}};
 const SFXT={'BOS-001':'물','BOS-002':'강철','BOS-003':'악','BOS-004':'땅','BOS-005':'드래곤','BOS-006':'불꽃'};
-window.bossAtkFx=code=>{
+// mode 0 그대로 맞음, 1 모두 막음(파란 줄 앞에서 튕겨 흩어짐), 2 일부만 막음(줄이 끊어지고 약해진 공격이 통과)
+window.bossAtkFx=(code,mode)=>{
   const F=FX[code],be=document.querySelector('.cross .slot.m .card'),he=document.querySelector('.status .sg.who');if(window.__noFx||!F||!be||!he)return Promise.resolve();
   const z=Math.max(2,Math.min(8,Math.round(lH()/270))),R=e=>{const r=lr(e);return{x:(r.left+r.width/2)/z,y:(r.top+r.height/2)/z,w:r.width/z,h:r.height/z}},b=R(be),h=R(he),c=document.createElement('canvas');
   c.className='bossatk';c.width=Math.ceil(lW()/z);c.height=Math.ceil(lH()/z);c.style.cssText=`position:fixed;left:0;top:0;width:${c.width*z}px;height:${c.height*z}px;z-index:70;pointer-events:none;image-rendering:pixelated`;document.body.appendChild(c);
-  const g=c.getContext('2d'),t0=performance.now();
+  const g=c.getContext('2d'),t0=performance.now(),T=F.hit,sx=h.x+h.w/2+3;bossBusy(760);if(mode)lineHold(1100);
   const L=F.slam?[{transform:'none'},{transform:'perspective(800px) translate3d(0,-46px,120px) rotateX(24deg)',offset:.2},{transform:'perspective(800px) translate3d(0,14px,-30px) rotateX(-16deg)',offset:.32},{transform:'none'}]:F.dash?[{transform:'none'},{transform:'perspective(800px) translate3d(40px,8px,-60px) rotateY(18deg)',offset:.12},{transform:'perspective(800px) translate3d(-74px,-22px,150px) rotateY(-20deg)',offset:.3},{transform:'none',offset:.75},{transform:'none'}]:[{transform:'none'},{transform:'perspective(800px) translate3d(0,12px,-80px) rotateX(-14deg)',offset:.14},{transform:'perspective(800px) translate3d(-12px,-24px,130px) rotateX(18deg) rotateY(-9deg)',offset:.34},{transform:'none',offset:.8},{transform:'none'}],
    K=[{transform:'none'},{transform:'perspective(600px) translate3d(-10px,4px,-70px) rotateX(-22deg) rotateY(10deg)',offset:.2},{transform:'perspective(600px) translate3d(4px,0,20px) rotateX(9deg) rotateY(-5deg)',offset:.5},{transform:'none'}];
+  const K2=[{transform:'none'},{transform:'perspective(600px) translate3d(-5px,2px,-30px) rotateX(-10deg)',offset:.25},{transform:'none'}];
   // 도중에 화면을 다시 그려도 이어지도록, 새로 생긴 칸에는 지난 시간만큼 앞당겨 다시 건다
   const move=(sel,key,kf,ms,at,t)=>{const e=document.querySelector(sel);if(!e||e['__'+key]===t0||t<at||t>at+ms)return;e['__'+key]=t0;const a=e.animate(kf,{duration:ms,easing:'ease-out'});a.currentTime=t-at;if(key==='ba'){e.style.zIndex=40;a.onfinish=()=>{e.style.zIndex=''}}};
   setTimeout(()=>{try{SND.play('hit_'+SFXT[code])}catch(e){}},F.go);
-  const st=()=>{const t=performance.now()-t0;if(t>=790||!document.querySelector('.status .sg.who')){c.remove();return}move('.cross .slot.m','ba',L,760,0,t);move('.status .sg.who','hk',K,380,F.hit,t);cx=g;W=c.width;H=c.height;P=PAL[F.c];cx.clearRect(0,0,W,H);F.d(t,b,h);requestAnimationFrame(st)};st();
+  const st=()=>{const t=performance.now()-t0;if(t>=(mode?T+480:790)||!document.querySelector('.status .sg.who')){c.remove();return}move('.cross .slot.m','ba',L,760,0,t);if(mode!==1)move('.status .sg.who','hk',mode?K2:K,mode?300:380,T+(mode?100:0),t);cx=g;W=c.width;H=c.height;P=PAL[F.c];cx.clearRect(0,0,W,H);
+    if(!mode)F.d(t,b,h);else{if(t<T+170){g.save();g.beginPath();g.rect(sx+3,0,W,H);g.clip();F.d(Math.min(t,T+Math.max(0,t-T)*.25),b,h);g.restore()}
+     if(t>T){const s=cl(t,T,T+400);if(s<1)for(let i=0;i<(mode>1?26:46);i++){const a=-.5+1.5*rnd(i,1),v=22+46*rnd(i,2);disc(sx+4+Math.cos(a)*v*out(s)*1.5,h.y+h.h*.35+Math.sin(a)*v*s*.9+16*s*s,2.6*(1-s)+.3,i%3?2:3,4)}
+      if(mode>1&&t>T+60&&t<T+420){const u=cl(t,T+60,T+190);for(let i=0;i<22;i++){const x=sx-(4+h.w*.55*rnd(i,3))*u,y=h.y+(rnd(i,4)-.5)*h.h*1.5;if(!(Math.abs(x-h.x)<h.w/2&&Math.abs(y-h.y)<h.h/2))disc(x,y,1.6*(1-cl(t,T+190,T+420)),2,4)}}}
+     BFX.lineAt(t,h,T,210,mode>1,p=>{P=PAL[p]})}
+    requestAnimationFrame(st)};st();
   setTimeout(()=>c.remove(),1500);return sleep(F.hit);
 };
+})();
+
+// 1.39.0.0 상호작용 연출: 보스 ☠ 효과, 내 기술 적중, 방어 줄, 보스 소지품, 약화 휘청임, 격파 넘어짐. 그리기 도구는 bossatk.js의 BFX
+(function(){
+const {FX,PAL,px,disc,line,tube,edge,rnd,out,cl}=BFX;
+Object.assign(PAL,{amber:['#3a1c08','#8a4410','#d8842c','#ffc860','#fff2c0'],line:['#081a4c','#1440a8','#2c7cf0','#7cc0ff','#ffffff'],heal:['#0c2c1c','#187848','#40c870','#b0f8a0','#ffffff']});
+const q=s=>document.querySelector(s),BS='.cross .slot.m',play=n=>{try{SND.play(n)}catch(e){}};
+const P=(s,o)=>({transform:'perspective(800px) '+s,...(o!=null?{offset:o}:{})}),N={transform:'none'};
+let busyTo=0;   // 보스 카드가 움직이는 동안(다음 움직임은 끝난 뒤 시작)
+window.bossBusy=ms=>{busyTo=Math.max(busyTo,performance.now()+ms)};
+window.bossBusyLeft=()=>Math.max(0,busyTo-performance.now());
+const idle=()=>sleep(bossBusyLeft());
+// 그림판 하나를 띄워 ms 동안 그린다. mv: 카드 움직임 목록 [찾는 함수, 키프레임, 길이, 시작, 옵션]. 도중에 화면을 다시 그려도 지난 시간부터 이어서 건다
+function run(ms,draw,mv,tick){
+  const z=Math.max(2,Math.min(8,Math.round(lH()/270))),c=document.createElement('canvas');c.className='bossatk';c.width=Math.ceil(lW()/z);c.height=Math.ceil(lH()/z);c.style.cssText=`position:fixed;left:0;top:0;width:${c.width*z}px;height:${c.height*z}px;z-index:70;pointer-events:none;image-rendering:pixelated`;document.body.appendChild(c);
+  const g=c.getContext('2d'),t0=performance.now(),setP=p=>BFX.set(g,c.width,c.height,Array.isArray(p)?p:PAL[p]),ctl={stop:false};
+  const st=()=>{const t=performance.now()-t0;if(ctl.stop||t>=ms||!q('.cross')){c.remove();return}
+    (mv||[]).forEach(([f,kf,d,at,o],i)=>{o=o||{};const e=f();if(!e||t<at||(!o.fill&&t>at+d))return;const k='__a'+i;if(e[k]===t0)return;e[k]=t0;if(o.origin)e.style.transformOrigin=o.origin;const a=e.animate(kf,{duration:d,easing:o.ease||'ease-out',fill:o.fill||'none'});a.currentTime=Math.min(t-at,d);if(!o.flat){e.style.zIndex=40;if(!o.fill)a.onfinish=()=>{e.style.zIndex='';e.style.transformOrigin=''}}});
+    if(tick)tick(t);g.clearRect(0,0,c.width,c.height);if(draw)draw(t,setP,g,c);requestAnimationFrame(st)};st();setTimeout(()=>c.remove(),ms+800);return ctl}
+const zz=()=>Math.max(2,Math.min(8,Math.round(lH()/270)));
+const R=e=>{const z=zz(),r=lr(e);return{x:(r.left+r.width/2)/z,y:(r.top+r.height/2)/z,w:r.width/z,h:r.height/z}};
+const SB=()=>q(BS),card=()=>q(BS+' .card'),slotEl=i=>document.querySelectorAll('.cross .slot:not(.m)')[i];
+// 카드 둘레에서만 피어오르는 기운(글자는 덮지 않음)
+const aura=(b,t,k,n=8,c=[1,2,3])=>{const M=Math.round(2*(b.w+b.h));for(let i=0;i<M;i++){const e=edge(b,i/M),v=.5+.28*Math.sin(i*.42+t/70)+.22*Math.sin(i*.97-t/47),m=n*(.25+v*v*1.1)*k*(e[3]>0?.55:e[3]<0?1:.42);for(let r=1;r<=m;r++){const f=r/m;if(f>.7&&((i+r)&1))continue;px(e[0]+e[2]*r,e[1]+e[3]*r-(e[3]?0:r*.7),f<.3?c[2]:f<.65?c[1]:c[0])}}};
+const healPart=(b,t,s0,len)=>{const k=out(cl(t,s0,s0+130))*(1-cl(t,s0+len*.55,s0+len));if(k<=0)return;aura(b,t,k,7);for(let i=0;i<12;i++){const s=cl(t,s0+20+i*len*.03,s0+len*.7+i*len*.03);if(s<=0||s>=1)continue;const x=b.x+(i%2?1:-1)*(b.w/2+5+6*rnd(i,1)),y=b.y+b.h*.4-s*b.h*.7*rnd(i,2)-10*s;for(let j=-2;j<=2;j++){px(x+j,y,3);px(x,y+j,3)}}};
+// 파란 줄: HP 칸 둘레를 감쌈. T는 부딪히는 시각, part면 조각나 끊어짐
+const lineAt=(t,h,T,lead,part,setP)=>{setP('line');const a=out(cl(t,T-lead,T-lead*.24)),br=part?cl(t,T+40,T+330):0,fd=part?1-cl(t,T+200,T+330):1-cl(t,T+300,T+460);if(a<=0||fd<=0)return;
+  const hit=t>=T?Math.exp(-(t-T)/110):0,ring=(d,w,c,f)=>{const r={x:h.x,y:h.y,w:h.w+d*2,h:h.h+d*2},M=Math.round(2*(r.w+r.h));for(let i=0;i<M;i++){const u=i/M,v=(u-.12+1)%1;if(Math.min(v,1-v)*2>a)continue;const e=edge(r,u);if(f<1&&((i*7+3)%10)/10>=f)continue;let ox=0,oy=0;if(br>0){const n=Math.floor(i/9);if(i%9>8-br*6)continue;ox=(rnd(n,1)-.3)*16*br;oy=(rnd(n,2)-.4)*14*br+9*br*br}for(let k=0;k<w;k++)px(e[0]+e[2]*k+ox,e[1]+e[3]*k+oy,typeof c==='function'?c(k):c)}};
+  ring(1,3,k=>hit>.45?(k===1?4:3):k===1?3:k?1:2,fd);if(t>T&&t<T+300){const s=cl(t,T,T+300);ring(4+9*out(s),1,s<.4?4:3,1-s*.8);if(!part)ring(2+5*out(s),1,2,1-s)}};
+BFX.lineAt=lineAt;
+let lineOff=0;window.lineHold=ms=>{lineOff=performance.now()+ms};
+// 일반 방어(보스 공격이 아닌 피해를 막을 때)
+window.lineFx=()=>{const e=q('.status .sg.who');if(window.__noFx||!e||performance.now()<lineOff)return;const h=R(e);run(560,(t,setP)=>lineAt(t,h,90,130,0,setP))};
+const itemEl=code=>{const i=S&&S.master?S.master.items.findIndex(x=>x.code===code):-1;return i<0?null:document.querySelectorAll(BS+' .itcol>span')[i]};
+const itemClone=e=>{const r=lr(e),w=document.createElement('div'),c=e.cloneNode(true),C=getComputedStyle(e),ic=c.firstElementChild,D=e.firstElementChild&&getComputedStyle(e.firstElementChild);for(const k of['background','border','width','height','boxSizing'])c.style[k]=C[k];c.style.display='grid';c.style.placeItems='center';c.style.padding=0;c.style.visibility='';if(ic)for(const k of['width','height','backgroundSize','margin'])ic.style[k]=D[k];
+  w.className='itfly';w.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:72;pointer-events:none`;w.appendChild(c);document.body.appendChild(w);return w};
+const A={
+ // 보스로라 ☠: 공개된 배고픔에서 기운을 빨아들여 회복
+ async eat(){await idle();if(!card())return;const cs=[...document.querySelectorAll('.status .hgr .chip.hg')].filter(e=>e.offsetWidth>0),b=R(card()),hs=cs.length?cs.map(R):[-30,-10,10,30].map(d=>({x:b.x+d,y:-6,w:14,h:4}));   // 도전 중에는 배고픔 칸이 가려져 있어 화면 위에서 내려옴
+  cs.forEach((e,i)=>e.animate([{transform:'none',filter:'none'},{transform:'translateY(3px) scale(.92)',filter:'brightness(1.8)',offset:.4},{transform:'none',filter:'none'}],{duration:420,delay:i*40}));
+  play('exhaust');setTimeout(()=>play('heal'),450);bossBusy(900);
+  run(950,(t,setP)=>{setP('amber');hs.forEach((h,j)=>{for(let i=0;i<26;i++){const u=cl(t,40+j*30+i*9,380+j*30+i*9);if(u<=0||u>=1)continue;const e=u*u,x=h.x+(rnd(i,j)-.5)*h.w*(1-e)+(b.x+(rnd(i,3)-.5)*b.w*.5-h.x)*e,y=h.y+4+(b.y-b.h/2-h.y-4)*Math.pow(e,.8)+Math.sin(u*9+i)*3*(1-u);disc(x,y,1.2+1.4*rnd(i,5),2,3);px(x+2,y-1,4);px(x-(b.x-h.x)*.02,y-2,1)}});setP('heal');healPart(b,t,430,500)},
+   [[SB,[N,P('scale(.97) rotateX(8deg)',.35),P('translate3d(0,-10px,90px) rotateX(-6deg)',.68),N],900,0]]);await sleep(450)},
+ // 보스 회복(다크라이 ☠): 초록 기운만 짧게
+ async heal(){await idle();if(!card())return;const b=R(card());play('heal');run(480,(t,setP)=>{setP('heal');healPart(b,t,0,470)});await sleep(120)},
+ // 다크라이 ☠: 그림자가 카드 아래 바닥으로 흘러가 악몽 카드를 깨움
+ async nightmare(n){await idle();const e0=slotEl(n),k0=e0&&e0.querySelector('.card');if(!card()||!k0)return;const b=R(card()),h=R(k0);play('hit_악');bossBusy(620);
+  run(1000,(t,setP)=>{setP('dark');const yb=b.y+b.h/2+6,u1=out(cl(t,60,400)),u0=cl(t,330,560);for(let j=0;j<4;j++){const Q=[];for(let u=u0;u<u1;u+=.008)Q.push([b.x+(j-1.5)*8+(h.x-b.x)*u,yb+2+(j-1.5)*2+Math.sin(u*14+j*1.7-t/55)*3,2.4-j*.2]);tube(Q,[[1.5,1],[1,0],[.35,2,0,-1]]);Q.forEach((p,i)=>{if((i+j*3)%11===0)px(p[0],p[1]-3,3)})}
+    const k=out(cl(t,370,520))*(1-cl(t,740,980));if(k>0){aura(h,t,k,9,[0,1,3]);for(let i=0;i<20;i++){const s=(t/420+rnd(i))%1,e=edge(h,rnd(i,2)),d=12*(1-s);px(e[0]+e[2]*d,e[1]+e[3]*d,s<.5?3:4)}}},
+   [[SB,[N,P('translate3d(0,8px,60px) rotateX(-12deg)',.3),N],620,0],[()=>slotEl(n),[N,P('translate3d(0,-8px,110px) rotateX(10deg) rotateY(-8deg)',.3),P('translate3d(3px,0,30px) rotateY(5deg)',.55),N],560,380]]);await sleep(390);play('bad')},
+ // 보만다 ☠: 카드가 달아오르며 떨고 불길이 솟음
+ async rage(){await idle();if(!card())return;const b=R(card()),sh=[N];for(let i=1;i<14;i++)sh.push({transform:`perspective(800px) translate3d(${i%2?3:-3}px,${-i*.5}px,${i*7}px)`,offset:i/18});sh.push(P('translate3d(0,-10px,130px) rotateX(12deg)',.8),N);play('hit_불꽃');bossBusy(820);
+  run(1050,(t,setP)=>{setP('fire');const k=t<640?cl(t,0,640)*.75:1.25*(1-cl(t,700,1040));aura(b,t,k,13);for(let i=0;i<26;i++){const s=(t/520+rnd(i))%1;if(k>.2)px(b.x+(rnd(i,1)-.5)*b.w*1.15,b.y-b.h/2-3-s*20*k,s<.4?4:s<.7?3:2)}},
+   [[SB,sh,820,0,{ease:'linear'}],[card,[{filter:'none'},{filter:'sepia(.55) saturate(2.6) hue-rotate(-38deg) brightness(.95)',offset:.72},{filter:'none'}],1000,0,{flat:1}]]);await sleep(640);play('bad')},
+ // 내 기술이 보스에게: 패 쪽에서 타입 색 기운이 솟아 부딪힘(카드가 밀리는 것은 hitEl). lv 1~3
+ async hit(lv,tag){await idle();if(!card())return;const b=R(card()),y0=b.y+b.h/2+38,k=[0,.55,1,1.45][lv],T=200,ms=[0,360,480,620][lv],pal=(TFX.PAL[tag]||TFX.PAL['노말']).split(' ');
+  run(T+ms,(t,setP)=>{setP(pal);const yb=b.y+b.h/2,u1=out(cl(t,0,T)),u0=cl(t,T*.7,T+90),w=2+2.2*k;if(u0<1){const Q=[];for(let u=u0;u<=u1;u+=.02)Q.push([b.x+Math.sin(u*7+t/30)*3*k,y0+(yb+2-y0)*u,w*(.3+.7*(u-u0)/(u1-u0+.01))]);tube(Q,[[1.3,0],[1,1],[.66,2],[.34,4]])}
+    if(t>T){const s=(t-T)/ms,p=1-s;for(let i=0;i<14+26*k;i++){const a=Math.PI*rnd(i,1),v=(10+24*rnd(i,2))*k;if(p>.1)disc(b.x+Math.cos(a)*(v*out(s)+b.w*.3*rnd(i,4)),yb+3+Math.sin(a)*v*.5*out(s),(1+1.3*k)*p,i%3?2:3,4)}
+     if(lv>2)for(let i=0;i<9;i++){const a=Math.PI*(1.08+.84*i/8),x=b.x+Math.cos(a)*(b.w*.62+20*out(s)),y=b.y+Math.sin(a)*(b.h*.56+18*out(s));if(p>.25&&y>33)line(x,y,x+Math.cos(a)*9*p,y+Math.sin(a)*9*p,4)}}});await sleep(T)},
+ // 보스 소지품: 얻으면 날아와 붙고, 제거하면 튕겨 나감
+ async itemGet(code){for(let i=0;i<16&&!itemEl(code);i++)await sleep(30);   // 참가자는 화면 상태가 조금 늦게 옴
+  const e=itemEl(code);if(!e||!card())return;const h=R(e),w=itemClone(e),T=380;play('select');w.animate([{transform:'translate(190px,-210px) scale(1.7) rotate(-200deg)'},{transform:'translate(70px,-150px) scale(1.6) rotate(-70deg)',offset:.45},{transform:'none'}],{duration:T,easing:'ease-in',fill:'forwards'});bossBusy(T+380);
+  let done=0;const show=()=>{if(done)return;done=1;w.remove();document.querySelectorAll(BS+' .itcol>span').forEach(x=>x.style.visibility='')};setTimeout(show,T+60);
+  run(T+390,(t,setP)=>{ring1(t,T,h,'dark',setP)},[[SB,[N,P('translate3d(-6px,4px,-60px) rotateY(16deg)',.25),P('rotateY(-6deg)',.6),N],380,T]],t=>{if(t<T){const x=itemEl(code);if(x)x.style.visibility='hidden'}else show()});await sleep(T);play('bad')},
+ async itemLose(code){const e=itemEl(code);if(!e||!card())return;const h=R(e),w=itemClone(e);play('good');w.animate([{transform:'none'},{transform:'translate(46px,-120px) scale(1.35) rotate(150deg)',offset:.35},{transform:'translate(120px,70px) scale(1) rotate(420deg)',opacity:1,offset:.85},{transform:'translate(130px,130px) scale(.8) rotate(480deg)',opacity:0}],{duration:680,easing:'linear',fill:'forwards'});setTimeout(()=>w.remove(),680);bossBusy(420);
+  run(440,(t,setP)=>ring1(t,0,h,'amber',setP),[[SB,[N,P('translate3d(5px,0,-50px) rotateY(-15deg)',.3),P('rotateY(5deg)',.65),N],420,0]])}
+};
+const ring1=(t,a,h,pal,setP)=>{setP(pal);const s=cl(t,a,a+300);if(t>=a&&s<1)for(let i=0;i<22;i++){const an=i/22*6.283,r=5+14*out(s);disc(h.x+Math.cos(an)*r,h.y+Math.sin(an)*r,1.5*(1-s)+.3,3,4)}};
+// 이름으로 부르는 연출(NET_FX로 참가자도 재생)
+window.actFx=(n,...a)=>window.__noFx||!A[n]?Promise.resolve():A[n](...a);
+// 진행도 80%를 넘는 순간 한 번 크게 휘청임(hitEl에서 각자 화면이 부름)
+let stagT=-1e9;
+window.staggerFx=at=>{if(window.__noFx||!SB()||performance.now()-stagT<900)return;stagT=performance.now();bossBusy(at+700);setTimeout(()=>play('hit'),at);run(at+720,null,[[SB,[N,P('translate3d(-14px,10px,-60px) rotate(-6deg)',.25),P('translate3d(12px,8px,-20px) rotate(5deg)',.55),N],700,at,{origin:'50% 100%'}]])};
+// 격파: 잠깐 멈춘 뒤 카드가 뒤로 넘어감. 격파 연출이 끝날 때까지 쓰러진 채로 둠
+window.bossFallFx=ms=>{if(!card())return{};const b=R(card());play('hit');setTimeout(()=>play('hit_땅'),720);
+  return run(ms,(t,setP)=>{if(t>1100)return;setP('sand');const yb=b.y+b.h/2,s=cl(t,700,1080);if(t>700)for(let i=0;i<50;i++){const x=b.x+(i%2?1:-1)*(b.w*.3+(12+34*rnd(i,1))*out(s)),y=yb-1-rnd(i,2)*11*Math.sin(s*3.1);disc(x,y,(1.2+2.4*rnd(i,3))*(1-s)+.3,2,3)}setP('fire');if(t<190)aura(b,t,1.1,9,[2,3,4])},
+   [[SB,[P('translate3d(0,-6px,-30px) rotateX(6deg)'),P('translate3d(0,-6px,-30px) rotateX(6deg)',.2),P('translate3d(0,-4px,0) rotateX(-9deg)',.42),P('translate3d(0,0,-60px) rotateX(88deg)',.97),{transform:'perspective(800px) translate3d(0,0,-60px) rotateX(90deg)',opacity:0}],760,0,{ease:'linear',fill:'forwards',origin:'50% 100%'}],[card,[{filter:'brightness(2.1) contrast(.7)'},{filter:'brightness(2.1) contrast(.7)',offset:.6},{filter:'none'}],250,0,{flat:1}]])};
 })();
 
 /* =================== 1.34.5.0 부적 발동 연출(A안): 기울인 띠 안에 타입 풍경, 왼쪽에 탐험대원, 오른쪽에 부적 그림 ===================
