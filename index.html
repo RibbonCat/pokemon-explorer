@@ -3244,7 +3244,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.39.2.1';
+const GAME_VER = '1.39.2.2';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -6776,7 +6776,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>탐험 수첩</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.39.2.1</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.39.2.2</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6799,7 +6799,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.39.2.1</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.39.2.2</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6874,7 +6874,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.39.2.1</div>
+    <div class="credit">Rev. 1.39.2.2</div>
   </div>`;
 }
 
@@ -7581,11 +7581,14 @@ function dragMove(vx, vy){
   h += `<polygon points="10,0 -12,-13 -6,0 -12,13" fill="${col}" stroke="${stroke}" stroke-width="2.5" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${(1.9*k).toFixed(2)})"/>`;
   D.svg.innerHTML = h; D.svg.setAttribute('class', t ? (ok ? 'ok' : 'no') : '');
 }
-function dragAbort(){
-  const D = DRAG; if (!D) return; DRAG_EAT = Date.now();
-  if (D.g){ D.g.classList.remove('aim'); D.g.style.transition = 'transform .2s cubic-bezier(.3,1.4,.5,1)'; D.g.style.transform = `scale(${D.gs})`; }
-  const w = D.wrap; document.body.classList.remove('dragging'); dragUnmark(); ['svg','ret'].forEach(k => D[k] && D[k].remove()); DRAG = null;
-  setTimeout(() => w && w.remove(), 210);
+function dragAbort(){   // 1.39.2.2 복제 카드는 바로 지우고, 패의 카드 자체가 놓은 자리에서 제자리로 돌아감(두 장이 겹쳐 보이던 문제)
+  const D = DRAG; if (!D) return; DRAG_EAT = Date.now(); const a = D.g && lr(D.g), w0 = D.g && D.g.offsetWidth;
+  document.body.classList.remove('dragging'); dragUnmark(); ['svg','ret','wrap'].forEach(k => D[k] && D[k].remove()); DRAG = null;
+  const el = document.querySelector(`.hand .card[data-u="${D.u}"]`); if (!a || !el || window.__noFx) return;
+  const st = el.style, o = [st.transition, st.transform]; st.transition = 'none'; st.transform = 'none'; const b = lr(el); [st.transition, st.transform] = o;
+  const z = b.width/(el.offsetWidth||b.width) || 1, dx = (a.left + a.width/2 - b.left - b.width/2)/z, dy = (a.top + a.height/2 - b.top - b.height/2)/z, k = D.gs*w0/b.width;
+  st.zIndex = 31; el.animate([{transform:`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${(k*1.06).toFixed(3)})`}], {duration:190, easing:'cubic-bezier(.25,.8,.35,1)'});
+  setTimeout(() => { st.zIndex = ''; }, 150);
 }
 function dragImpact(tel, ok){
   const r = dRect(tel.getBoundingClientRect()), cx = r.left + r.width/2, cy = r.top + r.height/2;
