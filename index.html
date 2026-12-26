@@ -3244,7 +3244,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.39.2.0';
+const GAME_VER = '1.39.2.1';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -6776,7 +6776,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>탐험 수첩</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.39.2.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.39.2.1</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6799,7 +6799,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.39.2.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.39.2.1</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6874,7 +6874,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.39.2.0</div>
+    <div class="credit">Rev. 1.39.2.1</div>
   </div>`;
 }
 
@@ -8155,9 +8155,13 @@ function tiltStep(){ T3Q = 0; const o = T3; if (!o) return; if (!o.el.isConnecte
   const rest = performance.now() - o.t > 90, k = rest ? .3 : .34; o.rx += ((rest ? 0 : o.tx) - o.rx)*k; o.ry += ((rest ? 0 : o.ty) - o.ry)*k; const a = Math.hypot(o.rx, o.ry);
   if (rest && a < .35){ o.el.style.rotate = ''; o.pa.style.perspective = o.pa.style.perspectiveOrigin = ''; o.el.classList.remove('t3'); T3 = null; return; }   // 멈추면 보통 카드와 똑같은 상태로
   o.el.style.rotate = a < .05 ? '' : `${o.rx.toFixed(2)} ${o.ry.toFixed(2)} 0 ${a.toFixed(2)}deg`; o.el.classList.toggle('t3', !rest); T3Q = requestAnimationFrame(tiltStep); }
+// 1.39.2.1 펼치기, 뽑기, 맞기 연출이 도는 동안만 기울이지 않음. 끝났는데 다음 화면 갱신까지 남아 있는 표시는 지움(새로 펼쳐진 카드가 기울지 않던 문제)
+function fxBusy(c){ const sl = c.closest('.slot'), K = ['deal','hitfx','hitfx2','failfx','drawn','introhand'], has = [c, sl].filter(x=>x && K.some(k=>x.classList.contains(k))); if (!has.length) return false;
+  if ([c, sl].some(x=>x && x.getAnimations().some(a=>{ const t = a.effect.getComputedTiming(); return a.playState!=='finished' && isFinite(t.endTime) && a.animationName; }))) return true;
+  has.forEach(x=>{ x.classList.remove(...K, 'hl1', 'hl3'); x.style.animationDelay = ''; }); return false; }
 document.addEventListener('pointermove', e=>{
   if (e.pointerType!=='mouse' || window.__noFx) return;
-  const c = S && !e.buttons && !INTRO && !topModal() && !zoomOpen() && e.target.closest && e.target.closest('.hand .card,.cross .slot .card'), ok = c && !c.classList.contains('dragghost') && !c.closest('.deal,.hitfx,.hitfx2,.failfx') && !c.matches('.drawn,.introhand');
+  const c = S && !e.buttons && !INTRO && !topModal() && !zoomOpen() && e.target.closest && e.target.closest('.hand .card,.cross .slot .card'), ok = c && !c.classList.contains('dragghost') && !fxBusy(c);
   if (!ok){ tiltOff(); return; } if (T3 && T3.el!==c) tiltOff();
   const r = c.getBoundingClientRect(), x = Math.max(0, Math.min(1, (e.clientX-r.left)/r.width)), y = Math.max(0, Math.min(1, (e.clientY-r.top)/r.height));
   if (!T3){ const pa = c.parentElement, q = pa.getBoundingClientRect(), z = appScale(); T3 = {el:c, pa, rx:0, ry:0}; pa.style.perspective = '900px'; pa.style.perspectiveOrigin = `${((r.left+r.width/2-q.left)/z).toFixed(0)}px ${((r.top+r.height/2-q.top)/z).toFixed(0)}px`; }
@@ -8304,7 +8308,7 @@ const A={
      if(lv>2)for(let i=0;i<9;i++){const a=Math.PI*(1.08+.84*i/8),x=b.x+Math.cos(a)*(b.w*.62+20*out(s)),y=b.y+Math.sin(a)*(b.h*.56+18*out(s));if(p>.25&&y>33)line(x,y,x+Math.cos(a)*9*p,y+Math.sin(a)*9*p,4)}}});await sleep(T)},
  // 보스 소지품: 얻으면 날아와 붙고, 제거하면 튕겨 나감
  async itemGet(code){const u=U();for(let i=0;i<16&&!itemEl(code);i++)await sleep(30);   // 참가자는 화면 상태가 조금 늦게 옴
-  const e=itemEl(code);if(!e||!card())return;say('get',code);const h=R(e),w=itemClone(e),T=380;play('select');w.animate([{transform:`translate(${190*u}px,${-210*u}px) scale(1.7) rotate(-200deg)`},{transform:`translate(${70*u}px,${-150*u}px) scale(1.6) rotate(-70deg)`,offset:.45},{transform:'none'}],{duration:T,easing:'ease-in',fill:'forwards'});bossBusy(T+380);
+  const e=itemEl(code);if(!e||!card())return;const h=R(e),w=itemClone(e),T=380;play('select');w.animate([{transform:`translate(${190*u}px,${-210*u}px) scale(1.7) rotate(-200deg)`},{transform:`translate(${70*u}px,${-150*u}px) scale(1.6) rotate(-70deg)`,offset:.45},{transform:'none'}],{duration:T,easing:'ease-in',fill:'forwards'});bossBusy(T+380);
   let done=0;const show=()=>{if(done)return;done=1;w.remove();document.querySelectorAll(BS+' .itcol>span').forEach(x=>x.style.visibility='')};setTimeout(show,T+60);
   run(T+390,(t,setP)=>{ring1(t,T,h,'dark',setP)},[[SB,[N,P('translate3d(-6px,4px,-60px) rotateY(16deg)',.25),P('rotateY(-6deg)',.6),N],380,T]],t=>{if(t<T){const x=itemEl(code);if(x)x.style.visibility='hidden'}else show()});await sleep(T);play('bad')},
  async itemLose(code){const u=U();const e=itemEl(code);if(!e||!card())return;say('lose',code);const h=R(e),w=itemClone(e);play('good');w.animate([{transform:'none'},{transform:`translate(${46*u}px,${-120*u}px) scale(1.35) rotate(150deg)`,offset:.35},{transform:`translate(${120*u}px,${70*u}px) scale(1) rotate(420deg)`,opacity:1,offset:.85},{transform:`translate(${130*u}px,${130*u}px) scale(.8) rotate(480deg)`,opacity:0}],{duration:680,easing:'linear',fill:'forwards'});setTimeout(()=>w.remove(),680);bossBusy(420);
@@ -8336,9 +8340,10 @@ Object.assign(A,{
 });
 // 1.39.2.0 보스 소지품 문구: 보스 카드 바로 아래 대화창에 한 글자씩. 이어서 나오면 앞 문구를 0.9초는 보여 준 뒤 바꿈
 const jong=w=>{const k=w.charCodeAt(w.length-1)-0xAC00;return k>=0&&k<11172?k%28:0},eun=w=>w+(jong(w)?'은':'는'),eul=w=>w+(jong(w)?'을':'를'),ro=w=>w+josaRo(w);
-const SAY={berry:(b,i)=>`${eun(b)} 지니고 있던 ${ro(i)} 체력을 회복했다!`,seed:(b,i)=>`${eun(b)} 지니고 있던 ${ro(i)} 되살아났다!`,heal:(b,i)=>`${eun(b)} ${ro(i)} 인해 조금 회복했다!`,hurt:b=>`${b}의 생명이 조금 깎였다!`,get:(b,i)=>`${eun(b)} ${eul(i)} 지니게 되었다!`,lose:(b,i)=>`${eun(b)} 지니고 있던 ${eul(i)} 잃었다!`};
+const SAY={   // 얻을 때는 보스 정체가 비공개라 문구를 넣지 않음
+ berry:(b,i)=>`${eun(b)} 지니고 있던 ${ro(i)} 체력을 회복했다!`,seed:(b,i)=>`${eun(b)} 지니고 있던 ${ro(i)} 되살아났다!`,heal:(b,i)=>`${eun(b)} ${ro(i)} 인해 조금 회복했다!`,hurt:b=>`${b}의 생명이 조금 깎였다!`,lose:(b,i)=>`${eun(b)} 지니고 있던 ${eul(i)} 잃었다!`};
 let sayQ=[],sayOn=null;
-const say=(k,code)=>{const it=DATA.bossItems.find(x=>x.code===code);if(!it||!S||!S.master)return;sayQ.push(SAY[k](S.master.def.name.split(' ').pop(),it.name));if(!sayOn)sayNext()};
+const say=(k,code)=>{if(!S||!S.master||!S.master.revealed)return;const it=DATA.bossItems.find(x=>x.code===code);if(!it||!S||!S.master)return;sayQ.push(SAY[k](S.master.def.name.split(' ').pop(),it.name));if(!sayOn)sayNext()};
 const sayNext=()=>{const t=sayQ.shift(),e=card();if(sayOn)sayOn.remove();sayOn=null;if(!t||!e)return;
   const d=document.createElement('div'),fs=Math.max(13,Math.round(24*U())),t0=performance.now();sayOn=d;d.className='bsay';d.style.fontSize=fs+'px';document.body.appendChild(d);
   const st=()=>{if(sayOn!==d)return;const p=performance.now()-t0;if(p>1700||(sayQ.length&&p>900)||!SB()){sayNext();return}
