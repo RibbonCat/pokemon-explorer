@@ -3242,7 +3242,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.39.0.0';
+const GAME_VER = '1.39.1.0';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -4796,12 +4796,13 @@ function countFail(){
 function heal(n, src){ const b=S.hp; S.hp = Math.min(S.hpStart, S.hp+n); if (S.hp>b) sfx('heal'); else if (n>0){ log(`${src}: HP가 가득 차 있어 회복하지 않음 (HP ${S.hp})`, 'sys'); return; } log(`${src}: HP ${S.hp-b} 회복 (HP ${S.hp})`, 'good'); }
 var BLOCKFX = null;   // 피해 감소 연출(팀 HP 옆에 「피해 감소」)
 function blockFx(n){ if (n>0) sfx('block'); if (n>0) BLOCKFX = {n:(BLOCKFX && Date.now()-BLOCKFX.t<300 ? BLOCKFX.n : 0) + n, t:Date.now()}; if (n>0 && typeof lineFx==='function' && !window.__noFx) lineFx(); }   // 1.39.0.0 막으면 HP 칸 둘레에 파란 줄
+const itemCode = nm => ((S.master.items||[]).find(x=>x.name===nm)||{}).code;
 function damage(n, src){
   if (n<=0) return;
   if (S.T && S.T.guard>0){ const a = Math.min(S.T.guard, n); S.T.guard -= a; n -= a; log(`${src}: 피해 ${a} 막음 (남은 막기 ${S.T.guard})`, 'good'); blockFx(a); if (n<=0) return; }
   if (S.T && S.T.endure && S.hp - n <= 0 && S.hp > 1){ n = S.hp - 1; S.T.endure = false; log(`${src}: 끝까지 버텼다! HP 1로 버팀`, 'good'); }   // 버티기(리오르)
   const hp0 = S.hp; S.hp = Math.max(0, S.hp-n); if (S.hp < hp0 && typeof hurtFx==='function') hurtFx();   // 1.20.52.5
-  if (S.master && S.master.progress>0 && S.hp<hp0) itemRules('shellBell').forEach(r=>{ S.master.progress = Math.max(0, S.master.progress - r.n); log(`☗ 「${r.src}」: 보스 진행도 -${r.n} (${S.master.progress})`, 'bad'); });   // 1.20.36.0 조개껍질방울
+  if (S.master && S.master.progress>0 && S.hp<hp0) itemRules('shellBell').forEach(r=>{ if (typeof actFx==='function' && !window.__noFx) actFx('blink', itemCode(r.src), 'heal', 150); S.master.progress = Math.max(0, S.master.progress - r.n); log(`☗ 「${r.src}」: 보스 진행도 -${r.n} (${S.master.progress})`, 'bad'); });   // 1.20.36.0 조개껍질방울
   sfx('damage'); if (hp0 > 3 && S.hp <= 3 && S.hp > 0 && !window.__noFx) setTimeout(()=>sfx('lowhp'), 420); log(`${src}: 피해 ${n} (HP ${S.hp})`, 'bad');
   if (S.stats){ const k = /불이익/.test(src)?'penalty':/불운/.test(src)?'dark':/배고픔|허기|굶주림/.test(src)||S.exhaustActive.some(c=>c.name===src)?'hunger':S.slots.some(x=>false)?'':/몬스터|이벤트/.test(src)?'event':'card'; S.stats.dmg = S.stats.dmg||{}; S.stats.dmg[k]=(S.stats.dmg[k]||0)+n; }
   if (S.hp<=0) lose('팀 HP가 0이 되었습니다. 탐험대가 쓰러졌습니다.');
@@ -5417,7 +5418,8 @@ async function resolveAttempt(){
   else { A.result.ok = true; log('이 도전은 이미 처리되었습니다.','sys'); }
   if (S.stats.byType && S.stats.byType[_ty]) S.stats.byType[_ty].dmg += Math.max(0, _hpB - S.hp);
   if (tg.type==='master' && !over()) for (const r of itemRules('selfHurt')){   // 1.20.32.0 생명의구슬: 보스 도전이 끝날 때마다 보스 진행도 +n
-    S.master.progress += r.n; log(`☗ 「${r.src}」: 보스가 반동을 받았다, 보스 진행도 +${r.n} (${S.master.progress}/${effDiff(tg)})`, 'good');
+    if (typeof actFx==='function' && !window.__noFx){ await sleep(bossBusyLeft()); await actFx('blink', itemCode(r.src), 'hurt'); }
+    S.master.progress += r.n; if (!window.__noFx) render(); log(`☗ 「${r.src}」: 보스가 반동을 받았다, 보스 진행도 +${r.n} (${S.master.progress}/${effDiff(tg)})`, 'good');
     if (S.master.progress >= effDiff(tg)){ await complete(tg, false); break; } }
   for (const sx of S.seekers){ if (over()) break; if (sx.def.hook==='iceBody' && A.result && A.result.ok && alive && A.action && A.action.owner===sx.i && A.action.tag==='얼음' && S.hp < S.hpStart) heal(1, `특성 「${sx.def.ability_name}」`); }   // 1.22.0.0 아이스바디: 얼음 기술로 행동해 완료하면 회복 1
   for (const sx of S.seekers){ if (over()) break; if (sx.def.hook==='__none' && A.result && A.result.ok && alive && A.action && A.action.owner===sx.i && A.action.tag==='풀') await chlorophyllSwap(sx); }   // 엽록소: 풀 기술 행동으로 도전 완료 시 맞바꾸기
@@ -5430,9 +5432,10 @@ async function complete(tg, luck){
   if (tg.type==='master'){
     const k = S.master.items.findIndex(it => parseRules(it.rules).some(r=>r.k==='revive'));
     if (k>=0){
+      if (typeof actFx==='function' && !window.__noFx) await actFx('seed', S.master.items[k].code);
       const it = S.master.items.splice(k,1)[0]; const rv = parseRules(it.rules).find(r=>r.k==='revive');
       S.master.progress = 0; S.master.baseDiff = rv.n; S.stats.revived = (S.stats.revived||0) + 1;
-      log(`☗ 보스가 「${it.name}」(으)로 다시 일어섰다! 진행도 0, 기본 난이도 ${rv.n}`, 'bad'); render();
+      log(`☗ 보스가 「${it.name}」(으)로 다시 일어섰다! 진행도 0, 기본 난이도 ${rv.n}`, 'bad'); render(); if (typeof bossBusyLeft==='function' && !window.__noFx) await sleep(bossBusyLeft());   // 카드가 다 일어선 뒤 안내 창
       await modal({title:`☗ ${esc(S.master.def.name)}이(가) 버텨 냈다!`, html:`<p class="story">쓰러지기 직전, 보스가 「${esc(it.name)}」을(를) 사용했다!</p><p>보스의 진행도가 0이 되고, 기본 난이도가 <b>${rv.n}</b>이 됩니다. (다른 소지품 효과는 그대로)</p>`, buttons:[{label:'다시 도전',primary:true}]});
       return;
     }
@@ -5554,7 +5557,7 @@ async function endTurn(){
   S.T.used.forEach(c=>{ S.seekers[c.owner].discard.push(c); }); S.T.used = [];
   if (S.T.charm){ log(`${S.T.charm.name}: 도전을 시도하지 않아 미리 쓴 부적 효과가 사라졌습니다`, 'bad'); S.T.charm = null; }   // 1.32.0.0
   S.A = null; flushCharge();
-  if (S.phase==='final' && S.master) itemRules('turnRegen').forEach(r=>{ if (S.master.progress>0){ S.master.progress = Math.max(0, S.master.progress - r.n); log(`☗ 「${r.src}」: 보스가 회복했다, 보스 진행도 -${r.n} (${S.master.progress})`, 'bad'); } });   // 1.20.32.0 먹다남은음식
+  if (S.phase==='final' && S.master) itemRules('turnRegen').forEach(r=>{ if (S.master.progress>0){ if (typeof actFx==='function' && !window.__noFx) actFx('blink', itemCode(r.src), 'heal'); S.master.progress = Math.max(0, S.master.progress - r.n); log(`☗ 「${r.src}」: 보스가 회복했다, 보스 진행도 -${r.n} (${S.master.progress})`, 'bad'); } });   // 1.20.32.0 먹다남은음식
   if (S.phase==='delve') refill();
   if (over()){ render(); return; }
   { const q = S.T.endQ || []; if (q.length){ S.T.endQ = []; S.busy = true; render();   // 차례 종료 시 효과 (던전 카드를 다시 채운 뒤)
@@ -5734,8 +5737,8 @@ async function useReact(u){
 async function bossLowGuard(){
   const m = S.master; const d = effDiff({type:'master'}); const left = d - m.progress;
   { const ks = m.items.findIndex(it => parseRules(it.rules).some(r=>r.k==='sitrus'));   // 1.20.33.0 자뭉열매: 남은 진행도 50% 이하 → 진행도 -25% (올림, 1회)
-    if (ks>=0 && left>0 && left <= Math.ceil(d/2)){ const it = m.items.splice(ks,1)[0], q = Math.ceil(d/4); m.progress = Math.max(0, m.progress - q);
-      log(`☗ 보스가 「${it.name}」을(를) 먹었다! 보스 진행도 -${q} (${m.progress}/${d})`, 'bad'); return; } }
+    if (ks>=0 && left>0 && left <= Math.ceil(d/2)){ if (typeof actFx==='function' && !window.__noFx) await actFx('berry', m.items[ks].code); const it = m.items.splice(ks,1)[0], q = Math.ceil(d/4); m.progress = Math.max(0, m.progress - q);
+      log(`☗ 보스가 「${it.name}」을(를) 먹었다! 보스 진행도 -${q} (${m.progress}/${d})`, 'bad'); if (typeof bossBusyLeft==='function' && !window.__noFx){ render(); await sleep(bossBusyLeft()); } return; } }
   const k = m.items.findIndex(it => parseRules(it.rules).some(r=>r.k==='lowGuard'));
   if (k<0) return;
   const r = parseRules(m.items[k].rules).find(r=>r.k==='lowGuard'); const th = +r.f || 6;
@@ -6771,7 +6774,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>탐험 수첩</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.39.0.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.39.1.0</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6794,7 +6797,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.39.0.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.39.1.0</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6869,7 +6872,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.39.0.0</div>
+    <div class="credit">Rev. 1.39.1.0</div>
   </div>`;
 }
 
@@ -8271,7 +8274,8 @@ let lineOff=0;window.lineHold=ms=>{lineOff=performance.now()+ms};
 // 일반 방어(보스 공격이 아닌 피해를 막을 때)
 window.lineFx=()=>{const e=q('.status .sg.who');if(window.__noFx||!e||performance.now()<lineOff)return;const h=R(e);run(560,(t,setP)=>lineAt(t,h,90,130,0,setP))};
 const itemEl=code=>{const i=S&&S.master?S.master.items.findIndex(x=>x.code===code):-1;return i<0?null:document.querySelectorAll(BS+' .itcol>span')[i]};
-const itemClone=e=>{const r=lr(e),w=document.createElement('div'),c=e.cloneNode(true),C=getComputedStyle(e),ic=c.firstElementChild,D=e.firstElementChild&&getComputedStyle(e.firstElementChild);for(const k of['background','border','width','height','boxSizing'])c.style[k]=C[k];c.style.display='grid';c.style.placeItems='center';c.style.padding=0;c.style.visibility='';if(ic)for(const k of['width','height','backgroundSize','margin'])ic.style[k]=D[k];
+const U=()=>lH()/1080;   // 날아가는 거리의 화면 비율
+const itemClone=e=>{const r=lr(e),w=document.createElement('div'),c=e.cloneNode(true),C=getComputedStyle(e),ic=c.firstElementChild,D=e.firstElementChild&&getComputedStyle(e.firstElementChild);for(const k of['background','border','width','height','boxSizing'])c.style[k]=C[k];c.style.display='grid';c.style.placeItems='center';c.style.padding=0;c.style.visibility='';if(ic)for(const k of['width','height','backgroundSize','margin'])ic.style[k]=D[k];c.style.transformOrigin='0 0';c.style.transform=`scale(${r.width/(e.offsetWidth||r.width)})`;   // 줄여 보여 주는 화면(휴대폰)에서도 같은 크기
   w.className='itfly';w.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:72;pointer-events:none`;w.appendChild(c);document.body.appendChild(w);return w};
 const A={
  // 보스로라 ☠: 공개된 배고픔에서 기운을 빨아들여 회복
@@ -8297,14 +8301,37 @@ const A={
     if(t>T){const s=(t-T)/ms,p=1-s;for(let i=0;i<14+26*k;i++){const a=Math.PI*rnd(i,1),v=(10+24*rnd(i,2))*k;if(p>.1)disc(b.x+Math.cos(a)*(v*out(s)+b.w*.3*rnd(i,4)),yb+3+Math.sin(a)*v*.5*out(s),(1+1.3*k)*p,i%3?2:3,4)}
      if(lv>2)for(let i=0;i<9;i++){const a=Math.PI*(1.08+.84*i/8),x=b.x+Math.cos(a)*(b.w*.62+20*out(s)),y=b.y+Math.sin(a)*(b.h*.56+18*out(s));if(p>.25&&y>33)line(x,y,x+Math.cos(a)*9*p,y+Math.sin(a)*9*p,4)}}});await sleep(T)},
  // 보스 소지품: 얻으면 날아와 붙고, 제거하면 튕겨 나감
- async itemGet(code){for(let i=0;i<16&&!itemEl(code);i++)await sleep(30);   // 참가자는 화면 상태가 조금 늦게 옴
-  const e=itemEl(code);if(!e||!card())return;const h=R(e),w=itemClone(e),T=380;play('select');w.animate([{transform:'translate(190px,-210px) scale(1.7) rotate(-200deg)'},{transform:'translate(70px,-150px) scale(1.6) rotate(-70deg)',offset:.45},{transform:'none'}],{duration:T,easing:'ease-in',fill:'forwards'});bossBusy(T+380);
+ async itemGet(code){const u=U();for(let i=0;i<16&&!itemEl(code);i++)await sleep(30);   // 참가자는 화면 상태가 조금 늦게 옴
+  const e=itemEl(code);if(!e||!card())return;const h=R(e),w=itemClone(e),T=380;play('select');w.animate([{transform:`translate(${190*u}px,${-210*u}px) scale(1.7) rotate(-200deg)`},{transform:`translate(${70*u}px,${-150*u}px) scale(1.6) rotate(-70deg)`,offset:.45},{transform:'none'}],{duration:T,easing:'ease-in',fill:'forwards'});bossBusy(T+380);
   let done=0;const show=()=>{if(done)return;done=1;w.remove();document.querySelectorAll(BS+' .itcol>span').forEach(x=>x.style.visibility='')};setTimeout(show,T+60);
   run(T+390,(t,setP)=>{ring1(t,T,h,'dark',setP)},[[SB,[N,P('translate3d(-6px,4px,-60px) rotateY(16deg)',.25),P('rotateY(-6deg)',.6),N],380,T]],t=>{if(t<T){const x=itemEl(code);if(x)x.style.visibility='hidden'}else show()});await sleep(T);play('bad')},
- async itemLose(code){const e=itemEl(code);if(!e||!card())return;const h=R(e),w=itemClone(e);play('good');w.animate([{transform:'none'},{transform:'translate(46px,-120px) scale(1.35) rotate(150deg)',offset:.35},{transform:'translate(120px,70px) scale(1) rotate(420deg)',opacity:1,offset:.85},{transform:'translate(130px,130px) scale(.8) rotate(480deg)',opacity:0}],{duration:680,easing:'linear',fill:'forwards'});setTimeout(()=>w.remove(),680);bossBusy(420);
+ async itemLose(code){const u=U();const e=itemEl(code);if(!e||!card())return;const h=R(e),w=itemClone(e);play('good');w.animate([{transform:'none'},{transform:`translate(${46*u}px,${-120*u}px) scale(1.35) rotate(150deg)`,offset:.35},{transform:`translate(${120*u}px,${70*u}px) scale(1) rotate(420deg)`,opacity:1,offset:.85},{transform:`translate(${130*u}px,${130*u}px) scale(.8) rotate(480deg)`,opacity:0}],{duration:680,easing:'linear',fill:'forwards'});setTimeout(()=>w.remove(),680);bossBusy(420);
   run(440,(t,setP)=>ring1(t,0,h,'amber',setP),[[SB,[N,P('translate3d(5px,0,-50px) rotateY(-15deg)',.3),P('rotateY(5deg)',.65),N],420,0]])}
 };
 const ring1=(t,a,h,pal,setP)=>{setP(pal);const s=cl(t,a,a+300);if(t>=a&&s<1)for(let i=0;i<22;i++){const an=i/22*6.283,r=5+14*out(s);disc(h.x+Math.cos(an)*r,h.y+Math.sin(an)*r,1.5*(1-s)+.3,3,4)}};
+// 1.39.1.0 보스가 소지품을 쓸 때
+Object.assign(PAL,{gold:['#4a2c04','#b87810','#f0b830','#ffe88c','#ffffff'],red:['#3c0810','#a01c28','#f04848','#ffa090','#ffffff']});
+const rise=(w,h,b,kf,ms)=>{const z=zz(),dx=(b.x-h.x)*z,dy=(b.y-b.h/2-9-h.y)*z;return w.animate(kf(dx,dy),{duration:ms,easing:'linear',fill:'forwards'})};
+const hideIt=code=>{const x=itemEl(code);if(x&&x.style.visibility!=='hidden')x.style.visibility='hidden'};
+const rays=(x,y,t,k,n=10)=>{for(let i=0;i<n;i++){const a=i/n*6.283+t/700,r0=8,r1=8+(i%2?8:13)*k;for(let r=r0;r<r1;r++)if(r<r1*.7||(r&1))px(x+Math.cos(a)*r,y+Math.sin(a)*r,r<r0+3?4:r<r1*.7?3:2)}};
+Object.assign(A,{
+ // 자뭉열매: 떠올라 빛난 뒤 카드로 떨어지고 회복
+ async berry(code){await idle();const e=itemEl(code);if(!e||!card())return;bossBusy(980);const b=R(card()),h=R(e),w=itemClone(e);e.style.visibility='hidden';play('select');
+  rise(w,h,b,(x,y)=>[{transform:'none'},{transform:`translate(${x}px,${y-10*U()}px) scale(1.9)`,offset:.27},{transform:`translate(${x}px,${y}px) scale(1.7)`,offset:.62},{transform:`translate(${x}px,${y+44*U()}px) scale(.3)`,opacity:1,offset:.8},{transform:`translate(${x}px,${y+44*U()}px) scale(.1)`,opacity:0}],720);setTimeout(()=>w.remove(),720);
+  run(1080,(t,setP)=>{const y=b.y-b.h/2-9;if(t>170&&t<480){setP('gold');rays(b.x,y,t,out(cl(t,170,260))*(1-cl(t,420,480)))}setP('heal');healPart(b,t,560,500)},[[SB,[N,P('translate3d(0,6px,-50px) rotateX(10deg)',.3),P('translate3d(0,-8px,60px) rotateX(-5deg)',.65),N],440,540]],()=>hideIt(code));
+  await sleep(570);play('heal')},
+ // 부활의씨앗: 쓰러지던 카드 위로 씨앗이 떠올라 빛나고, 카드가 다시 일어남
+ async seed(code){await idle();const e=itemEl(code);if(!e||!card())return;bossBusy(1400);const b=R(card()),h=R(e),w=itemClone(e);e.style.visibility='hidden';play('hit');
+  rise(w,h,b,(x,y)=>[{transform:'none'},{transform:'none',offset:.12},{transform:`translate(${x}px,${y+52*U()}px) scale(1.4)`,offset:.32},{transform:`translate(${x}px,${y+30*U()}px) scale(2.1)`,offset:.66},{transform:`translate(${x}px,${y+150*U()}px) scale(.4)`,opacity:1,offset:.8},{transform:`translate(${x}px,${y+150*U()}px) scale(.1)`,opacity:0}],1000);setTimeout(()=>w.remove(),1000);setTimeout(()=>play('charge'),330);
+  run(1500,(t,setP)=>{const y=b.y-b.h/2-1;if(t>320&&t<720){setP('gold');rays(b.x,y,t,1.25*out(cl(t,320,460))*(1-cl(t,640,720)),14)}
+    if(t>780&&t<1150){setP('gold');const s=cl(t,780,1150),yb=b.y+b.h/2;for(let i=0;i<44;i++){const x=b.x+(rnd(i,1)-.5)*b.w*1.3,y0=yb-s*b.h*(.3+rnd(i,2)),o=Math.abs(x-b.x)<b.w/2;if(!o||t<860)disc(x,y0,1.6*(1-s)+.3,3,4)}}setP('heal');healPart(b,t,1070,430)},
+   [[SB,[N,P('translate3d(0,-4px,0) rotateX(-9deg)',.08),P('translate3d(0,0,-60px) rotateX(66deg)',.3),P('translate3d(0,0,-60px) rotateX(70deg)',.62),P('translate3d(0,-8px,30px) rotateX(-13deg)',.84),P('rotateX(4deg)',.93),N],1280,0,{ease:'linear',origin:'50% 100%'}]],()=>hideIt(code));
+  await sleep(830);play('heal')},
+ // 계속 갖고 있는 도구: 효과가 날 때 도구가 톡 튀며 반짝임. kind heal(보스 회복) / hurt(보스가 반동, 카드가 밀리는 것은 hitEl)
+ async blink(code,kind,wait){if(wait)await sleep(wait);const e=itemEl(code);if(!e||!card())return;const b=R(card()),h=R(e),f=()=>itemEl(code);play(kind==='heal'?'heal':'hit');
+  run(520,(t,setP)=>{setP(kind==='heal'?'heal':'red');const s=cl(t,60,340);if(s>0&&s<1)for(let i=0;i<18;i++){const an=i/18*6.283,r=6+9*out(s);disc(h.x+Math.cos(an)*r,h.y+Math.sin(an)*r,1.3*(1-s)+.3,3,4)}if(kind==='heal')aura(b,t,.55*out(cl(t,120,220))*(1-cl(t,320,510)),7);else aura(b,t,.7*out(cl(t,100,180))*(1-cl(t,260,460)),7,[1,2,3])},
+   [[f,[N,{transform:'translateY(-9px) scale(1.55)',offset:.35},{transform:'translateY(2px) scale(.94)',offset:.7},N],340,0]]);await sleep(140)}
+});
 // 이름으로 부르는 연출(NET_FX로 참가자도 재생)
 window.actFx=(n,...a)=>window.__noFx||!A[n]?Promise.resolve():A[n](...a);
 // 진행도 80%를 넘는 순간 한 번 크게 휘청임(hitEl에서 각자 화면이 부름)
