@@ -1381,7 +1381,7 @@ b.ct{font-weight:900;text-shadow:.6px 0 0 currentColor}
 .guide .aebar i{display:block;height:100%;width:100%;background:#ffd34d;transform-origin:left;animation:aebar linear forwards}
 @keyframes aebar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 /* 차례 전환 배너 */
-#turnban{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:80;opacity:0}
+#turnban{position:fixed;inset:0;padding-bottom:10vmin;box-sizing:border-box;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:80;opacity:0}
 #turnban.show{animation:tban 1.5s ease-out forwards}
 #turnban .tbx{background:rgba(8,21,27,.94);border:3px solid var(--sc);box-shadow:0 0 40px var(--sc);padding:16px 44px;text-align:center}
 #turnban .tbn{font-size:15px;color:var(--muted);font-weight:700}
@@ -2236,6 +2236,8 @@ body.touch .setup.pick .opts:not(.dopts) .ck small{display:none}body.touch #mill
 .card.t3>.gl3{opacity:1}.hand .card.sel>.sh3{--s3:18px}
 @media (hover:hover){ .hand .card:hover>.sh3,.cross .slot:hover .card>.sh3{--s3:24px} }
 @keyframes hit3{0%,100%{transform:none}16%{transform:perspective(760px) translateZ(-120px) rotateX(-17deg) rotateY(13deg)}42%{transform:perspective(760px) translateZ(26px) rotateX(8deg) rotateY(-6deg)}68%{transform:perspective(760px) translateZ(-14px) rotateX(-3deg) rotateY(2deg)}}
+/* 1.39.2.0 보스 소지품 문구 */
+.bsay{position:fixed;z-index:81;pointer-events:none;box-sizing:border-box;display:flex;align-items:center;width:31.6em;height:2.35em;padding:0 1em;white-space:nowrap;font-weight:800;color:#fff;background:#10222b;border:.125em solid #f4f0e0;box-shadow:inset 0 0 0 .125em #10222b,inset 0 0 0 .21em #5a8494,0 .17em 0 rgba(0,0,0,.55)}
 /* 1.39.0.0 보스가 밀리는 세기(hl1 약하게, 기본, hl3 세게)와 80% 이상일 때 기울어 숨쉬기 */
 .cross .slot.m.hitfx2{animation:hit3m .5s ease-out}.cross .slot.m.hitfx2.hl1{animation:hit3s .36s ease-out}.cross .slot.m.hitfx2.hl3{animation:hit3b .64s ease-out}
 @keyframes hit3s{0%,100%{transform:none}18%{transform:perspective(760px) translateZ(-72px) rotateX(-8deg) rotateY(5deg)}52%{transform:perspective(760px) translateZ(12px) rotateX(4deg) rotateY(-3deg)}}
@@ -3242,7 +3244,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.39.1.0';
+const GAME_VER = '1.39.2.0';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -6774,7 +6776,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>탐험 수첩</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.39.1.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.39.2.0</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6797,7 +6799,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.39.1.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.39.2.0</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6872,7 +6874,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.39.1.0</div>
+    <div class="credit">Rev. 1.39.2.0</div>
   </div>`;
 }
 
@@ -8302,10 +8304,10 @@ const A={
      if(lv>2)for(let i=0;i<9;i++){const a=Math.PI*(1.08+.84*i/8),x=b.x+Math.cos(a)*(b.w*.62+20*out(s)),y=b.y+Math.sin(a)*(b.h*.56+18*out(s));if(p>.25&&y>33)line(x,y,x+Math.cos(a)*9*p,y+Math.sin(a)*9*p,4)}}});await sleep(T)},
  // 보스 소지품: 얻으면 날아와 붙고, 제거하면 튕겨 나감
  async itemGet(code){const u=U();for(let i=0;i<16&&!itemEl(code);i++)await sleep(30);   // 참가자는 화면 상태가 조금 늦게 옴
-  const e=itemEl(code);if(!e||!card())return;const h=R(e),w=itemClone(e),T=380;play('select');w.animate([{transform:`translate(${190*u}px,${-210*u}px) scale(1.7) rotate(-200deg)`},{transform:`translate(${70*u}px,${-150*u}px) scale(1.6) rotate(-70deg)`,offset:.45},{transform:'none'}],{duration:T,easing:'ease-in',fill:'forwards'});bossBusy(T+380);
+  const e=itemEl(code);if(!e||!card())return;say('get',code);const h=R(e),w=itemClone(e),T=380;play('select');w.animate([{transform:`translate(${190*u}px,${-210*u}px) scale(1.7) rotate(-200deg)`},{transform:`translate(${70*u}px,${-150*u}px) scale(1.6) rotate(-70deg)`,offset:.45},{transform:'none'}],{duration:T,easing:'ease-in',fill:'forwards'});bossBusy(T+380);
   let done=0;const show=()=>{if(done)return;done=1;w.remove();document.querySelectorAll(BS+' .itcol>span').forEach(x=>x.style.visibility='')};setTimeout(show,T+60);
   run(T+390,(t,setP)=>{ring1(t,T,h,'dark',setP)},[[SB,[N,P('translate3d(-6px,4px,-60px) rotateY(16deg)',.25),P('rotateY(-6deg)',.6),N],380,T]],t=>{if(t<T){const x=itemEl(code);if(x)x.style.visibility='hidden'}else show()});await sleep(T);play('bad')},
- async itemLose(code){const u=U();const e=itemEl(code);if(!e||!card())return;const h=R(e),w=itemClone(e);play('good');w.animate([{transform:'none'},{transform:`translate(${46*u}px,${-120*u}px) scale(1.35) rotate(150deg)`,offset:.35},{transform:`translate(${120*u}px,${70*u}px) scale(1) rotate(420deg)`,opacity:1,offset:.85},{transform:`translate(${130*u}px,${130*u}px) scale(.8) rotate(480deg)`,opacity:0}],{duration:680,easing:'linear',fill:'forwards'});setTimeout(()=>w.remove(),680);bossBusy(420);
+ async itemLose(code){const u=U();const e=itemEl(code);if(!e||!card())return;say('lose',code);const h=R(e),w=itemClone(e);play('good');w.animate([{transform:'none'},{transform:`translate(${46*u}px,${-120*u}px) scale(1.35) rotate(150deg)`,offset:.35},{transform:`translate(${120*u}px,${70*u}px) scale(1) rotate(420deg)`,opacity:1,offset:.85},{transform:`translate(${130*u}px,${130*u}px) scale(.8) rotate(480deg)`,opacity:0}],{duration:680,easing:'linear',fill:'forwards'});setTimeout(()=>w.remove(),680);bossBusy(420);
   run(440,(t,setP)=>ring1(t,0,h,'amber',setP),[[SB,[N,P('translate3d(5px,0,-50px) rotateY(-15deg)',.3),P('rotateY(5deg)',.65),N],420,0]])}
 };
 const ring1=(t,a,h,pal,setP)=>{setP(pal);const s=cl(t,a,a+300);if(t>=a&&s<1)for(let i=0;i<22;i++){const an=i/22*6.283,r=5+14*out(s);disc(h.x+Math.cos(an)*r,h.y+Math.sin(an)*r,1.5*(1-s)+.3,3,4)}};
@@ -8316,22 +8318,33 @@ const hideIt=code=>{const x=itemEl(code);if(x&&x.style.visibility!=='hidden')x.s
 const rays=(x,y,t,k,n=10)=>{for(let i=0;i<n;i++){const a=i/n*6.283+t/700,r0=8,r1=8+(i%2?8:13)*k;for(let r=r0;r<r1;r++)if(r<r1*.7||(r&1))px(x+Math.cos(a)*r,y+Math.sin(a)*r,r<r0+3?4:r<r1*.7?3:2)}};
 Object.assign(A,{
  // 자뭉열매: 떠올라 빛난 뒤 카드로 떨어지고 회복
- async berry(code){await idle();const e=itemEl(code);if(!e||!card())return;bossBusy(980);const b=R(card()),h=R(e),w=itemClone(e);e.style.visibility='hidden';play('select');
+ async berry(code){await idle();const e=itemEl(code);if(!e||!card())return;bossBusy(980);say('berry',code);const b=R(card()),h=R(e),w=itemClone(e);e.style.visibility='hidden';play('select');
   rise(w,h,b,(x,y)=>[{transform:'none'},{transform:`translate(${x}px,${y-10*U()}px) scale(1.9)`,offset:.27},{transform:`translate(${x}px,${y}px) scale(1.7)`,offset:.62},{transform:`translate(${x}px,${y+44*U()}px) scale(.3)`,opacity:1,offset:.8},{transform:`translate(${x}px,${y+44*U()}px) scale(.1)`,opacity:0}],720);setTimeout(()=>w.remove(),720);
   run(1080,(t,setP)=>{const y=b.y-b.h/2-9;if(t>170&&t<480){setP('gold');rays(b.x,y,t,out(cl(t,170,260))*(1-cl(t,420,480)))}setP('heal');healPart(b,t,560,500)},[[SB,[N,P('translate3d(0,6px,-50px) rotateX(10deg)',.3),P('translate3d(0,-8px,60px) rotateX(-5deg)',.65),N],440,540]],()=>hideIt(code));
   await sleep(570);play('heal')},
  // 부활의씨앗: 쓰러지던 카드 위로 씨앗이 떠올라 빛나고, 카드가 다시 일어남
- async seed(code){await idle();const e=itemEl(code);if(!e||!card())return;bossBusy(1400);const b=R(card()),h=R(e),w=itemClone(e);e.style.visibility='hidden';play('hit');
+ async seed(code){await idle();const e=itemEl(code);if(!e||!card())return;bossBusy(1750);say('seed',code);const b=R(card()),h=R(e),w=itemClone(e);e.style.visibility='hidden';play('hit');
   rise(w,h,b,(x,y)=>[{transform:'none'},{transform:'none',offset:.12},{transform:`translate(${x}px,${y+52*U()}px) scale(1.4)`,offset:.32},{transform:`translate(${x}px,${y+30*U()}px) scale(2.1)`,offset:.66},{transform:`translate(${x}px,${y+150*U()}px) scale(.4)`,opacity:1,offset:.8},{transform:`translate(${x}px,${y+150*U()}px) scale(.1)`,opacity:0}],1000);setTimeout(()=>w.remove(),1000);setTimeout(()=>play('charge'),330);
   run(1500,(t,setP)=>{const y=b.y-b.h/2-1;if(t>320&&t<720){setP('gold');rays(b.x,y,t,1.25*out(cl(t,320,460))*(1-cl(t,640,720)),14)}
     if(t>780&&t<1150){setP('gold');const s=cl(t,780,1150),yb=b.y+b.h/2;for(let i=0;i<44;i++){const x=b.x+(rnd(i,1)-.5)*b.w*1.3,y0=yb-s*b.h*(.3+rnd(i,2)),o=Math.abs(x-b.x)<b.w/2;if(!o||t<860)disc(x,y0,1.6*(1-s)+.3,3,4)}}setP('heal');healPart(b,t,1070,430)},
    [[SB,[N,P('translate3d(0,-4px,0) rotateX(-9deg)',.08),P('translate3d(0,0,-60px) rotateX(66deg)',.3),P('translate3d(0,0,-60px) rotateX(70deg)',.62),P('translate3d(0,-8px,30px) rotateX(-13deg)',.84),P('rotateX(4deg)',.93),N],1280,0,{ease:'linear',origin:'50% 100%'}]],()=>hideIt(code));
   await sleep(830);play('heal')},
  // 계속 갖고 있는 도구: 효과가 날 때 도구가 톡 튀며 반짝임. kind heal(보스 회복) / hurt(보스가 반동, 카드가 밀리는 것은 hitEl)
- async blink(code,kind,wait){if(wait)await sleep(wait);const e=itemEl(code);if(!e||!card())return;const b=R(card()),h=R(e),f=()=>itemEl(code);play(kind==='heal'?'heal':'hit');
+ async blink(code,kind,wait){if(wait)await sleep(wait);const e=itemEl(code);if(!e||!card())return;say(kind,code);const b=R(card()),h=R(e),f=()=>itemEl(code);play(kind==='heal'?'heal':'hit');
   run(520,(t,setP)=>{setP(kind==='heal'?'heal':'red');const s=cl(t,60,340);if(s>0&&s<1)for(let i=0;i<18;i++){const an=i/18*6.283,r=6+9*out(s);disc(h.x+Math.cos(an)*r,h.y+Math.sin(an)*r,1.3*(1-s)+.3,3,4)}if(kind==='heal')aura(b,t,.55*out(cl(t,120,220))*(1-cl(t,320,510)),7);else aura(b,t,.7*out(cl(t,100,180))*(1-cl(t,260,460)),7,[1,2,3])},
    [[f,[N,{transform:'translateY(-9px) scale(1.55)',offset:.35},{transform:'translateY(2px) scale(.94)',offset:.7},N],340,0]]);await sleep(140)}
 });
+// 1.39.2.0 보스 소지품 문구: 보스 카드 바로 아래 대화창에 한 글자씩. 이어서 나오면 앞 문구를 0.9초는 보여 준 뒤 바꿈
+const jong=w=>{const k=w.charCodeAt(w.length-1)-0xAC00;return k>=0&&k<11172?k%28:0},eun=w=>w+(jong(w)?'은':'는'),eul=w=>w+(jong(w)?'을':'를'),ro=w=>w+josaRo(w);
+const SAY={berry:(b,i)=>`${eun(b)} 지니고 있던 ${ro(i)} 체력을 회복했다!`,seed:(b,i)=>`${eun(b)} 지니고 있던 ${ro(i)} 되살아났다!`,heal:(b,i)=>`${eun(b)} ${ro(i)} 인해 조금 회복했다!`,hurt:b=>`${b}의 생명이 조금 깎였다!`,get:(b,i)=>`${eun(b)} ${eul(i)} 지니게 되었다!`,lose:(b,i)=>`${eun(b)} 지니고 있던 ${eul(i)} 잃었다!`};
+let sayQ=[],sayOn=null;
+const say=(k,code)=>{const it=DATA.bossItems.find(x=>x.code===code);if(!it||!S||!S.master)return;sayQ.push(SAY[k](S.master.def.name.split(' ').pop(),it.name));if(!sayOn)sayNext()};
+const sayNext=()=>{const t=sayQ.shift(),e=card();if(sayOn)sayOn.remove();sayOn=null;if(!t||!e)return;
+  const d=document.createElement('div'),fs=Math.max(13,Math.round(24*U())),t0=performance.now();sayOn=d;d.className='bsay';d.style.fontSize=fs+'px';document.body.appendChild(d);
+  const st=()=>{if(sayOn!==d)return;const p=performance.now()-t0;if(p>1700||(sayQ.length&&p>900)||!SB()){sayNext();return}
+    const r=slotBox(),w=d.offsetWidth;d.style.left=Math.max(4,Math.min(lW()-w-4,r.x-w/2))+'px';d.style.top=r.b+'px';d.style.zIndex=topModal()?49:'';d.textContent=t.slice(0,Math.ceil(p/22));requestAnimationFrame(st)};st()};
+// 보스 칸의 가운데와 아래쪽(움직이는 중에도 흔들리지 않게 옆 칸 기준)
+const slotBox=()=>{const m=SB(),o=slotEl(1)||m,a=lr(m),b=lr(o);return{x:a.left+a.width/2,b:b.top+b.height+3*U()}};
 // 이름으로 부르는 연출(NET_FX로 참가자도 재생)
 window.actFx=(n,...a)=>window.__noFx||!A[n]?Promise.resolve():A[n](...a);
 // 진행도 80%를 넘는 순간 한 번 크게 휘청임(hitEl에서 각자 화면이 부름)
