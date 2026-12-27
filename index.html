@@ -3262,7 +3262,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.43.0.0';
+const GAME_VER = '1.43.0.1';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -6804,7 +6804,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>탐험 수첩</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.43.0.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.43.0.1</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6827,7 +6827,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.43.0.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.43.0.1</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6902,7 +6902,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.43.0.0</div>
+    <div class="credit">Rev. 1.43.0.1</div>
   </div>`;
 }
 
@@ -7949,17 +7949,16 @@ draw(){const b=bot0();fogS((x,y)=>(fbm(x*.016-T*.7*E.g,y*.13)-.44)*(1.2+E.gu),[2
  for(const m of MASK)for(let x=m[0];x<m[2];x++){const h=E.hp[x];for(let k=0;k<h;k++)px(x,m[1]-1-k,k>h-1.2?[255,242,200]:k>h-2.6?[238,206,144]:[200,156,98],1)}
  for(const p of P){if(p.t==='g'){px(p.x,p.y,p.c,.95);const L=[1,3,8][p.z]*E.g;line(p.x-L,p.y,p.x,p.y,p.c,0,[.4,.7,.9][p.z])}else if(p.t==='p')orb(p.x|0,p.y|0,p.r,[[74,54,40],[124,92,66],[176,136,96],[226,190,140]]);else if(p.t==='f'){px(p.x,p.y,p.c);px(p.x,p.y-1,p.c,.6)}else line(p.x-5,p.y,p.x,p.y,[250,226,170],0,Math.min(1,p.life*3))}}};
 
-/* 5 한카리아스: 울림에 돌이 떨어져 카드 위에서 튀고 구름, 흙 커튼, 음속 돌진과 충격파 */
-K['BOS-005']={init(){E.q=.6;E.sh=0;E.st=[...Array(9)].map((_,i)=>({x:(i+.5)/9*W+R(-12,12),t:R(0,3)}));E.next=1.6;E.d=null;E.rg=[]},
+/* 5 한카리아스: 울림에 돌이 떨어져 카드 위에서 튀고 구름, 흙 커튼, 음속 돌진 */
+K['BOS-005']={init(){E.q=.6;E.sh=0;E.st=[...Array(9)].map((_,i)=>({x:(i+.5)/9*W+R(-12,12),t:R(0,3)}));E.next=1.6;E.d=null},
 step(dt){const b=bot0();E.f=b+11;E.q-=dt;if(E.q<0){E.q=R(2,3);E.sh=1;for(let i=0;i<9;i++)P.push({t:'r',x:R(4,W-4),y:-R(2,34),vx:R(-10,10),vy:R(10,40),r:R(1.4,3.4),n:0})}E.sh=Math.max(0,E.sh-dt*1.6);
  for(const s of E.st){s.t-=dt;if(s.t<-1.2){s.t=R(.6,2.4);s.x=R(6,W-6)}if(s.t<0||E.sh>.3)for(let k=0;k<2;k++)P.push({t:'g',x:s.x+R(-2,2),y:R(0,4),vy:R(20,50),c:pick([[150,112,72],[190,150,102],[112,80,54]])})}
  for(const p of P){if(p.t==='r'){p.vy+=260*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const m=card(p.x),on=m&&p.y<m[1]+7,fl=(on?m[1]-1:E.f)-p.r;if((on||!m||p.y>m[3])&&p.y>fl&&p.vy>0){p.y=fl;if(p.vy>26)P.push({t:'u',x:p.x,y:fl+p.r,r:1.5,life:1});p.vy*=-.42;p.vx+=R(-24,24);if(++p.n>5||(!on&&p.n>2))p.k=1}}else if(p.t==='g'){p.vy+=210*dt;p.y+=p.vy*dt;const m=card(p.x);if(m&&p.y>m[1]-1&&p.y<m[1]+9){p.vy=-R(8,26);p.y=m[1]-2;p.x+=R(-3,3);if(rnd()<.6)p.k=1}if(p.y>E.f)p.k=1}else if(p.t==='u'){p.r+=dt*10;p.life-=dt*1.7;p.k=p.life<0}else{p.vy+=150*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;p.k=p.life<0}}P=P.filter(p=>!p.k);
- E.next-=dt;if(E.next<0&&!E.d){E.d={y:rnd()<.5?top0()*.5:b+(H-b)*.45,x:-30,dir:rnd()<.5?1:-1};if(E.d.dir<0)E.d.x=W+30;E.next=R(2.4,3.8)}if(E.d){const d=E.d;const px0=d.x;d.x+=d.dir*W*1.35*dt;if(Math.floor(px0/70)!==Math.floor(d.x/70))E.rg.push({x:d.x,y:d.y,r:1,l:1});for(let k=0;k<4;k++)P.push({t:'k',x:d.x-d.dir*R(0,26),y:d.y<H/2?top0()-1:E.f,vx:R(-30,30)-d.dir*20,vy:R(-52,-14),life:R(.3,.7)});if(d.x>W+130||d.x<-130)E.d=null}for(const r of E.rg){r.r+=dt*34;r.l-=dt*2.4}E.rg=E.rg.filter(r=>r.l>0)},
+ E.next-=dt;if(E.next<0&&!E.d){E.d={y:rnd()<.5?top0()*.5:b+(H-b)*.45,x:-30,dir:rnd()<.5?1:-1};if(E.d.dir<0)E.d.x=W+30;E.next=R(2.4,3.8)}if(E.d){const d=E.d;d.x+=d.dir*W*1.35*dt;for(let k=0;k<4;k++)P.push({t:'k',x:d.x-d.dir*R(0,26),y:d.y<H/2?top0()-1:E.f,vx:R(-30,30)-d.dir*20,vy:R(-52,-14),life:R(.3,.7)});if(d.x>W+130||d.x<-130)E.d=null}},
 draw(){const RC=[[60,40,32],[104,74,52],[156,116,78],[212,170,118],[244,214,164]];for(let x=0;x<W;x++){const h=E.f-noise(x*.09,2)*5-noise(x*.3,7)*2;for(let y=h|0;y<H;y++){const d=y-h;px(x,y,d<1?[214,172,120]:d<3?[164,122,82]:dith(x,y,.45)?[116,84,58]:[84,58,44],.96)}}
  if(E.sh>.2)rim([255,226,170],E.sh*.7,0);for(const p of P){if(p.t==='r')orb(p.x|0,p.y|0,p.r,RC);else if(p.t==='g')px(p.x,p.y,p.c);else if(p.t==='u'){for(let dy=-p.r;dy<=1;dy++)for(let dx=-p.r*1.7;dx<=p.r*1.7;dx++){const d=Math.hypot(dx/1.7,dy)/p.r;if(d<1&&dith(p.x+dx|0,p.y+dy|0,(1-d)*p.life*1.4))px(p.x+dx,p.y+dy,[206,172,124],.85)}}else px(p.x,p.y,[226,192,140],Math.min(1,p.life*3))}
- for(const r of E.rg)for(let k=0;k<30;k++){const a=k/30*6.283;px(r.x+Math.cos(a)*r.r*.4,r.y+Math.sin(a)*r.r,[236,244,255],r.l)}
- if(E.d){const d=E.d,D=d.dir,q=dashPx();for(let j=-3;j<=3;j++)line(d.x-D*(120-Math.abs(j)*20),d.y+j*2.6,d.x-D*14,d.y+j*2.6,Math.abs(j)<2?[255,255,255]:[150,180,255],0,.75-Math.abs(j)*.12);
-  if(q)for(let g=3;g>=0;g--)for(const[x,y,c]of q.p){const X=(d.x-D*g*15+(D>0?q.w/2-x:x-q.w/2))|0,Y=(d.y+y-q.h/2)|0;if(!g)px(X,Y,c);else if(dith(X,Y,.75-g*.2))px(X,Y,g===1?[150,176,255]:g===2?[108,130,226]:[78,92,180],.85)}}}};
+ if(E.d){const d=E.d,D=d.dir,q=dashPx();
+  if(q)for(const[x,y,c]of q.p)px((d.x+(D>0?q.w/2-x:x-q.w/2))|0,(d.y+y-q.h/2)|0,c)}}};
 // 돌진하는 한카리아스: 보스 카드의 도트(왼쪽을 봄)를 그대로 읽어 씀
 let DQ=null;const dashPx=()=>{if(DQ)return DQ.p?DQ:null;DQ={};const e=document.createElement('i');e.className='bart-BOS-005';e.style.display='none';document.body.append(e);const u=(getComputedStyle(e).backgroundImage.match(/url\("?(.*?)"?\)/)||[])[1];e.remove();if(!u)return null;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),w=c.width=im.width,h=c.height=im.height,g=c.getContext('2d');g.drawImage(im,0,0);const a=g.getImageData(0,0,w,h).data,p=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=(y*w+x)*4;if(a[o+3]>128)p.push([x,y,[a[o],a[o+1],a[o+2]]])}DQ={p,w,h}};im.src=u;return null};
 
