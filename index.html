@@ -3270,7 +3270,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.44.0.0';
+const GAME_VER = '1.44.1.0';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -6826,7 +6826,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>탐험 수첩</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.44.0.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.44.1.0</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6849,7 +6849,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.44.0.0</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.44.1.0</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6924,7 +6924,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.44.0.0</div>
+    <div class="credit">Rev. 1.44.1.0</div>
   </div>`;
 }
 
@@ -8459,8 +8459,8 @@ const run=(s,el)=>{let l=performance.now(),a=0;s.step(1/60);s.draw();const f=n=>
 window.bossScene=(code,mode)=>{if(!IMG['r'+code]||!IMG['s'+code])return null;const s=Scene(code,mode),k=Math.max(lW()/W,lH()/H);s.cv.className='bsc';s.cv.style.width=Math.ceil(W*k)+'px';s.cv.style.height=Math.ceil(H*k)+'px';return{cv:s.cv,run:el=>run(s,el),scene:s}};
 })();
 
-// 1.40.0.0 시작 문: 돌 관문의 빗장이 들려 떨어지고, 문이 안으로 열리며 안쪽으로 들어감. 그림 art/door(원본 art/draft_door/gen.py)
-const DOORMS = 1530;
+// 1.40.0.0 시작 문: 돌 관문의 빗장이 들려 떨어지고, 문이 안으로 열리며 안쪽으로 들어감. 그림 art/door(원본 art/draft_door/gen.py). 1.44.1.0 빗장이 바닥에 떨어져 남고, 안쪽은 어둡다가 걸어 들어가며 밝아짐
+const DOORMS = 1830;
 window.doorFx=d=>{const V='A',IMG=FXART;
   const W=d.clientWidth,H=d.clientHeight,s=Math.max(W/800,H/250),A=V==='A',im=(n,x,y,w,h,st)=>`<img src="${IMG[n]}" style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;image-rendering:pixelated;${st||''}">`;
   d.innerHTML='';d.style.cssText='background:none;overflow:hidden';const sc=document.createElement('div');sc.style.cssText=`position:absolute;left:${(W-800*s)/2}px;top:${(H-250*s)/2}px;width:800px;height:250px;transform-origin:0 0;transform:scale(${s})`;d.appendChild(sc);
@@ -8468,28 +8468,31 @@ window.doorFx=d=>{const V='A',IMG=FXART;
   const lw=A?106:400,lh=A?226:250,lx=A?294:0,ly=250-lh,by=A?124:115;
   const leaf=k=>`<div class="L${k}" style="position:absolute;left:${k==='l'?lx:lx+lw}px;top:${ly}px;width:${lw}px;height:${lh}px;transform-origin:${k==='l'?0:100}% 50%;backface-visibility:hidden">${im('leaf'+V+'_'+k,0,0,lw,lh)}<b style="position:absolute;inset:0;background:#05070a;opacity:0"></b></div>`;
   const hooks=(A?[[319,by-3,15,24],[466,by-3,15,24]]:[[68,by-2,20,34],[248,by-2,20,34],[532,by-2,20,34],[712,by-2,20,34]]).map(h=>im(A?'hook':'hookB',...h)).join('');
-  cam.innerHTML=`<div class="dk" style="position:absolute;left:${lx}px;top:${ly}px;width:${lw*2}px;height:${lh}px;background:#05070a"></div><div style="position:absolute;inset:0;perspective:${A?420:900}px;perspective-origin:400px 130px">${leaf('l')}${leaf('r')}</div>${A?im('wallA',0,0,800,250):''}<div class="bm" style="position:absolute;left:${A?307:50}px;top:${by}px;transform-origin:20% 50%;z-index:2">${im('beam'+V,0,0,A?186:700,A?19:30,'position:static;display:block')}</div><div class="hk">${hooks}</div>`;
+  cam.innerHTML=`<div class="dk" style="position:absolute;left:${lx}px;top:${ly}px;width:${lw*2}px;height:${lh}px;background:#05070a"></div><div style="position:absolute;inset:0;perspective:${A?420:900}px;perspective-origin:400px 130px">${leaf('l')}${leaf('r')}</div>${A?im('wallA',0,0,800,250):''}<div class="bm" style="position:absolute;left:${A?307:50}px;top:${by}px;transform-origin:50% 50%;z-index:2">${im('beam'+V,0,0,A?186:700,A?19:30,'position:static;display:block')}</div><div class="hk">${hooks}</div>`;
   const c=document.createElement('canvas');c.width=800;c.height=250;c.style.cssText='position:absolute;inset:0;width:800px;height:250px;image-rendering:pixelated';cam.appendChild(c);const g=c.getContext('2d');
   const $=q=>cam.querySelector(q),rnd=(a,b=0)=>{const x=Math.sin(a*12.9898+b*78.233)*43758.5453;return x-Math.floor(x)},cl=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a))),out=t=>1-(1-t)**3,io=t=>t*t*(3-2*t),px=(x,y,w,f)=>{g.fillStyle=f;g.fillRect(Math.round(x),Math.round(y),w,w)};
-  const FC=['#7a1c08','#d84c10','#f89020','#ffd850','#fff6c0'],flame=(x,y,t,k)=>{for(let j=0;j<30;j++)for(let i=-8;i<=8;i++){const u=j/30,w=(6.4-6*u**1.25)*(1+.16*Math.sin(t/60+j*.5+k)),sw=Math.sin(t/95+j*.23+k)*3.2*u,d=Math.abs(i-sw)/w;if(d<1){const v=(1-d)*(1.18-u)+.12*Math.sin(t/45+j*.9+i+k);if(v>.08)px(x+i,y-j,1,FC[Math.min(4,Math.floor(v*5.4))])}}for(let n=0;n<5;n++){const q=(t/700+rnd(n,k))%1;px(x+Math.sin(t/160+n*2+k)*5*q+(rnd(n,3)-.5)*5,y-22-q*26,1,q<.5?FC[3]:FC[1])}};
-  // 0.18 덜컥, 0.3 빗장 들림, 0.62 바닥에 떨어짐, 0.6 문 열림, 1.05 안으로
-  const T={up:200,off:430,open:660,end:A?1200:1330,go:A?1060:1180,fin:1530},t0=performance.now();
+  const B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],FC=['#7a1c08','#d84c10','#f89020','#ffd850','#fff6c0'],flame=(x,y,t,k)=>{for(let j=0;j<30;j++)for(let i=-8;i<=8;i++){const u=j/30,w=(6.4-6*u**1.25)*(1+.16*Math.sin(t/60+j*.5+k)),sw=Math.sin(t/95+j*.23+k)*3.2*u,d=Math.abs(i-sw)/w;if(d<1){const v=(1-d)*(1.18-u)+.12*Math.sin(t/45+j*.9+i+k);if(v>.08)px(x+i,y-j,1,FC[Math.min(4,Math.floor(v*5.4))])}}for(let n=0;n<5;n++){const q=(t/700+rnd(n,k))%1;px(x+Math.sin(t/160+n*2+k)*5*q+(rnd(n,3)-.5)*5,y-22-q*26,1,q<.5?FC[3]:FC[1])}};
+  // 0.2 빗장 들림, 0.68 한쪽 끝이 바닥에 닿음, 0.83 반대쪽이 내려앉음, 0.76 문 열림, 1.33 안으로
+  const VB=Math.min(250,125+H/s/2),FY=Math.min(240,VB-10),FD=FY-133;   // 화면에 보이는 맨 아래, 빗장이 놓이는 높이(낮은 화면에서는 장면 아래가 잘림)
+  const T={up:200,off:430,open:760,end:1420,go:1330,fin:1830,hit:680,slap:830},t0=performance.now();
   const dust=(x,y,t,a,n,sp,seed,up=1)=>{const q=cl(t,a,a+520);if(q<=0||q>=1)return;for(let i=0;i<n;i++){const an=Math.PI*(1+rnd(i,seed)),v=sp*(.3+rnd(i,seed+1)),X=x+(rnd(i,seed+2)-.5)*sp*1.2+Math.cos(an)*v*out(q),Y=y+Math.sin(an)*v*.5*out(q)*up+q*q*8,w=q<.35?3:q<.7?2:1;px(X,Y,w,['#8c7a60','#6a5a46','#a89474'][i%3])}};
-  const snd=[[T.up,'bolt'],[T.open,'door'],[T.off+300,'boltdrop']];
+  const snd=[[T.up,'bolt'],[T.hit,'boltdrop'],[T.open,'door']].sort((a,b)=>a[0]-b[0]);
   const st=()=>{const t=performance.now()-t0;if(t>T.fin||!d.isConnected){d.remove();return}while(snd.length&&t>=snd[0][0])sfx(snd.shift()[1]);
     // 빗장: 덜컥거리다 위로 들려 걸쇠에서 빠지고, 돌면서 떨어짐
-    const u=cl(t,T.up,T.off),f=cl(t,T.off,T.off+330),j=t>90&&t<T.up?Math.sin(t/11)*1.1:0,lift=A?17:26;let x=j,y=-lift*out(u)-j*.4,r=-2.2*out(u);if(f>0){y=-lift-10*Math.sin(f*2)+f*f*(A?150:190);x=A?-14*f:-20*f;r=-2.2-(A?24:11)*f}
-    $('.bm').style.transform=`translate(${x}px,${y}px) rotate(${r}deg)`;$('.bm').style.opacity=f>=1?0:1;
+    const u=cl(t,T.up,T.off),f=cl(t,T.off,T.hit),q2=cl(t,T.hit,T.slap),b2=cl(t,T.slap,T.slap+150),j=t>90&&t<T.up?Math.sin(t/11)*1.1:0,rad=Math.PI/180;let x=j,y=-17*out(u)-j*.4,r=-2.2*out(u);
+    if(f>0){r=-2.2-21*f**1.3;y=-17-9*Math.sin(f*2.4)+f*f*(FD-13.4);x=-8*f}if(q2>0){r=-23.2*(1-q2*q2);y=FD-36.5*Math.sin(-r*rad)/Math.sin(23.2*rad);x=-8*(1-q2)}if(b2>0){r=-3.2*Math.sin(b2*Math.PI);y=FD-5*Math.sin(b2*Math.PI);x=0}
+    $('.bm').style.transform=`translate(${x}px,${y}px) rotate(${r}deg)`;
     const op=cl(t,T.open,T.end),sh=t>T.open-90&&t<T.open?Math.sin(t/9)*.9:0,a=io(op)*(A?82:84);
     for(const k of'lr'){const e=$('.L'+k);e.style.transform=`translateX(${k==='l'?-sh:sh}px) rotateY(${k==='l'?a:-a}deg)`;e.lastChild.style.opacity=.72*op}
-    $('.hk').style.opacity=op>.02?0:1;$('.dk').style.opacity=1-out(cl(t,T.open+60,T.end));
-    if(A){const z=cl(t,T.go,T.fin-20);cam.style.transform=`scale(${1+2.9*z*z*(1.6-.6*z)})`;cam.style.opacity=1-cl(t,T.fin-190,T.fin-20)}else cam.style.opacity=1-cl(t,T.go,T.end+60);
+    $('.hk').style.opacity=op>.02?0:1;$('.dk').style.opacity=1-.36*out(cl(t,T.open+60,T.end))-.64*io(cl(t,T.go,T.fin-120));
+    if(A){const z=cl(t,T.go,T.fin-20);const st2=Math.abs(Math.sin(z*Math.PI*2))*(1-z)*5;cam.style.transform=`translateY(${st2}px) scale(${1+2.9*z*z*(1.6-.6*z)})`;cam.style.opacity=1-cl(t,T.fin-190,T.fin-20)}else cam.style.opacity=1-cl(t,T.go,T.end+60);
     g.clearRect(0,0,800,250);if(A){flame(232,96,t,0);flame(568,96,t,2.4)}
+    if(op>.05){const ww=Math.sin(a*Math.PI/180),half=106*(1-Math.cos(a*Math.PI/180)),L=(1-cl(t,T.go+120,T.fin-150))*op*(.9+.1*Math.sin(t/70));for(let q=VB-54|0;q<VB;q+=2){const v=(q-VB+54)/54,w=half*(.62+.34*v);for(let i=-Math.ceil(w/2);i<=w/2;i++){const e=1-Math.abs(i)*2/w,p=L*v*(.35+.9*e);if(p*16>B4[((q>>1)&3)*4+(i&3)]+.5)px(400+i*2,q,2,p>.8?'#c07a34':p>.45?'#8a5226':'#54331c')}}}
     // 문틈으로 새는 빛, 흔들릴 때 떨어지는 먼지, 빗장이 떨어진 자리의 먼지
     const gl=cl(t,T.open-60,T.open+120)*(1-cl(t,T.open+90,T.open+190));if(gl>0)for(let q=ly+(A?14:0);q<250;q++){const w=1+Math.floor(gl*(2+2*rnd(q,(t/50)|0)));for(let i=-w;i<=w;i++)px(400+i,q,1,Math.abs(i)<2?'#e8f6ff':((q+i)&1)?'#8cc8e8':'#4888b0')}
     for(let i=0;i<(A?26:60);i++){const a0=T.open-100+rnd(i,4)*160,q=cl(t,a0,a0+520);if(q>0&&q<1)px((A?296+208*rnd(i,1):800*rnd(i,1)),ly+(A?26*Math.abs(rnd(i,1)-.5)*2:0)+q*q*130+4,q<.5?2:1,i%2?'#8c7a60':'#6a5a46')}
-    dust(A?370:330,A?247:244,t,T.off+300,A?34:60,A?60:130,7);dust(400,248,t,T.open+40,A?30:60,A?110:260,19);
-    if(t>T.off+300&&t<T.off+420)sc.style.marginTop=(Math.floor(t/33)%2?1:-1)*(1-cl(t,T.off+300,T.off+420))*s*1.6+'px';else sc.style.marginTop='';
+    dust(318,FY+6,t,T.hit,22,44,7);dust(400,FY+6,t,T.slap,40,120,11);dust(400,248,t,T.open+40,A?30:60,A?110:260,19);
+    const hk=[T.hit,T.slap].find(v=>t>v&&t<v+100);if(hk)sc.style.marginTop=(Math.floor(t/33)%2?1:-1)*(1-cl(t,hk,hk+100))*s*1.6+'px';else sc.style.marginTop='';
     requestAnimationFrame(st)};st();
 };
 
