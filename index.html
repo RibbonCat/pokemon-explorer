@@ -3262,7 +3262,7 @@ const NET = {on:false, role:null, pid:null, code:null, nick:'', players:[], pick
   ui:false, seq:0, wait:{}, snap:null, sendT:null, decider:null, replyTo:null, view:null, status:'', err:'', chat:[], chatOpen:false, unread:0, beat:null};
 const NET_PREFIX = 'pmdx-pe-';
 const NET_MAX = 4;
-const GAME_VER = '1.42.0.1';
+const GAME_VER = '1.43.0.0';
 function netNickLoad(){ try { return localStorage.getItem('pmd_nick') || ''; } catch(e){ return ''; } }
 function netNickSave(n){ try { localStorage.setItem('pmd_nick', n); } catch(e){} }
 NET.nick = netNickLoad();
@@ -6804,7 +6804,7 @@ function titleHTML(){
       ${(()=>{ const sv = soloLoad(); return sv ? `<button class="big tres" data-act="resume">이어하기 <small>${sv.turn}번째 차례, ${esc(sv.names)}</small></button>` : ''; })()}<button class="big tnet" data-act="toLobby">함께하기 (온라인)</button>
       <div class="b2">${fsOK()?`<button class="big kb" data-act="fullscreen"><span>${document.fullscreenElement?"창 화면":"전체화면"}</span><kbd>F11</kbd></button>`:`<button class="fsdis big kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="big kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="big kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="big kb" data-act="records"><span>탐험 수첩</span></button><button class="big kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button>${homeAddShow()?`<button class="big kb hadd" data-act="homeAdd"><span>${homeAddLabel()}</span></button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.42.0.1</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.43.0.0</span></div>
   </div>`;
 }
 // 표지 그림: index.html 안에 넣어 둠(1.15.3.0, pwa/cover.webp → build.py). 따로 불러오지 않아 처음부터 바로 표시
@@ -6827,7 +6827,7 @@ function coverTitleHTML(){   // 표지 그림 + 오른쪽 반투명 메뉴 (시�
       </div>
       <div class="cvsub">${fsOK()?`<button class="cvs" data-act="fullscreen">${document.fullscreenElement?'창 화면':'전체화면'}</button>`:''}<button class="cvs" data-act="keys">조작법</button><button class="cvs" data-act="rules">규칙서</button>${homeAddShow()?`<button class="cvs hadd" data-act="homeAdd">${homeAddLabel()}</button>`:''}</div>
     </div>
-    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.42.0.1</span></div>
+    <div class="credit">본 게임은 보드게임 「킨파이어 델브」의 규칙 구조를 참고한 비공식 개인 제작물입니다. <span class="nowrap">Rev. 1.43.0.0</span></div>
   </div>`;
 }
 function miniHTML(d){ return PORTRAITS.includes(d.id) ? `<i class="pmini ps-${d.id}"></i>` : `<span class="dot" style="--sc:${d.color}"></span>`; }   // 게임 화면용 작은 그림
@@ -6902,7 +6902,7 @@ function setupHTML(){
       <div class="btns"><button class="primary big kb" style="font-size:18px" data-act="start" ${n?'':'disabled'}><span>탐험 시작</span><kbd>Enter</kbd></button>
         ${fsOK()?`<button class="kb" data-act="fullscreen"><span>${document.fullscreenElement?'창 화면':'전체화면'}</span><kbd>F11</kbd></button>`:`<button class="fsdis kb" data-act="fsNo" title="이 화면에서는 전체화면을 쓸 수 없습니다"><span>전체화면</span><kbd>F11</kbd></button>`}<button class="kb" data-act="keys"><span>조작법</span><kbd>F9</kbd></button><button class="kb" data-act="rules"><span>규칙서</span><kbd>F10</kbd></button><button class="kb" data-act="menu"><span>설정</span><kbd>Q</kbd></button><button class="kb" data-act="toTitle"><span>처음으로</span><kbd>Esc</kbd></button></div>
     </div>
-    <div class="credit">Rev. 1.42.0.1</div>
+    <div class="credit">Rev. 1.43.0.0</div>
   </div>`;
 }
 
@@ -7899,110 +7899,79 @@ function ramp(stops,t){ t=Math.max(0,Math.min(1,t)); const n=stops.length-1, i=M
 function fog(f,c,a,lv=4){ for(let y=0;y<H;y+=2) for(let x=0;x<W;x+=2){ let d=f(x,y); if(d<=0.04) continue; d=Math.min(1,Math.ceil(d*lv)/lv)*a; px(x,y,c,d); px(x+1,y,c,d); px(x,y+1,c,d); px(x+1,y+1,c,d); } }
 
 const K={};
-/* 1. 갸라도스: 3겹 빗줄기, 수면 물보라와 파문, 바다 안개, 먼 번개 */
-K['BOS-001']={ init(){ E.sea=H*.79; E.flash=0; E.next=2.2;
-    const L=[{n:70,len:3,v:95,c:[52,96,160],a:.5},{n:50,len:6,v:160,c:[104,164,230],a:.75},{n:28,len:10,v:250,c:[176,218,252],a:.95}];
-    L.forEach((l,li)=>{ for(let i=0;i<l.n;i++) P.push({t:'drop',l:li,x:R(0,W+40),y:R(-H,H),len:l.len+R(-1,1),v:l.v*R(.85,1.15),c:l.c,a:l.a}); }); },
-  step(dt){ const sea=E.sea;
-    for(const p of P){ if(p.t==='drop'){ p.y+=p.v*dt; p.x-=p.v*dt*.22; const stop=p.l===2? p.stop||(p.stop=R(sea+2,H-3)) : (p.l===1? sea+R(0,6): sea-R(0,4));
-        if(p.y>stop){ if(p.l>=1){ P.push({t:'ring',x:p.x,y:stop,r:0,max:p.l===2?R(4,7):R(2,3.5),life:1});
-            const k=p.l===2?RI(2,4):RI(0,1); for(let i=0;i<k;i++) P.push({t:'spr',x:p.x,y:stop,vx:R(-30,30),vy:R(-70,-35),life:R(.25,.45)}); }
-          p.y=R(-30,-4); p.x=R(0,W+50); p.stop=0; } }
-      else if(p.t==='ring'){ p.r+=dt*(p.max*2.2); p.life-=dt*1.8; }
-      else if(p.t==='spr'){ p.vy+=260*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.life-=dt; } }
-    P=P.filter(p=>p.t==='drop'||p.life>0);
-    E.next-=dt; if(E.next<0){ E.flash=1; E.bolt=[]; let x=R(W*.15,W*.85), y=0; while(y<H*.35){ E.bolt.push([x,y]); x+=R(-6,6); y+=R(3,7); } E.next=R(5,9); }
-    E.flash=Math.max(0,E.flash-dt*2.6); },
-  draw(){ const sea=E.sea;
-    fog((x,y)=>{ if(y<sea-10) return 0; const k=(y-(sea-10))/(H-sea+10); return (fbm(x*.05+T*.35,y*.11)-.42)*1.6*k; },[214,236,250],.38);
-    for(const p of P){ if(p.t==='drop'){ const dx=p.len*.22; line(p.x+dx,p.y-p.len,p.x,p.y,p.c,p.a*.25,p.a); if(p.l===2) px(p.x,p.y,[236,248,255],1); }
-      else if(p.t==='ring'){ const a=Math.max(0,p.life)*.9, ry=p.r*.33; for(let k=0;k<24;k++){ const an=k/24*Math.PI*2; px(p.x+Math.cos(an)*p.r,p.y+Math.sin(an)*ry,[200,232,252],a); } }
-      else if(p.t==='spr'){ px(p.x,p.y,[226,244,255],Math.min(1,p.life*3)); } }
-    if(E.flash>0){ fillAll([220,230,255],E.flash*.22);
-      if(E.flash>.55&&E.bolt){ for(let i=1;i<E.bolt.length;i++){ line(E.bolt[i-1][0],E.bolt[i-1][1],E.bolt[i][0],E.bolt[i][1],[255,250,200],1,1); px(E.bolt[i][0]+1,E.bolt[i][1],[180,190,255],.6); } } } } };
+/* 1.43.0.0 날씨가 카드에 부딪히고, 쌓이고, 틈으로 흘러내림. MASK=[x0,y0,x1,y1] 카드 자리(캔버스 도트) */
+const card=x=>MASK.find(m=>x>=m[0]&&x<m[2]), hid=(x,y)=>{for(const m of MASK) if(x>=m[0]&&x<m[2]&&y>=m[1]&&y<m[3]) return true;return false};
+const top0=()=>MASK.length?Math.min(...MASK.map(m=>m[1])):H*.13, bot0=()=>MASK.length?Math.max(...MASK.map(m=>m[3])):H*.88;
+let VM=null,VK='';const vis=()=>{const k=W+'|'+H+'|'+MASK.join();if(k!==VK){VK=k;VM=[];for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2)if(!hid(x,y)||!hid(x+1,y+1))VM.push(x,y)}return VM};
+const fogS=(f,c,a,lv=4)=>{const v=vis();for(let i=0;i<v.length;i+=2){const x=v[i],y=v[i+1];let d=f(x,y);if(d<=.04)continue;d=Math.min(1,Math.ceil(d*lv)/lv)*a;px(x,y,c,d);px(x+1,y,c,d);px(x,y+1,c,d);px(x+1,y+1,c,d)}};
+const orb=(x,y,r,C,a=1)=>{for(let dy=-Math.ceil(r);dy<=r;dy++)for(let dx=-Math.ceil(r);dx<=r;dx++){if(dx*dx+dy*dy>r*r+.4)continue;const l=(-dx*.6-dy*.78)/(r+.5),q=(l+1)/2*C.length+(BAYER[(y+dy)&3][(x+dx)&3]/16-.5)*.8;px(x+dx,y+dy,C[Math.max(0,Math.min(C.length-1,Math.floor(q)))],a)}};
+const rim=(c,a,sides=1)=>{for(const m of MASK){for(let x=m[0];x<m[2];x++)dith(x,m[1]-1,a*1.2)&&px(x,m[1]-1,c,Math.min(1,a+.2));if(sides)for(let y=m[1];y<m[3];y++){dith(m[0]-1,y,a)&&px(m[0]-1,y,c,a);dith(m[2],y,a)&&px(m[2],y,c,a)}}};
+const bolt=(x,y,y1,w=7)=>{const p=[[x,y]];while(y<y1){x+=R(-w,w);y+=R(4,9);p.push([x,y]);if(rnd()<.3){let bx=x,by=y;for(let k=0;k<3;k++){const nx=bx+R(-9,9),ny=by+R(3,6);p.push([bx,by,nx,ny]);bx=nx;by=ny}p.push([x,y])}}return p};
+const drawBolt=(b,a)=>{let q=null;for(const s of b){if(s.length===4){line(s[0],s[1],s[2],s[3],[190,205,255],a*.8,a*.2);continue}if(q){line(q[0]-1,q[1],s[0]-1,s[1],[150,170,255],a*.7,a*.7);line(q[0]+1,q[1],s[0]+1,s[1],[150,170,255],a*.7,a*.7);line(q[0],q[1],s[0],s[1],[255,255,240],a,a)}q=s}};
+const spl=(x,y,n,C,v=1)=>{for(let i=0;i<n;i++)P.push({t:'sp',x,y,vx:R(-38,38)*v,vy:R(-75,-28)*v,life:R(.22,.45),c:pick(C)})};
+const stepSp=(p,dt,g=280)=>{p.vy+=g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;const m=card(p.x);if(m&&p.vy>0&&p.y>m[1]-1&&p.y<m[1]+6){p.y=m[1]-1;p.vy*=-.3}return p.life>0};
 
-/* 2. 보스로라: 기둥에서 튀는 쇳불똥(궤적, 냉각 색 변화, 바닥 튕김), 달군 자국, 쇳가루 반짝임 */
-K['BOS-002']={ init(){ E.cols=[.055,.18,.305,.43,.555,.68,.805,.93].map(f=>f*W); E.floor=H*.9; E.next=.2; E.glints=[...Array(26)].map(()=>({x:R(4,W-4),y:R(6,E.floor-6),ph:R(0,6.28),sp:R(1.5,3.5)})); E.heat=[]; },
-  burst(){ const x=pick(E.cols)+R(-2,2), y=R(H*.12,E.floor-10), dir=rnd()<.5?-1:1, n=RI(12,22);
-    E.heat.push({x,y,life:1});
-    for(let i=0;i<n;i++) P.push({x,y,px:x,py:y,vx:dir*R(30,150)+R(-20,20),vy:R(-110,10),age:0,life:R(.6,1.3),gen:0}); },
-  step(dt){ E.next-=dt; if(E.next<0){ K['BOS-002'].burst(); E.next=R(.15,.45); }
-    for(const p of P){ p.px=p.x; p.py=p.y; p.vy+=300*dt; p.vx*=1-dt*.4; p.x+=p.vx*dt; p.y+=p.vy*dt; p.age+=dt;
-      if(p.y>E.floor && p.vy>0){ p.y=E.floor; p.vy*=-R(.25,.4); p.vx*=.6; if(p.gen===0 && rnd()<.5) for(let k=0;k<2;k++) P.push({x:p.x,y:p.y-1,px:p.x,py:p.y,vx:R(-40,40),vy:R(-60,-20),age:p.age,life:p.life,gen:1}); } }
-    P=P.filter(p=>p.age<p.life); E.heat.forEach(h=>h.life-=dt*1.6); E.heat=E.heat.filter(h=>h.life>0); },
-  draw(){ const C=[[255,255,236],[255,236,140],[255,170,60],[214,84,34],[90,40,30]];
-    for(const h of E.heat){ for(let dy=-3;dy<=3;dy++) for(let dx=-3;dx<=3;dx++){ const d=Math.hypot(dx,dy)/3.5; if(d<1 && dith(h.x+dx|0,h.y+dy|0,(1-d)*h.life)) px(h.x+dx,h.y+dy,[255,150,60],.5); } px(h.x,h.y,[255,240,200],h.life); }
-    for(const g of E.glints){ const v=Math.sin(T*g.sp+g.ph); if(v>.6){ const a=(v-.6)/.4; px(g.x,g.y,[226,232,244],a); if(v>.85){ px(g.x-1,g.y,[180,190,210],a*.7); px(g.x+1,g.y,[180,190,210],a*.7); px(g.x,g.y-1,[180,190,210],a*.7); px(g.x,g.y+1,[180,190,210],a*.7);} } }
-    for(const p of P){ const t=p.age/p.life, c=ramp(C,t); line(p.px-(p.x-p.px)*1.5,p.py-(p.y-p.py)*1.5,p.x,p.y,c,.15,.9*(1-t*.5)); px(p.x,p.y,ramp(C,t*.6),1); } } };
+/* 1 갸라도스: 빗방울이 카드 위에서 터지고 모서리로 흘러내림, 아래에서 너울, 번개에 카드 테가 번쩍 */
+K['BOS-001']={init(){E.next=1.2;E.fl=0;E.sw=0;for(let i=0;i<190;i++){const z=i<70?0:i<140?1:2;P.push({t:'d',z,x:R(0,W+50),y:R(-H,H),v:[110,190,290][z]*R(.9,1.1),len:[3,6,10][z]})}E.run=[]},
+step(dt){const b=bot0();E.sea=b+7;E.sw=.5+.5*Math.sin(T*.9);for(const p of P){if(p.t==='d'){p.y+=p.v*dt;p.x-=p.v*dt*.2;const m=p.z&&card(p.x);if(m&&p.y>=m[1]-1&&p.y<m[1]+14){if(p.z===2)spl(p.x,m[1]-1,RI(2,4),[[226,244,255],[160,208,248]]);else spl(p.x,m[1]-1,1,[[150,196,240]],.7);p.y=R(-40,-4);p.x=R(0,W+50)}else if(p.y>E.sea+R(0,6)){if(p.z)P.push({t:'r',x:p.x,y:p.y,r:0,m:p.z*2.4,life:1});p.y=R(-40,-4);p.x=R(0,W+50)}}else if(p.t==='sp')p.k=!stepSp(p,dt);else if(p.t==='r'){p.r+=dt*p.m*2.4;p.life-=dt*2;p.k=p.life<0}else if(p.t==='dr'){p.vy+=200*dt;p.y+=p.vy*dt;if(p.y>E.sea){p.k=1;P.push({t:'r',x:p.x,y:E.sea+2,r:0,m:4,life:1});spl(p.x,E.sea,2,[[226,244,255]],.6)}}}P=P.filter(p=>!p.k);
+ for(const m of MASK)if(rnd()<dt*2.6)P.push({t:'dr',x:rnd()<.5?m[0]+R(1,8):m[2]-R(2,9),y:m[3],vy:0});E.next-=dt;if(E.next<0){E.fl=1;E.b=bolt(R(W*.1,W*.9),0,H*.95);E.next=R(3.5,6)}E.fl=Math.max(0,E.fl-dt*2.2)},
+draw(){if(E.fl>0){const v=vis();for(let i=0;i<v.length;i+=2)for(let k=0;k<4;k++)px(v[i]+(k&1),v[i+1]+(k>>1),[196,214,255],E.fl*.26);if(E.fl>.35)drawBolt(E.b,E.fl);rim([232,240,255],E.fl)}
+ for(const p of P)if(p.t==='d'){const c=[[56,104,170],[112,170,232],[196,228,255]][p.z],dx=p.len*.2;line(p.x+dx,p.y-p.len,p.x,p.y,c,.2,[.6,.8,1][p.z])}
+ for(const m of MASK){for(let x=m[0];x<m[2];x++){const w=Math.sin(x*.35-T*7)+Math.sin(x*.13+T*3);if(w>.3)px(x,m[1]-1,w>1.2?[236,248,255]:[120,180,236],.9)}for(const X of[m[0]-1,m[2]])for(let y=m[1];y<m[3];y++){const w=Math.sin(y*.3-T*13+X)+Math.sin(y*.11-T*6);if(w>.5)px(X,y,w>1.4?[226,244,255]:[96,156,222],.85)}}
+ for(let L=0;L<2;L++)for(let x=0;x<W;x++){const h=E.sea+(L?3:-3)-Math.sin(x*.045+T*(L?1.7:-1.2)+L*2)*(2+E.sw*3)-Math.sin(x*.12-T*2.4)*1.4;for(let y=Math.floor(h);y<H;y++){const d=y-h;px(x,y,d<1?[238,250,255]:d<2.2?[150,206,244]:d<5?(dith(x,y,.6)?[70,138,208]:[44,102,176]):dith(x,y,.4+noise(x*.12+T*.6,y*.4)*.5)?[30,76,144]:[20,52,108],L?.96:.7)}}
+ for(const p of P){if(p.t==='sp')px(p.x,p.y,p.c,Math.min(1,p.life*4));else if(p.t==='dr'){px(p.x,p.y,[230,246,255]);px(p.x,p.y-1,[130,190,240])}else if(p.t==='r')for(let k=0;k<20;k++){const a=k/20*6.283;px(p.x+Math.cos(a)*p.r,p.y+Math.sin(a)*p.r*.35,[210,236,255],p.life)}}}};
 
-/* 3. 다크라이: 두 겹 디더 안개(서로 반대로 흐름), 가장자리 어둠 맥동, 떠오르는 검은 입자, 붉은 눈빛 반짝 */
-K['BOS-003']={ init(){ for(let i=0;i<38;i++) P.push({x:R(0,W),y:R(0,H),v:R(4,11),sw:R(.6,1.6),ph:R(0,6.28),fl:R(2,5)}); E.red=[...Array(7)].map(()=>({x:R(8,W-8),y:R(8,H-8),ph:R(0,6.28),sp:R(.5,1.1)})); },
-  step(dt){ for(const p of P){ p.y-=p.v*dt; p.x+=Math.sin(T*p.sw+p.ph)*4*dt; if(p.y<-3){ p.y=H+2; p.x=R(0,W); } } },
-  draw(){ const pulse=.5+.5*Math.sin(T*.9);
-    fog((x,y)=>(fbm(x*.035-T*.12,y*.06+T*.03)-.5)*2.2*(.55+.45*Math.abs(y/H-.5)*2),[44,16,62],.85);
-    fog((x,y)=>(fbm(x*.05+T*.2+30,y*.08)-.56)*2.4,[98,38,128],.55);
-    fog((x,y)=>{ const ex=Math.min(x,W-x)/(W*.22), ey=Math.min(y,H-y)/(H*.3); const e=1-Math.min(1,Math.min(ex,ey)); return e*e*(.55+.35*pulse); },[6,2,10],.9);
-    for(const p of P){ const a=.55+.45*Math.sin(T*p.fl+p.ph); px(p.x,p.y,[40,10,56],1); px(p.x,p.y-1,[150,90,190],a*.8); }
-    for(const r of E.red){ const v=Math.sin(T*r.sp+r.ph); if(v>.82){ const a=(v-.82)/.18; px(r.x,r.y,[255,60,70],a); px(r.x+3,r.y,[255,60,70],a); if(a>.6){ px(r.x,r.y-1,[255,140,140],a*.5); px(r.x+3,r.y-1,[255,140,140],a*.5);} } } } };
+/* 2 보스로라: 천장에서 떨어지는 쇳물이 카드 위에서 튀고 식으며 남음, 망치 울림에 테가 달아오름 */
+K['BOS-002']={init(){E.next=.1;E.ham=2;E.hot=0;E.sl=[]},
+step(dt){const b=bot0();E.fl=b+9;E.next-=dt;if(E.next<0){P.push({t:'m',x:R(4,W-4),y:-2,vy:R(20,50),r:R(1,2.2)});E.next=R(.05,.16)}E.ham-=dt;if(E.ham<0){E.ham=R(2.6,4);E.hot=1;for(const m of MASK)for(let k=0;k<16;k++)P.push({t:'s',x:R(m[0],m[2]),y:m[1]-1,vx:R(-60,60),vy:R(-90,-20),age:0,life:R(.5,1)})}E.hot=Math.max(0,E.hot-dt*1.3);
+ for(const p of P){if(p.t==='m'){p.vy+=230*dt;p.y+=p.vy*dt;const m=card(p.x),hit=m&&p.y>=m[1]-1&&p.y<m[1]+12;if(hit||p.y>E.fl){const y=hit?m[1]-1:E.fl;p.k=1;E.sl.push({x:p.x,y,w:p.r*2.2,l:1});for(let k=0;k<RI(8,15);k++)P.push({t:'s',x:p.x,y:y-1,vx:R(-85,85),vy:R(-105,-25),age:0,life:R(.4,.95)})}}
+  else{p.ox=p.x;p.oy=p.y;p.vy+=290*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.age+=dt;const m=card(p.x);if(m&&p.vy>0&&p.y>m[1]-1&&p.y<m[1]+8){p.y=m[1]-1;p.vy*=-.42;p.vx*=.7}if(p.y>E.fl){p.y=E.fl;p.vy*=-.35;p.vx*=.6}p.k=p.age>p.life}}P=P.filter(p=>!p.k);for(const s of E.sl)s.l-=dt*.55;E.sl=E.sl.filter(s=>s.l>0)},
+draw(){const C=[[255,255,238],[255,232,128],[255,160,48],[216,72,28],[84,34,30]];fogS((x,y)=>{const k=Math.max(0,(y-bot0()+4)/(H-bot0()+4));return k*(.35+.4*noise(x*.05,T*1.4)+E.hot*.4)},[240,96,30],.55);
+ for(let x=0;x<W;x++){const n=noise(x*.14,3+T*.25);if(n>.5)for(let k=0;k<Math.min(6,(n-.5)*26);k++)px(x,E.fl+2+k,ramp([[255,226,120],[255,130,40],[150,40,24]],k/4),.95)}
+ if(E.hot>0)rim([255,170,70],E.hot);for(const s of E.sl)for(let d=-Math.ceil(s.w);d<=s.w;d++){const q=1-s.l+Math.abs(d)/s.w*.35;px(s.x+d,s.y,ramp(C,q),Math.min(1,s.l*3));if(Math.abs(d)<s.w*.5)px(s.x+d,s.y-1,ramp(C,q+.05),Math.min(1,s.l*3))}
+ for(const p of P){if(p.t==='m'){for(let k=1;k<9;k++)px(p.x,p.y-k,ramp(C,k/9),.8-k*.08);orb(p.x|0,p.y|0,p.r,[[216,72,28],[255,150,48],[255,232,128],[255,255,240]])}else{const t=p.age/p.life;line(p.ox-(p.x-p.ox),p.oy-(p.y-p.oy),p.x,p.y,ramp(C,t),.1,.9);px(p.x,p.y,ramp(C,t*.7),1)}}}};
 
-/* 4. 마기라스: 돌풍 세기 변화, 먼 모래 안개, 1px 모래알(4색), 가까운 모래 줄기, 구르는 자갈 */
-K['BOS-004']={ init(){ const sand=[[252,234,188],[236,206,150],[214,176,112],[180,140,88]];
-    for(let i=0;i<150;i++) P.push({t:'g',z:0,x:R(0,W),y:R(0,H),v:R(.45,.7),c:lerpc(pick(sand),[60,40,30],.45),ph:R(0,6.28),wob:R(.5,2)});
-    for(let i=0;i<110;i++) P.push({t:'g',z:1,x:R(0,W),y:R(0,H),v:R(.9,1.3),c:pick(sand),ph:R(0,6.28),wob:R(.8,2.4)});
-    for(let i=0;i<40;i++) P.push({t:'s',x:R(0,W),y:R(0,H),v:R(1.5,2.1),len:R(5,12),c:pick(sand.slice(0,2))});
-    for(let i=0;i<4;i++) P.push({t:'p',x:R(0,W),y:R(H*.8,H*.86),v:R(.5,.8),vy:0,rot:0});
-    E.g=1; E.sheet=-1; E.next=2.5; },
-  step(dt){ E.g=.8+.3*Math.sin(T*.8)+.15*Math.sin(T*2.3)+(E.sheet>=0?.5:0); const g=E.g, base=120*g;
-    E.next-=dt; if(E.next<0 && E.sheet<0){ E.sheet=-W*.3; E.next=R(4,6); } if(E.sheet>=-W*.3 && E.sheet!==-1){ E.sheet+=W*.9*dt; if(E.sheet>W*1.3) E.sheet=-1; }
-    for(const p of P){ if(p.t==='g'){ p.x+=base*p.v*dt; p.y+=Math.sin(T*p.wob+p.ph)*(p.z?12:6)*dt+2*dt; }
-      else if(p.t==='s'){ p.x+=base*p.v*dt; p.y+=Math.sin(T*1.3+p.x*.05)*6*dt; }
-      else { p.x+=base*p.v*.7*dt; p.vy+=140*dt; p.y+=p.vy*dt; p.rot+=dt*p.v*16*g; if(p.y>H*.86){ p.y=H*.86; p.vy=-R(10,28)*g; } }
-      if(p.x>W+14){ p.x=R(-30,-2); p.y=p.t==='p'?R(H*.8,H*.86):R(0,H); } if(p.y>H+2) p.y=-2; } },
-  draw(){ const g=E.g;
-    fog((x,y)=>(fbm(x*.012-T*.5*g,y*.15)-.52)*1.2*g,[206,170,112],.22);
-    if(E.sheet!==-1){ const sx=E.sheet; fog((x,y)=>{ const d=(x-sx)/(W*.25); if(d<-1||d>.4) return 0; const k=d<0?1+d:1-d/.4; return k*(fbm(x*.03-T,y*.2)*.9); },[230,198,140],.35); }
-    fog((x,y)=>{ const k=Math.max(0,(y-H*.8)/(H*.2)); return k*(fbm(x*.03-T*.8*g,y*.3)-.35)*1.6; },[236,206,150],.45);
-    for(const p of P){ if(p.t==='g'){ if(p.z){ px(p.x,p.y,p.c,.95); px(p.x-1,p.y,p.c,.35*g); } else px(p.x,p.y,p.c,.7); }
-      else if(p.t==='s'){ const L=p.len*(.6+.6*g); line(p.x-L,p.y,p.x,p.y,p.c,0,.9); px(p.x+1,p.y,[255,244,214],.8); }
-      else { const f=Math.floor(p.rot)%4, D=[150,128,104], Lc=[206,186,156], Sd=[96,80,64]; px(p.x,p.y,D); px(p.x+1,p.y,D); px(p.x,p.y+1,Sd); px(p.x+1,p.y+1,Sd); px(p.x+(f<2?0:1),p.y+(f%2?1:0),Lc); px(p.x+.5,H*.86+2,[40,30,20],.3); } } } };
+/* 3 다크라이: 아래에서 자라나 카드를 감는 그림자 덩굴, 틈으로 오르는 안개 */
+K['BOS-003']={init(){E.td=[];for(let i=0;i<20;i++)E.td.push({x:(i+.5)/20*W+R(-7,7),l:R(20,38),ph:R(0,6.3),v:R(.5,1),up:i%4!==3});for(let i=0;i<60;i++)P.push({x:R(0,W),y:R(0,H),v:R(5,16),ph:R(0,6.3)})},
+step(dt){for(const p of P){p.y-=p.v*dt;p.x+=Math.sin(T+p.ph)*5*dt;if(p.y<-3){p.y=H+2;p.x=R(0,W)}}},
+draw(){const b=bot0(),t=top0(),pu=.5+.5*Math.sin(T*1.1);fogS((x,y)=>{const e=y>b-8?(y-b+8)/(H-b+8):y<t+6?(t+6-y)/(t+6)*.8:.42;return e*(fbm(x*.05+T*.14,y*.09+T*.4)*1.9-.35)},[30,10,52],.95);fogS((x,y)=>{const e=y>b-4?.9:y<t+4?.7:.35;return e*(fbm(x*.07-T*.2+20,y*.1+T*.6)*2.1-.85)},[120,58,172],.62);
+ for(const q of E.td){const L=q.l*(.72+.28*Math.sin(T*q.v+q.ph));let x=q.x,y=q.up?H+1:-1,a=q.up?-1.57:1.57;for(let i=0;i<L;i++){const f=i/L;a+=Math.sin(T*q.v*1.3+q.ph+i*.16)*.07+(f>.62?(q.ph>3?.2:-.2):0);x+=Math.cos(a);y+=Math.sin(a);const r=3.8*(1-f)+.6;for(let d=-Math.ceil(r);d<=r;d++){const e=Math.abs(d)/r;px(x+d,y,e>.8?[14,4,26]:d<-r*.3?[170,104,224]:d<r*.3?[104,54,154]:[60,26,96],.96)}}}
+ for(const p of P){const a=.5+.5*Math.sin(T*3+p.ph);px(p.x,p.y,[26,6,40]);px(p.x,p.y-1,[190,130,236],a)}
+ rim([150,90,220],.25+pu*.3)}};
 
-/* 5. 한카리아스: 천장에서 흘러내리는 흙줄기, 떨어져 튀는 돌조각과 먼지 구름, 가끔 음속 잔상이 가로지르며 바닥 흙먼지 */
-K['BOS-005']={ init(){ E.ceil=H*.07; E.floor=H*.93; E.streams=[...Array(7)].map(()=>({x:R(10,W-10),t:R(.5,3)})); E.next=1.5; E.dash=null; },
-  step(dt){ for(const s of E.streams){ s.t-=dt; if(s.t<0){ s.x=R(10,W-10); s.t=R(1.5,3.5); }
-      if(rnd()<dt*40) P.push({t:'g',x:s.x+R(-.8,.8),y:E.ceil,vy:R(10,30),c:pick([[150,112,72],[184,144,96],[120,88,58]])});
-      if(rnd()<dt*.35) P.push({t:'r',x:s.x,y:E.ceil,vy:5,vx:R(-8,8),w:RI(1,2)}); }
-    for(const p of P){ if(p.t==='g'||p.t==='r'){ p.vy+=200*dt; p.y+=p.vy*dt; if(p.vx) p.x+=p.vx*dt;
-        if(p.y>=E.floor){ if(p.t==='r'){ P.push({t:'puff',x:p.x,y:E.floor,r:1,life:1}); if(!p.b){ p.b=1; p.vy*=-.3; p.y=E.floor-1; continue; } } p.dead=1; } }
-      else if(p.t==='puff'){ p.r+=dt*9; p.life-=dt*1.4; if(p.life<0) p.dead=1; }
-      else if(p.t==='kick'){ p.vy+=120*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.life-=dt; if(p.life<0) p.dead=1; } }
-    P=P.filter(p=>!p.dead);
-    E.next-=dt; if(E.next<0 && !E.dash){ E.dash={y:R(H*.35,H*.75),x:-20,v:W*2.2,trail:[]}; E.next=R(3,5); }
-    if(E.dash){ const d=E.dash; d.x+=d.v*dt; d.trail.push(d.x); if(d.trail.length>7) d.trail.shift(); if(rnd()<.9) for(let k=0;k<3;k++) P.push({t:'kick',x:d.x-R(0,12),y:E.floor,vx:R(-20,30),vy:R(-60,-20),life:R(.3,.6)}); if(d.x>W+80) E.dash=null; } },
-  draw(){ for(const p of P){ if(p.t==='g') px(p.x,p.y,p.c,.95);
-      else if(p.t==='r'){ px(p.x,p.y,[110,80,54]); if(p.w>1){ px(p.x+1,p.y,[150,112,76]); px(p.x,p.y+1,[80,58,40]); } }
-      else if(p.t==='puff'){ for(let dy=-p.r;dy<=1;dy++) for(let dx=-p.r*1.6;dx<=p.r*1.6;dx++){ const d=Math.hypot(dx/1.6,dy)/p.r; if(d<1 && dith(p.x+dx|0,p.y+dy|0,(1-d)*p.life*.9)) px(p.x+dx,p.y+dy,[176,140,98],.7); } }
-      else if(p.t==='kick') px(p.x,p.y,[190,156,110],Math.min(1,p.life*2)); }
-    if(E.dash){ const d=E.dash; d.trail.forEach((tx,i)=>{ const a=(i+1)/d.trail.length; line(tx-60*a,d.y,tx,d.y,[255,255,255],0,.5*a); line(tx-40*a,d.y+3,tx,d.y+3,[220,230,255],0,.35*a); });
-      line(d.x-90,d.y,d.x,d.y,[255,255,255],0,1); line(d.x-60,d.y+3,d.x,d.y+3,[230,240,255],0,.8); line(d.x-30,d.y-2,d.x-4,d.y-2,[255,255,255],0,.6); } } };
+/* 4 마기라스: 모래가 카드 위에 쌓였다가 돌풍에 쓸려 나감, 틈으로 쏟아지고 자갈이 카드 위를 뛰어감 */
+K['BOS-004']={init(){E.hp=new Float32Array(W+4);E.g=1;E.gu=0;E.next=3;const S=[[255,240,200],[240,210,150],[218,178,112],[182,138,84]];for(let i=0;i<240;i++)P.push({t:'g',z:i%3,x:R(0,W),y:R(0,H),v:[.6,1,1.7][i%3]*R(.85,1.15),c:i%3?pick(S):[128,96,64],ph:R(0,6)});for(let i=0;i<4;i++)P.push({t:'p',x:R(0,W),y:0,vy:0,r:R(1.4,2.4)})},
+step(dt){E.next-=dt;if(E.next<0){E.gu=1;E.next=R(3.6,5)}E.gu=Math.max(0,E.gu-dt*.8);E.g=.8+.25*Math.sin(T*.9)+E.gu*1.5;for(const m of MASK){const n=m[2]-m[0];for(let x=m[0];x<m[2];x++){const u=(x-m[0])/n,mx=(3+3.6*noise(x*.07,m[0]))*Math.sin(Math.min(1,u*5)*1.57)*Math.min(1,(1-u)*6+.2);E.hp[x]=E.gu>.25?Math.max(0,E.hp[x]-dt*9*(.4+noise(x*.2,T*3))):Math.min(mx,E.hp[x]+dt*4)}
+  if(rnd()<dt*(10+E.gu*70))P.push({t:'f',x:m[2]+R(0,2),y:m[1]-R(0,3),vy:R(4,20),vx:E.gu*40,c:pick([[240,210,150],[218,178,112]])});if(E.gu>.3)for(let k=0;k<2;k++)P.push({t:'k',x:R(m[0],m[2]),y:m[1]-2,vx:R(90,190),vy:R(-36,-6),life:R(.3,.7)})}
+ for(const p of P){if(p.t==='g'){p.x+=110*p.v*E.g*dt;p.y+=(Math.sin(T*2+p.ph)*7+4)*dt;if(p.x>W+8){p.x=-R(2,30);p.y=R(0,H)}if(p.y>H)p.y=0}else if(p.t==='p'){p.x+=62*E.g*dt;p.vy+=190*dt;p.y+=p.vy*dt;const m=card(p.x),fl=m&&p.y<m[1]+5?m[1]-1-E.hp[p.x|0]*.5:H-5;if(p.y>fl-p.r){p.y=fl-p.r;p.vy=-R(24,56)*Math.min(1.3,E.g)}if(p.x>W+8){p.x=-8;p.y=0;p.vy=0}}else if(p.t==='f'){p.vy+=170*dt;p.y+=p.vy*dt;p.x+=p.vx*dt;p.k=p.y>H-4}else{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;p.k=p.life<0}}P=P.filter(p=>!p.k)},
+draw(){const b=bot0();fogS((x,y)=>(fbm(x*.016-T*.7*E.g,y*.13)-.44)*(1.2+E.gu),[222,184,122],.42);
+ for(let L=0;L<2;L++)for(let x=0;x<W;x++){const X=x-T*(L?26:10)*1,h=b+(L?11:6)-(noise(X*.03,L*9)*7+noise(X*.11,L*5)*2);for(let y=h|0;y<H;y++){const d=y-h;px(x,y,d<1?[255,238,190]:d<3?[236,202,140]:dith(x,y,.35+noise(X*.09,y*.5)*.5)?[206,162,102]:[166,122,74],L?1:.85)}}
+ for(const m of MASK)for(let x=m[0];x<m[2];x++){const h=E.hp[x];for(let k=0;k<h;k++)px(x,m[1]-1-k,k>h-1.2?[255,242,200]:k>h-2.6?[238,206,144]:[200,156,98],1)}
+ for(const p of P){if(p.t==='g'){px(p.x,p.y,p.c,.95);const L=[1,3,8][p.z]*E.g;line(p.x-L,p.y,p.x,p.y,p.c,0,[.4,.7,.9][p.z])}else if(p.t==='p')orb(p.x|0,p.y|0,p.r,[[74,54,40],[124,92,66],[176,136,96],[226,190,140]]);else if(p.t==='f'){px(p.x,p.y,p.c);px(p.x,p.y-1,p.c,.6)}else line(p.x-5,p.y,p.x,p.y,[250,226,170],0,Math.min(1,p.life*3))}}};
 
-/* 6. 보만다: 휘감는 바람 줄기(머리 밝고 꼬리 흐림, 가끔 소용돌이), 바람에 날리는 돌조각과 깃털 같은 먼지, 천장 수정의 번개 빛 */
-K['BOS-006']={ init(){ for(let i=0;i<16;i++) P.push({t:'w',x:R(-W,W),y:R(H*.25,H*.92),amp:R(4,11),wl:R(16,34),v:R(80,170),L:R(40,110),curl:rnd()<.4,cx:R(W*.2,W*.8)});
-    for(let i=0;i<42;i++) P.push({t:'d',x:R(0,W),y:R(H*.15,H),v:R(60,140),ph:R(0,6.28),k:RI(0,2),rot:R(0,4)}); E.zap=0; E.next=2; },
-  pathY(p,x){ return p.y+Math.sin((x+T*20)/p.wl)*p.amp; },
-  step(dt){ for(const p of P){ if(p.t==='w'){ p.x+=p.v*dt; if(p.x-p.L>W){ p.x=R(-60,-5); p.y=R(H*.2,H*.95); p.curl=rnd()<.35; p.cx=R(W*.2,W*.8); } }
-      else { p.x+=p.v*dt; p.y+=Math.sin(T*3+p.ph)*14*dt; p.rot+=dt*8; if(p.x>W+4){ p.x=-4; p.y=R(H*.15,H); } } }
-    E.next-=dt; if(E.next<0){ E.zap=1; E.next=R(2.5,5); } E.zap=Math.max(0,E.zap-dt*3); },
-  draw(){ const K6=K['BOS-006'];
-    if(E.zap>0){ const cx=W*.5; for(let dy=0;dy<H*.16;dy++) for(let dx=-W*.14;dx<W*.14;dx++){ const d=Math.hypot(dx/(W*.14),dy/(H*.16)); if(d<1 && dith(cx+dx|0,dy|0,(1-d)*E.zap*.8)) px(cx+dx,dy,[255,246,170],.35); }
-      let x=cx+R(-6,6), y=2; for(let i=0;i<6;i++){ const nx=x+R(-4,4), ny=y+R(2,4); line(x,y,nx,ny,[255,250,200],E.zap,E.zap); x=nx; y=ny; } }
-    for(const p of P){ if(p.t!=='w') continue; const n=Math.ceil(p.L);
-      for(let i=0;i<n;i++){ let x=p.x-i, y=K6.pathY(p,x);
-        if(p.curl){ const dc=x-p.cx; if(Math.abs(dc)<9){ const an=(dc+9)/18*Math.PI*2; x=p.cx+Math.sin(an)*6; y=p.y-6+Math.cos(an)*-6+6; } }
-        const a=(1-i/n); px(x,y,i<2?[255,255,255]:[210,226,246],a*.9); } }
-    for(const p of P){ if(p.t!=='d') continue; const f=Math.floor(p.rot)%2;
-      if(p.k===0){ px(p.x,p.y,[150,150,170]); px(p.x+(f?1:0),p.y+(f?0:1),[100,100,120]); }
-      else if(p.k===1){ px(p.x,p.y,[230,236,248],.8); px(p.x-1,p.y,[200,210,230],.4); }
-      else { px(p.x,p.y,[180,170,150]); } } } };
+/* 5 한카리아스: 울림에 돌이 떨어져 카드 위에서 튀고 구름, 흙 커튼, 음속 돌진과 충격파 */
+K['BOS-005']={init(){E.q=.6;E.sh=0;E.st=[...Array(9)].map((_,i)=>({x:(i+.5)/9*W+R(-12,12),t:R(0,3)}));E.next=1.6;E.d=null;E.rg=[]},
+step(dt){const b=bot0();E.f=b+11;E.q-=dt;if(E.q<0){E.q=R(2,3);E.sh=1;for(let i=0;i<9;i++)P.push({t:'r',x:R(4,W-4),y:-R(2,34),vx:R(-10,10),vy:R(10,40),r:R(1.4,3.4),n:0})}E.sh=Math.max(0,E.sh-dt*1.6);
+ for(const s of E.st){s.t-=dt;if(s.t<-1.2){s.t=R(.6,2.4);s.x=R(6,W-6)}if(s.t<0||E.sh>.3)for(let k=0;k<2;k++)P.push({t:'g',x:s.x+R(-2,2),y:R(0,4),vy:R(20,50),c:pick([[150,112,72],[190,150,102],[112,80,54]])})}
+ for(const p of P){if(p.t==='r'){p.vy+=260*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const m=card(p.x),on=m&&p.y<m[1]+7,fl=(on?m[1]-1:E.f)-p.r;if((on||!m||p.y>m[3])&&p.y>fl&&p.vy>0){p.y=fl;if(p.vy>26)P.push({t:'u',x:p.x,y:fl+p.r,r:1.5,life:1});p.vy*=-.42;p.vx+=R(-24,24);if(++p.n>5||(!on&&p.n>2))p.k=1}}else if(p.t==='g'){p.vy+=210*dt;p.y+=p.vy*dt;const m=card(p.x);if(m&&p.y>m[1]-1&&p.y<m[1]+9){p.vy=-R(8,26);p.y=m[1]-2;p.x+=R(-3,3);if(rnd()<.6)p.k=1}if(p.y>E.f)p.k=1}else if(p.t==='u'){p.r+=dt*10;p.life-=dt*1.7;p.k=p.life<0}else{p.vy+=150*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;p.k=p.life<0}}P=P.filter(p=>!p.k);
+ E.next-=dt;if(E.next<0&&!E.d){E.d={y:rnd()<.5?top0()*.5:b+(H-b)*.45,x:-30,dir:rnd()<.5?1:-1};if(E.d.dir<0)E.d.x=W+30;E.next=R(2.4,3.8)}if(E.d){const d=E.d;const px0=d.x;d.x+=d.dir*W*1.35*dt;if(Math.floor(px0/70)!==Math.floor(d.x/70))E.rg.push({x:d.x,y:d.y,r:1,l:1});for(let k=0;k<4;k++)P.push({t:'k',x:d.x-d.dir*R(0,26),y:d.y<H/2?top0()-1:E.f,vx:R(-30,30)-d.dir*20,vy:R(-52,-14),life:R(.3,.7)});if(d.x>W+130||d.x<-130)E.d=null}for(const r of E.rg){r.r+=dt*34;r.l-=dt*2.4}E.rg=E.rg.filter(r=>r.l>0)},
+draw(){const RC=[[60,40,32],[104,74,52],[156,116,78],[212,170,118],[244,214,164]];for(let x=0;x<W;x++){const h=E.f-noise(x*.09,2)*5-noise(x*.3,7)*2;for(let y=h|0;y<H;y++){const d=y-h;px(x,y,d<1?[214,172,120]:d<3?[164,122,82]:dith(x,y,.45)?[116,84,58]:[84,58,44],.96)}}
+ if(E.sh>.2)rim([255,226,170],E.sh*.7,0);for(const p of P){if(p.t==='r')orb(p.x|0,p.y|0,p.r,RC);else if(p.t==='g')px(p.x,p.y,p.c);else if(p.t==='u'){for(let dy=-p.r;dy<=1;dy++)for(let dx=-p.r*1.7;dx<=p.r*1.7;dx++){const d=Math.hypot(dx/1.7,dy)/p.r;if(d<1&&dith(p.x+dx|0,p.y+dy|0,(1-d)*p.life*1.4))px(p.x+dx,p.y+dy,[206,172,124],.85)}}else px(p.x,p.y,[226,192,140],Math.min(1,p.life*3))}
+ for(const r of E.rg)for(let k=0;k<30;k++){const a=k/30*6.283;px(r.x+Math.cos(a)*r.r*.4,r.y+Math.sin(a)*r.r,[236,244,255],r.l)}
+ if(E.d){const d=E.d,D=d.dir,q=dashPx();for(let j=-3;j<=3;j++)line(d.x-D*(120-Math.abs(j)*20),d.y+j*2.6,d.x-D*14,d.y+j*2.6,Math.abs(j)<2?[255,255,255]:[150,180,255],0,.75-Math.abs(j)*.12);
+  if(q)for(let g=3;g>=0;g--)for(const[x,y,c]of q.p){const X=(d.x-D*g*15+(D>0?q.w/2-x:x-q.w/2))|0,Y=(d.y+y-q.h/2)|0;if(!g)px(X,Y,c);else if(dith(X,Y,.75-g*.2))px(X,Y,g===1?[150,176,255]:g===2?[108,130,226]:[78,92,180],.85)}}}};
+// 돌진하는 한카리아스: 보스 카드의 도트(왼쪽을 봄)를 그대로 읽어 씀
+let DQ=null;const dashPx=()=>{if(DQ)return DQ.p?DQ:null;DQ={};const e=document.createElement('i');e.className='bart-BOS-005';e.style.display='none';document.body.append(e);const u=(getComputedStyle(e).backgroundImage.match(/url\("?(.*?)"?\)/)||[])[1];e.remove();if(!u)return null;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),w=c.width=im.width,h=c.height=im.height,g=c.getContext('2d');g.drawImage(im,0,0);const a=g.getImageData(0,0,w,h).data,p=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=(y*w+x)*4;if(a[o+3]>128)p.push([x,y,[a[o],a[o+1],a[o+2]]])}DQ={p,w,h}};im.src=u;return null};
+
+/* 6 보만다: 카드 사이를 감아 도는 바람 줄기, 아래로 빠르게 흐르는 구름, 깃털, 뚫린 천장의 빛과 번개 */
+K['BOS-006']={init(){for(let i=0;i<20;i++)P.push({t:'w',x:R(-W,W),b:i%2,o:R(-5,5),v:R(130,240),L:R(50,120),ph:R(0,6),th:i%3===0?2:1});for(let i=0;i<20;i++)P.push({t:'c',x:R(0,W),r:R(4,8),v:R(26,60),o:R(-2,6)});for(let i=0;i<34;i++)P.push({t:'e',x:R(0,W),y:R(0,H),v:R(70,150),ph:R(0,6),k:i%3});E.z=0;E.next=1.4},
+yy(p,x){const b=p.b?bot0()+(H-bot0())*.42:top0()*.5;return b+p.o+Math.sin(x*.05+p.ph+T*1.5)*4+Math.sin(x*.017+p.ph)*3},
+step(dt){for(const p of P){p.x+=p.v*dt*(1+.3*Math.sin(T*.8));if(p.t==='w'){if(p.x-p.L>W){p.x=-R(5,90);p.o=R(-5,5);p.ph=R(0,6)}}else if(p.t==='c'){if(p.x-p.r*2>W){p.x=-p.r*3}}else{p.y+=Math.sin(T*3+p.ph)*20*dt;if(p.x>W+6){p.x=-6;p.y=rnd()<.5?R(0,top0()):R(bot0(),H)}}}E.next-=dt;if(E.next<0){E.z=1;E.b=bolt(R(W*.3,W*.7),0,H*.6,6);E.next=R(3,5)}E.z=Math.max(0,E.z-dt*2.2)},
+draw(){const v=vis(),b=bot0();for(let i=0;i<v.length;i+=2){const x=v[i],y=v[i+1],u=((x+y*.7-W*.18)%(W*.2)+W*.2)%(W*.2)/(W*.2),l=(u<.32?1-u/.32:0)*(1-y/H*.7)*(.55+.2*Math.sin(T*.7+x*.01));for(let k=0;k<4;k++){const X=x+(k&1),Y=y+(k>>1);if(dith(X,Y,l*.62))px(X,Y,[232,240,190],.42)}if(E.z>.05)px(x,y,[206,220,255],E.z*.24)}
+ if(E.z>.3)drawBolt(E.b,E.z);if(E.z>0)rim([240,244,255],E.z);const CL=[[92,110,150],[138,160,198],[186,206,232],[226,238,250],[255,255,255]];for(const p of P)if(p.t==='c')for(const[dx,s]of[[-.95,.62],[.95,.66],[0,1]])orb((p.x+dx*p.r)|0,(b+13+p.o+(1-s)*p.r*.6)|0,p.r*s,CL,.95);
+ for(const p of P)if(p.t==='w')for(let i=0;i<p.L;i++){const x=p.x-i,y=this.yy(p,x),a=1-i/p.L;for(let k=0;k<p.th;k++)px(x,y+k,i<6?[255,255,255]:k?[150,186,226]:[214,232,250],a*.95)}
+ for(const m of MASK){const a=T*5+m[0];for(let k=0;k<16;k++){const r=1+k*.32,q=a-k*.42;px(m[2]+3+Math.cos(q)*r,m[1]-5+Math.sin(q)*r*.8,[236,246,255],1-k/18)}}
+ for(const p of P)if(p.t==='e'){const f=Math.sin(T*6+p.ph)>0;if(p.k===0){for(let k=0;k<5;k++)px(p.x-k,p.y+(f?-k*.5:k*.5),k<2?[255,255,255]:[190,206,232]);px(p.x-2,p.y+(f?0:-1),[150,170,206])}else if(p.k===1){px(p.x,p.y,[110,160,96]);px(p.x-1,p.y+(f?1:0),[160,206,120]);px(p.x+1,p.y,[74,118,70])}else px(p.x,p.y,[214,204,184])}}};
 
 function wxMask(bw){ const r0=lr(bw), sx=W/r0.width, sy=H/r0.height; MASK=[...bw.querySelectorAll('.cross .card')].map(c=>{ const r=lr(c); return [Math.floor((r.left-r0.left)*sx)-1, Math.floor((r.top-r0.top)*sy)-1, Math.ceil((r.right-r0.left)*sx)+1, Math.ceil((r.bottom-r0.top)*sy)+1]; }); }
 function wxDraw(){ DAT.fill(0); K[kind].draw();
